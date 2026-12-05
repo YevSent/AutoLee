@@ -149,5 +149,5 @@ never renumber or retitle a step without updating every link to it.
 ## Publishing
 
 The page goes live when the generated files are pushed to `main` and GitHub Pages is set to deploy from
-`main` / `/docs` (Settings → Pages). `docs/.nojekyll` makes Pages serve the files as they are. The page loads
-three.js and mermaid from jsDelivr and its fonts from Google Fonts.
+`main` / `/docs` (Settings → Pages). `docs/.nojekyll` makes Pages serve the files as they are. `docs/index.html`
+(hand-written, not generated) redirects the site root to `manual/`.

@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "freecad": {
+      "command": "sh",
+      "args": [
+        "-c",
+        "set -a; . \"$CLAUDE_PROJECT_DIR/.env\"; set +a; exec uv --directory \"$FREECAD_MCP_DIR\" run freecad-mcp"
+      ]
+    }
+  }
+}

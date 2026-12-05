@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Interactive build manual (Maestro interactive-manual skill).
+   Layout: a full-window drawing sheet; the step card on the left (bottom sheet on phones), the step
+   rail along the bottom, tool panels top right. 2D stages (map, svg, flow, card) replace the sheet.
+   Restyle by changing the tokens below; keep the light block, the dark media block and the
+   [data-theme="dark"] block in step. */
+:root {
+  --paper: #f3f4f1;
+  --ink: #1c2226;
+  --ink-soft: #5b666c;
+  --rule: #d5dad8;
+  --panel: #ffffff;
+  --accent: #d9480f;     /* parts moving in this step, interactive elements */
+  --brass: #9a6d12;      /* heat inserts */
+  --steel: #4f6f8a;      /* bolts and bought hardware */
+  --pcb: #2f7d55;        /* electronics */
+  --change: #c2255c;     /* parts that exist only in a variant */
+  --ghost: #b4bcbf;      /* context parts (the machine being converted) */
+  --ok: #2b8a3e;
+  --tone-info: #3b5b7a; --tone-info-bg: #e7eef5;
+  --tone-warn: #b86e00; --tone-warn-bg: #fff3d6;
+  --tone-danger: #c92a2a; --tone-danger-bg: #ffe8e8;
+  --tone-alt: #6741d9; --tone-alt-bg: #efeaff;
+  --shadow: 0 1px 2px rgb(20 30 34 / .06), 0 10px 30px rgb(20 30 34 / .09);
+  --display: "Barlow Condensed", "Arial Narrow", Arial, sans-serif;
+  --body: "Barlow", "Helvetica Neue", Arial, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  --dock-w: 384px; --gut: 14px; --rail-h: 108px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #121517; --ink: #e3e7e8; --ink-soft: #98a2a6; --rule: #2a3135; --panel: #191d20;
+    --accent: #ff7a3d; --brass: #d6a540; --steel: #8fb0cc; --pcb: #5fbf8a; --change: #f06595; --ghost: #4a5357; --ok: #51cf66;
+    --tone-info: #a5c3e0; --tone-info-bg: #1d2a36; --tone-warn: #ffc04d; --tone-warn-bg: #3a2c0c;
+    --tone-danger: #ff6b6b; --tone-danger-bg: #3d1717; --tone-alt: #b197fc; --tone-alt-bg: #2a2340;
+    --shadow: 0 1px 2px rgb(0 0 0 / .3), 0 10px 30px rgb(0 0 0 / .35);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #121517; --ink: #e3e7e8; --ink-soft: #98a2a6; --rule: #2a3135; --panel: #191d20;
+  --accent: #ff7a3d; --brass: #d6a540; --steel: #8fb0cc; --pcb: #5fbf8a; --change: #f06595; --ghost: #4a5357; --ok: #51cf66;
+  --tone-info: #a5c3e0; --tone-info-bg: #1d2a36; --tone-warn: #ffc04d; --tone-warn-bg: #3a2c0c;
+  --tone-danger: #ff6b6b; --tone-danger-bg: #3d1717; --tone-alt: #b197fc; --tone-alt-bg: #2a2340;
+  --shadow: 0 1px 2px rgb(0 0 0 / .3), 0 10px 30px rgb(0 0 0 / .35);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--paper); color: var(--ink); font: 400 15px/1.5 var(--body); overflow: hidden; -webkit-font-smoothing: antialiased; }
+a { color: var(--accent); }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+#labels { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; overflow: visible; }
+#labels text { font: 600 12.5px var(--body); fill: var(--ink); }
+#labels .halo { stroke: var(--paper); stroke-width: 4px; paint-order: stroke; }
+#labels line, #labels circle { stroke: var(--ink-soft); }
+#topbar { position: fixed; top: 0; left: 0; right: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; pointer-events: none; }
+#topbar > * { pointer-events: auto; }
+.brand { display: flex; align-items: baseline; gap: 10px; font: 700 21px/1 var(--display); letter-spacing: .01em; }
+.brand .sub { font-weight: 500; color: var(--ink-soft); }
+.brand .tag { font: 600 10.5px/1 var(--body); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); border: 1px solid currentColor; border-radius: 4px; padding: 3px 5px; align-self: center; }
+.tools { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.tbtn { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--rule); background: var(--panel); box-shadow: var(--shadow); cursor: pointer; font-weight: 500; font-size: 14px; }
+.tbtn[aria-expanded="true"] { border-color: var(--accent); color: var(--accent); }
+.tbtn svg { width: 15px; height: 15px; }
+#dock { position: fixed; z-index: 4; left: var(--gut); top: 58px; bottom: calc(var(--rail-h) + 2 * var(--gut)); width: var(--dock-w); background: var(--panel); border: 1px solid var(--rule); border-radius: 12px; box-shadow: var(--shadow); display: flex; flex-direction: column; overflow: hidden; }
+.dock-scroll { overflow-y: auto; padding: 16px 18px 20px; }
+.explore-body, .steps-body { display: grid; gap: 14px; align-content: start; }
+body[data-mode="explore"] .steps-body, body[data-mode="steps"] .explore-body { display: none; }
+.eyebrow { display: flex; justify-content: space-between; gap: 8px; font: 600 11.5px/1.2 var(--body); letter-spacing: .07em; text-transform: uppercase; color: var(--ink-soft); }
+.eyebrow b { color: var(--ink); font-weight: 600; }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; }
+h2 { font-size: 30px; line-height: 1.02; font-weight: 700; }
+h3 { font-size: 15px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-soft); }
+.dock-scroll p { margin: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.state { display: inline-flex; align-items: center; gap: 6px; font: 700 13px/1 var(--display); letter-spacing: .06em; text-transform: uppercase; padding: 6px 9px 5px; border-radius: 6px; }
+.state svg { width: 14px; height: 14px; }
+.state.info { color: var(--tone-info); background: var(--tone-info-bg); }
+.state.warn { color: var(--tone-warn); background: var(--tone-warn-bg); box-shadow: inset 0 0 0 1.5px var(--tone-warn); }
+.state.danger { color: var(--tone-danger); background: var(--tone-danger-bg); box-shadow: inset 0 0 0 1.5px var(--tone-danger); }
+.state.alt { color: var(--tone-alt); background: var(--tone-alt-bg); }
+.wire { font: 500 12px/1 var(--mono); padding: 5px 7px; border-radius: 5px; border: 1px solid var(--rule); }
+ol.do { margin: 0; padding: 0; counter-reset: s; list-style: none; display: grid; gap: 8px; }
+ol.do li { counter-increment: s; display: grid; grid-template-columns: 24px 1fr; gap: 8px; }
+ol.do li::before { content: counter(s); font: 700 13px/22px var(--display); width: 22px; height: 22px; border-radius: 50%; background: var(--ink); color: var(--panel); text-align: center; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th { text-align: left; font: 600 11px var(--body); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft); border-bottom: 1px solid var(--rule); padding: 4px 6px 4px 0; }
+td { border-bottom: 1px solid var(--rule); padding: 6px 6px 6px 0; vertical-align: top; font-variant-numeric: tabular-nums; }
+.tablewrap { overflow-x: auto; }
+.callout { border-left: 3px solid var(--rule); padding: 4px 0 4px 11px; display: grid; gap: 2px; font-size: 14px; }
+.callout > b { font: 700 12px var(--display); letter-spacing: .08em; text-transform: uppercase; }
+.callout.warn, .callout.caution { border-color: var(--tone-danger); } .callout.warn > b, .callout.caution > b { color: var(--tone-danger); }
+.callout.important { border-color: var(--tone-warn); } .callout.important > b { color: var(--tone-warn); }
+.callout.tip { border-color: var(--steel); } .callout.tip > b { color: var(--steel); }
+.callout.variant { border-color: var(--change); } .callout.variant > b { color: var(--change); }
+.callout.note > b { color: var(--ink-soft); }
+.items ul { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 3px; font-size: 14px; }
+.items li { display: flex; gap: 8px; align-items: baseline; }
+.items .qty { font: 600 13px var(--mono); min-width: 34px; color: var(--ink-soft); }
+.items .sw { width: 9px; height: 9px; border-radius: 2px; flex: none; align-self: center; }
+.items .flag { font-size: 12px; color: var(--ink-soft); border: 1px solid var(--rule); border-radius: 4px; padding: 0 4px; }
+.gate { border: 1.5px solid var(--rule); border-radius: 10px; padding: 12px; display: grid; gap: 8px; }
+.gate.pass { border-color: var(--ok); }
+.gate-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.gate-head b { font: 700 15px var(--display); letter-spacing: .06em; text-transform: uppercase; }
+.pill { font: 600 12px/1 var(--body); padding: 4px 8px; border-radius: 99px; background: var(--rule); color: var(--ink-soft); white-space: nowrap; }
+.gate.pass .pill { background: var(--ok); color: var(--panel); }
+.gate .fail { font-size: 13px; color: var(--ink-soft); }
+.check { display: grid; grid-template-columns: 20px 1fr; gap: 8px; align-items: start; cursor: pointer; font-size: 14px; }
+.check input { width: 17px; height: 17px; margin: 2px 0 0; accent-color: var(--ok); }
+.check.done span { color: var(--ink-soft); text-decoration: line-through; text-decoration-color: var(--rule); }
+td .check { grid-template-columns: 20px; }
+.decision { display: grid; gap: 8px; }
+.decision .q { font-weight: 600; }
+.opts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.opt { text-align: left; border: 1.5px solid var(--rule); border-radius: 9px; background: transparent; padding: 8px 10px; cursor: pointer; font-weight: 600; font-size: 14px; }
+.opt[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+.decision .res { font-size: 14px; color: var(--ink-soft); }
+.refs { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 13px; }
+.refs span { font: 600 11px var(--body); letter-spacing: .07em; text-transform: uppercase; color: var(--ink-soft); }
+.refs a { text-decoration: none; border: 1px solid var(--rule); border-radius: 6px; padding: 3px 7px; color: var(--ink); }
+.refs a:hover { border-color: var(--accent); color: var(--accent); }
+.btn { border: 1px solid var(--rule); background: var(--panel); border-radius: 8px; padding: 8px 14px; cursor: pointer; font-weight: 600; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.finale { display: grid; gap: 2px; padding: 12px; border-radius: 10px; background: color-mix(in srgb, var(--ok) 12%, transparent); }
+.finale b { font: 700 18px var(--display); color: var(--ok); text-transform: uppercase; letter-spacing: .05em; }
+.slider-row { display: grid; grid-template-columns: auto 1fr 44px; gap: 10px; align-items: center; font-size: 14px; }
+input[type="range"] { accent-color: var(--accent); width: 100%; }
+.toc { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; font-size: 14px; }
+.toc a { display: grid; grid-template-columns: 34px 1fr; gap: 6px; text-decoration: none; color: var(--ink); padding: 3px 0; }
+.toc a b { font: 500 13px var(--mono); color: var(--ink-soft); }
+.toc a:hover { color: var(--accent); }
+.muted { color: var(--ink-soft); font-size: 13.5px; }
+#stage2d { position: fixed; z-index: 1; top: 58px; right: var(--gut); bottom: calc(var(--rail-h) + 2 * var(--gut)); left: calc(var(--dock-w) + 2 * var(--gut)); display: grid; place-items: center; overflow: auto; }
+.sheet { background: var(--panel); border: 1px solid var(--rule); border-radius: 12px; box-shadow: var(--shadow); padding: 14px; max-width: 100%; max-height: 100%; overflow: auto; display: grid; gap: 8px; }
+.sheet svg { display: block; max-width: 100%; height: auto; }
+.sheet .cap { font-size: 12.5px; color: var(--ink-soft); }
+.sheet.card { padding: 22px 26px; gap: 10px; max-width: 520px; }
+.sheet.card h3 { font-size: 13px; }
+.sheet.card .big { font: 700 34px/1 var(--display); }
+.sheet.flow { width: min(100%, 980px); }
+.flow #flow-host svg { width: 100%; max-width: none !important; height: auto; max-height: calc(100vh - 260px); }
+.flow .hl rect, .flow .hl polygon, .flow .hl circle, .flow .hl path { stroke: var(--accent) !important; stroke-width: 3px !important; }
+.map .node rect { fill: var(--panel); stroke: var(--rule); stroke-width: 1.5; }
+.map .node text { font: 600 15px var(--body); fill: var(--ink); text-anchor: middle; }
+.map .node.todo rect { stroke-dasharray: 5 4; } .map .node.todo text { fill: var(--ink-soft); }
+.map .node.done rect { stroke: var(--ok); fill: color-mix(in srgb, var(--ok) 10%, var(--panel)); }
+.map .node.new rect { stroke: var(--accent); stroke-width: 3; fill: color-mix(in srgb, var(--accent) 10%, var(--panel)); }
+.map .edge path { fill: none; stroke: var(--ghost); stroke-width: 2; stroke-dasharray: 5 4; }
+.map .edge.done path { stroke: var(--ok); stroke-dasharray: none; stroke-width: 2.5; }
+.map .edge.new path { stroke: var(--accent); stroke-dasharray: none; stroke-width: 4; }
+.map .edge text { font: 500 12.5px var(--mono); fill: var(--ink-soft); }
+.map .edge.new text { fill: var(--accent); }
+.map .meter text { font: 700 14px var(--display); fill: var(--tone-warn); letter-spacing: .05em; }
+.map .meter rect { fill: var(--tone-warn-bg); stroke: var(--tone-warn); stroke-width: 1.5; }
+.map.warn .node.done rect { stroke: var(--tone-warn); fill: var(--tone-warn-bg); }
+.map.warn .edge.done path { stroke: var(--tone-warn); }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12.5px; color: var(--ink-soft); }
+.legend i { display: inline-block; width: 22px; height: 0; border-top: 3px solid; vertical-align: middle; margin-right: 6px; }
+#rail { position: fixed; z-index: 5; left: var(--gut); right: var(--gut); bottom: var(--gut); height: var(--rail-h); background: var(--panel); border: 1px solid var(--rule); border-radius: 12px; box-shadow: var(--shadow); display: grid; grid-template-rows: auto 1fr; padding: 8px 12px; gap: 6px; }
+.rail-top { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.ibtn { width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--rule); background: var(--panel); display: grid; place-items: center; cursor: pointer; flex: none; }
+.ibtn:disabled { opacity: .35; cursor: default; }
+.ibtn svg { width: 15px; height: 15px; }
+#play .i-pause { display: none; } #play.playing .i-play { display: none; } #play.playing .i-pause { display: block; }
+#scrub { flex: 1; min-width: 60px; }
+#count { font: 600 13px var(--body); color: var(--ink-soft); font-variant-numeric: tabular-nums; white-space: nowrap; }
+#phases { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: thin; align-items: stretch; min-width: 0; padding-bottom: 4px; }
+.phase { flex: none; display: grid; grid-template-rows: auto 1fr; gap: 3px; padding: 0 6px 0 0; border-right: 1px solid var(--rule); }
+.phase:last-child { border-right: 0; }
+.phase-name { font: 600 10.5px/1 var(--body); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft); white-space: nowrap; }
+.phase-name b { color: var(--ink); }
+.ticks { display: flex; gap: 3px; }
+.tick { font: 500 11.5px/1 var(--mono); min-width: 32px; height: 24px; border-radius: 6px; border: 1px solid var(--rule); background: transparent; cursor: pointer; padding: 0 4px; }
+.tick:disabled { opacity: .38; cursor: default; border-style: dashed; }
+.tick.done { background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.tick.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.tick.warn { box-shadow: inset 0 -3px 0 var(--tone-warn); }
+.tick.danger { box-shadow: inset 0 -3px 0 var(--tone-danger); }
+.panel { position: fixed; z-index: 6; right: var(--gut); top: 54px; width: 330px; max-width: calc(100% - 28px); max-height: calc(100% - 70px - var(--rail-h)); overflow-y: auto; background: var(--panel); border: 1px solid var(--rule); border-radius: 12px; box-shadow: var(--shadow); padding: 14px 16px 16px; display: grid; gap: 10px; align-content: start; }
+.panel h2 { font-size: 22px; }
+.row { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; font-size: 14px; }
+.row small { display: block; color: var(--ink-soft); font-size: 12.5px; }
+.seg { display: inline-flex; border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; }
+.seg button { border: 0; background: transparent; padding: 6px 10px; cursor: pointer; font-weight: 600; font-size: 13px; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--panel); }
+.switch { position: relative; width: 38px; height: 22px; display: inline-block; }
+.switch input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; z-index: 1; }
+.switch span { position: absolute; inset: 0; border-radius: 99px; background: var(--rule); transition: background .15s; }
+.switch span::after { content: ""; position: absolute; width: 16px; height: 16px; left: 3px; top: 3px; border-radius: 50%; background: var(--panel); transition: transform .15s; }
+.switch input:checked + span { background: var(--accent); }
+.switch input:checked + span::after { transform: translateX(16px); }
+.switch input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+.plist { display: grid; gap: 10px; }
+.plist h3 { font-size: 13px; }
+.plist button { display: flex; width: 100%; justify-content: space-between; gap: 8px; border: 0; background: transparent; text-align: left; padding: 3px 4px; border-radius: 5px; cursor: pointer; font-size: 14px; }
+.plist button:hover, .plist button[aria-pressed="true"] { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.plist .n { font: 500 12px var(--mono); color: var(--ink-soft); }
+#tip { position: fixed; z-index: 7; pointer-events: none; background: var(--ink); color: var(--paper); font-size: 13px; padding: 7px 9px; border-radius: 7px; max-width: 260px; display: grid; gap: 1px; }
+#tip small { opacity: .75; }
+#loading { position: fixed; inset: 0; z-index: 9; display: grid; place-items: center; background: var(--paper); font: 600 15px var(--body); color: var(--ink-soft); }
+#loading b { display: block; font: 700 30px var(--display); color: var(--ink); }
+@media (max-width: 860px) {
+  :root { --rail-h: 104px; }
+  #dock { top: auto; bottom: calc(var(--rail-h) + 2 * var(--gut)); width: auto; right: var(--gut); max-height: 46%; }
+  #stage2d { left: var(--gut); bottom: calc(46% + var(--rail-h) + 3 * var(--gut)); }
+  .brand .sub { display: none; }
+  .tbtn .t { display: none; }
+  h2 { font-size: 25px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body data-mode="explore">
+<canvas id="view" aria-label="__ARIA__"></canvas>
+<svg id="labels" aria-hidden="true"></svg>
+<div id="tip" hidden></div>
+
+<header id="topbar">
+  <div class="brand"><span id="brand-title"></span><span class="sub" id="brand-sub"></span><span class="tag" id="brand-tag" hidden></span></div>
+  <div class="tools">
+    <button type="button" class="tbtn" data-panel="config" aria-expanded="false" id="config-btn"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 4h8M13 4h1M2 12h3M8 12h6"/><circle cx="11.5" cy="4" r="1.5"/><circle cx="6.5" cy="12" r="1.5"/></svg><span class="t">Configure</span></button>
+    <button type="button" class="tbtn" data-panel="parts" aria-expanded="false"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 4h10M3 8h10M3 12h6"/></svg><span class="t">Parts</span></button>
+    <button type="button" class="tbtn" data-panel="display" aria-expanded="false"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 13 13 2M2 9l7-7M6 14l8-8"/></svg><span class="t">Display</span></button>
+  </div>
+</header>
+
+<aside id="dock" aria-label="Build steps">
+  <div class="dock-scroll">
+    <div class="explore-body">
+      <div class="eyebrow"><span>Overview</span><span>Exploded view</span></div>
+      <h2 id="ov-title"></h2>
+      <p id="ov-text"></p>
+      <div class="slider-row"><label for="explode">Spacing</label><input type="range" id="explode" min="0" max="150" value="80"><output id="explode-val">80%</output></div>
+      <div><button type="button" class="btn primary" id="start">Start building →</button></div>
+      <p class="muted" id="ov-count"></p>
+      <ul class="toc" id="toc"></ul>
+      <p class="muted" id="ov-note"></p>
+    </div>
+    <div class="steps-body" id="step-body"></div>
+  </div>
+</aside>
+
+<div id="stage2d" hidden></div>
+
+<nav id="rail" aria-label="Step navigation">
+  <div class="rail-top">
+    <button type="button" class="ibtn" id="overview" aria-label="Overview" title="Overview: exploded view"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg></button>
+    <button type="button" class="ibtn" id="prev" aria-label="Previous step"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M4 3h1.6v10H4zM13 3v10L6.5 8z"/></svg></button>
+    <button type="button" class="ibtn" id="play" aria-label="Play"><svg class="i-play" viewBox="0 0 16 16" fill="currentColor"><path d="M4.5 2.5v11L13 8z"/></svg><svg class="i-pause" viewBox="0 0 16 16" fill="currentColor"><path d="M4 3h3v10H4zM9 3h3v10H9z"/></svg></button>
+    <button type="button" class="ibtn" id="next" aria-label="Next step"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M10.4 3H12v10h-1.6zM3 3v10l6.5-5z"/></svg></button>
+    <input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Animation position">
+    <output id="count"></output>
+  </div>
+  <div id="phases" role="group" aria-label="Jump to step"></div>
+</nav>
+
+<section class="panel" id="panel-config" hidden aria-label="Configure">
+  <h2>Configure</h2>
+  <p class="muted">Your build. The drawing, the parts lists and the step text follow these choices.</p>
+  <div id="options"></div>
+  <div class="row"><div>Ticked checks<small>Stored in this browser only</small></div><button type="button" class="btn" id="reset-checks">Clear</button></div>
+</section>
+
+<section class="panel" id="panel-display" hidden aria-label="Display">
+  <h2>Display</h2>
+  <div class="row"><div>Line weight</div>
+    <div class="seg" role="group" aria-label="Line weight"><button type="button" data-lw="fine">Fine</button><button type="button" data-lw="technical">Technical</button><button type="button" data-lw="bold">Bold</button></div></div>
+  <div class="row"><div>Part colours<small>Tint parts by material</small></div><label class="switch"><input type="checkbox" id="opt-fill"><span></span></label></div>
+  <div class="row"><div>Fade earlier steps</div><label class="switch"><input type="checkbox" id="opt-fade"><span></span></label></div>
+  <div class="row"><div>Assembly paths<small>Dashed line each part travels</small></div><label class="switch"><input type="checkbox" id="opt-trails"><span></span></label></div>
+  <div class="row"><div>Labels</div><label class="switch"><input type="checkbox" id="opt-labels"><span></span></label></div>
+  <div class="row"><div>Camera follows steps</div><label class="switch"><input type="checkbox" id="opt-follow"><span></span></label></div>
+</section>
+
+<section class="panel" id="panel-parts" hidden aria-label="Parts">
+  <h2>Parts</h2>
+  <p class="muted">Click a name to find it in the drawing. ≈ marks a stand-in shape.</p>
+  <div id="pick-detail" hidden></div>
+  <div class="plist" id="plist"></div>
+</section>
+
+<div id="loading"><div><b id="load-title"></b><span id="load-state">Loading the drawing…</span></div></div>
+
+<script type="application/json" id="manual-data">__MANUAL_DATA__</script>
+<script src="model.js"></script>
+<script type="importmap">{"imports": {"three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {LineSegments2} from 'three/addons/lines/LineSegments2.js';
+import {LineSegmentsGeometry} from 'three/addons/lines/LineSegmentsGeometry.js';
+import {LineMaterial} from 'three/addons/lines/LineMaterial.js';
+
+const MERMAID = 'https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.esm.min.mjs';
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const DATA = JSON.parse($('manual-data').textContent);
+const META = window.MANUAL_MODEL.meta;
+const M = DATA.meta;
+const MOVE = 0.9;
+const LW = {fine: [0.9, 1.3], technical: [1.25, 1.8], bold: [1.7, 2.5]};
+const KINDS = {
+  printed: {label: 'Printed parts', ink: 'ink', fill: '#8a9298'},
+  accent: {label: 'Printed parts', ink: 'ink', fill: '#d7372b'},
+  changed: {label: 'Printed parts', ink: 'change', fill: '#c2255c', fade: false},
+  insert: {label: 'Heat inserts', ink: 'brass', fill: 'brass'},
+  bolt: {label: 'Bolts', ink: 'steel', fill: 'steel'},
+  hardware: {label: 'Bought hardware', ink: 'steel', fill: 'steel'},
+  electronics: {label: 'Electronics', ink: 'pcb', fill: 'pcb'},
+  context: {label: 'Context', ink: 'ghost', fade: false, thin: true},
+  ...(DATA.kinds || {})
+};
+const STATES = {
+  unplugged: {label: 'Unplugged', tone: 'info'}, live: {label: 'Live', tone: 'warn'},
+  usb: {label: 'USB only', tone: 'alt'}, mains: {label: 'Mains', tone: 'danger'}, ...(DATA.states || {})
+};
+
+// ---------- preferences, options and ticks (this browser only) ----------
+const KEY = M.storageKey || 'interactive-manual';
+const optDefaults = Object.fromEntries((DATA.options || []).map(o => [o.key, o.default ?? o.values[0][0]]));
+const defaults = {lw: 'technical', fill: true, fade: true, trails: true, labels: true, follow: true, checks: {}, opt: optDefaults};
+let prefs = structuredClone(defaults);
+try { const s = JSON.parse(localStorage.getItem(KEY) || '{}'); prefs = {...prefs, ...s, opt: {...optDefaults, ...(s.opt || {})}}; } catch {}
+// A shared link can set options: ?screw=300 (only declared keys and values are accepted).
+for (const o of DATA.options || []) { const v = new URLSearchParams(location.search).get(o.key); if (v !== null && o.values.some(([x]) => x === v)) prefs.opt[o.key] = v; }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(prefs)); } catch {} };
+// Conditions: "key=value", "key!=value", joined with "&".
+const cond = c => !c || c.split('&').every(t => { const neg = t.includes('!='); const [k, v] = t.split(neg ? '!=' : '='); return (String(prefs.opt[k.trim()]) === v.trim()) !== neg; });
+// Content items: a string, or {t, if?, on?}; on: 'md' items belong to the markdown twin only.
+const keep = x => typeof x !== 'object' || x === null || Array.isArray(x) || (x.on !== 'md' && cond(x.if));
+const on = list => (list || []).filter(keep);
+const txt = x => typeof x === 'string' ? x : x.t;
+
+// ---------- steps ----------
+const slug = t => t.toLowerCase().trim().replace(/[^a-z0-9 -]/g, '').replace(/ /g, '-');   // GitHub heading anchors
+const anchor = (num, title) => `step-${num.replace(/\./g, '')}-${slug(title)}`;
+const outline = [];
+for (const ph of DATA.phases) for (const [num, title] of ph.steps) outline.push({num, title, phase: ph.n, phaseTitle: ph.title, id: anchor(num, title), ph});
+const byNum = new Map(outline.map(o => [o.num, o]));
+const steps = DATA.steps.map(s => ({...byNum.get(s.num), ...s, movers: s.movers || []}));
+const stepById = new Map(steps.map((s, i) => [s.id, i]));
+
+// ---------- tokens ----------
+let T = {};
+function readTokens() {
+  const cs = getComputedStyle(document.documentElement);
+  for (const k of ['paper', 'ink', 'ink-soft', 'rule', 'accent', 'brass', 'steel', 'pcb', 'change', 'ghost']) T[k] = new THREE.Color(cs.getPropertyValue('--' + k).trim() || '#000');
+  T.dark = T.paper.r + T.paper.g + T.paper.b < 1.2;
+}
+const color = v => !v ? null : v.startsWith('#') ? new THREE.Color(v) : (T[v] || T.ink).clone();
+
+// ---------- renderer ----------
+const canvas = $('view');
+const renderer = new THREE.WebGLRenderer({canvas, antialias: true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const scene = new THREE.Scene();
+const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, -20000, 20000);
+const UP = M.up || [0, 0, 1];
+camera.up.set(...UP);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true; controls.dampingFactor = 0.12; controls.screenSpacePanning = true;
+controls.minZoom = 0.02; controls.maxZoom = 80;
+const resolution = new THREE.Vector2(1, 1);
+const lineMats = new Map();
+function lineMat(c, width) {
+  const key = c.getHexString() + width;
+  let m = lineMats.get(key);
+  if (!m) { m = new LineMaterial({color: c, linewidth: width, resolution}); lineMats.set(key, m); }
+  return m;
+}
+async function unpack() {
+  const raw = atob(window.MANUAL_MODEL.bin), bytes = new Uint8Array(raw.length);
+  for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+  return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+}
+function buildPart(p, buf) {
+  const pos = new Float32Array(buf, p.pos[0], p.pos[1]);
+  const idx = new Uint32Array(buf, p.idx[0], p.idx[1]);
+  const seg = new Float32Array(buf, p.seg[0], p.seg[1]);
+  const geom = new THREE.BufferGeometry();
+  geom.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geom.setIndex(new THREE.BufferAttribute(idx, 1));
+  geom.computeBoundingSphere();
+  const group = new THREE.Group(); group.visible = false;
+  const face = new THREE.MeshBasicMaterial({color: 0xffffff, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1});
+  const mesh = new THREE.Mesh(geom, face); mesh.userData.id = p.id; group.add(mesh);
+  const eg = new LineSegmentsGeometry(); eg.setPositions(seg.length ? seg : new Float32Array(6));
+  const edges = new LineSegments2(eg, lineMat(new THREE.Color(0), 1)); edges.frustumCulled = false; group.add(edges);
+  // Outline candidates: edges shared by two smoothly joined triangles. One is drawn when one
+  // triangle faces the camera and the other faces away (orthographic view: direction only).
+  const nt = idx.length / 3, n = new Float32Array(nt * 3);
+  for (let t = 0; t < nt; t++) {
+    const a = idx[3 * t] * 3, b = idx[3 * t + 1] * 3, c = idx[3 * t + 2] * 3;
+    const ux = pos[b] - pos[a], uy = pos[b + 1] - pos[a + 1], uz = pos[b + 2] - pos[a + 2];
+    const wx = pos[c] - pos[a], wy = pos[c + 1] - pos[a + 1], wz = pos[c + 2] - pos[a + 2];
+    const x = uy * wz - uz * wy, y = uz * wx - ux * wz, z = ux * wy - uy * wx, l = Math.hypot(x, y, z) || 1;
+    n[3 * t] = x / l; n[3 * t + 1] = y / l; n[3 * t + 2] = z / l;
+  }
+  const nv = pos.length / 3, seen = new Map(), cand = [];
+  for (let t = 0; t < nt; t++) for (let j = 0; j < 3; j++) {
+    const a = idx[3 * t + j], b = idx[3 * t + (j + 1) % 3], k = Math.min(a, b) * nv + Math.max(a, b);
+    const f = seen.get(k);
+    if (f === undefined) seen.set(k, t);
+    else if (f >= 0) {
+      if (n[3 * f] * n[3 * t] + n[3 * f + 1] * n[3 * t + 1] + n[3 * f + 2] * n[3 * t + 2] > 0.85) cand.push(a, b, f, t);
+      seen.set(k, -1);
+    }
+  }
+  const nc = cand.length / 4, cP = new Float32Array(nc * 6), cN = new Float32Array(nc * 6);
+  for (let i = 0; i < nc; i++) {
+    const a = cand[4 * i] * 3, b = cand[4 * i + 1] * 3, f = cand[4 * i + 2] * 3, t = cand[4 * i + 3] * 3;
+    cP.set([pos[a], pos[a + 1], pos[a + 2], pos[b], pos[b + 1], pos[b + 2]], 6 * i);
+    cN.set([n[f], n[f + 1], n[f + 2], n[t], n[t + 1], n[t + 2]], 6 * i);
+  }
+  const sg = new LineSegmentsGeometry(); sg.setPositions(new Float32Array(Math.max(1, nc) * 6)); sg.instanceCount = 0;
+  const sil = new LineSegments2(sg, lineMat(new THREE.Color(0), 1)); sil.frustumCulled = false; group.add(sil);
+  scene.add(group);
+  const box = new THREE.Box3(new THREE.Vector3(...p.box[0]), new THREE.Vector3(...p.box[1]));
+  return {...p, base: p.variantOf || p.id, group, mesh, face, edges, sil, sg, cP, cN, nc, box, offset: new THREE.Vector3(), visible: false, silDir: null};
+}
+let parts = [], byId = new Map(), variants = new Map();
+let lastDir = new THREE.Vector3();
+function updateOutlines(force) {
+  const d = new THREE.Vector3().subVectors(camera.position, controls.target).normalize();
+  const moved = force || d.dot(lastDir) < 0.999995;
+  if (moved) lastDir.copy(d);
+  for (const p of parts) {
+    if (!p.visible || (!moved && p.silDir)) continue;
+    const buf = p.sg.attributes.instanceStart.data, arr = buf.array, P = p.cP, N = p.cN;
+    let k = 0;
+    for (let i = 0, o = 0; i < p.nc; i++, o += 6) {
+      const s1 = N[o] * d.x + N[o + 1] * d.y + N[o + 2] * d.z, s2 = N[o + 3] * d.x + N[o + 4] * d.y + N[o + 5] * d.z;
+      if ((s1 > 0) !== (s2 > 0)) { arr.set(P.subarray(o, o + 6), k * 6); k++; }
+    }
+    p.sg.instanceCount = k; buf.needsUpdate = true; p.silDir = true;
+  }
+}
+
+// ---------- variants ----------
+const enabled = p => cond(p.when);
+// The enabled member of a part's variant family (base id or any id of the family).
+function resolve(id) {
+  const p = byId.get(id); if (!p) return id;
+  const fam = variants.get(p.base) || [p.base];
+  return fam.find(x => enabled(byId.get(x))) || id;
+}
+const parentOf = p => p.parent ? resolve(p.parent) : null;
+function installOf(p) {
+  const at = installAt.get(p.base), par = parentOf(p);
+  const host = par && byId.has(par) ? installOf(byId.get(par)) : undefined;
+  if (at === undefined) return host;
+  return p.kind === 'insert' && host !== undefined ? Math.max(at, host) : at;   // inserts appear once their host is fitted
+}
+
+// ---------- timeline ----------
+let installAt = new Map(), stepMovers = [];
+function expandMovers() {
+  // Patterns match base ids ("*" = any run without "@", "|" = or); variants move with their base.
+  stepMovers = steps.map(s => {
+    const out = [];
+    for (const m of s.movers) {
+      const pats = m.ids.split('|').map(x => new RegExp('^' + x.replace(/[.@+?^${}()[\]\\]/g, '\\$&').replace(/\*/g, '[^@]*') + '$'));
+      const order = new Map();
+      for (const p of parts) {
+        if (!pats.some(r => r.test(p.base))) continue;
+        if (!order.has(p.base)) order.set(p.base, order.size);
+        const vec = m.vec ? m.vec : (p.dir || [0, 0, 1]).map(x => x * m.dir);
+        out.push({id: p.id, base: p.base, vec, delay: (m.delay || 0) + (m.stagger || 0) * order.get(p.base)});
+      }
+    }
+    return out;
+  });
+  installAt = new Map();
+  stepMovers.forEach((ms, i) => { for (const m of ms) if (!installAt.has(m.base)) installAt.set(m.base, i); });
+}
+const activeMovers = i => stepMovers[i].filter(m => enabled(byId.get(m.id)));
+const duration = i => { const ms = activeMovers(i); return ms.length ? Math.max(...ms.map(m => m.delay)) + MOVE : 0; };
+const ease = u => u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+
+let mode = 'explore', stepIndex = 0, time = 0, playing = false, explode = 0.8, selected = null, spin = false;
+function visibleSet() {
+  const out = new Set(), s = steps[stepIndex];
+  for (const p of parts) {
+    if (!enabled(p)) continue;
+    if (mode === 'explore') { out.add(p.id); continue; }
+    if (s.only) { if (s.only.includes(p.kind)) out.add(p.id); continue; }
+    if (s.whole) { out.add(p.id); continue; }
+    if (s.bench) {
+      const host = p.kind === 'insert' ? byId.get(parentOf(p))?.base : p.base;
+      if (s.bench.includes(host) || s.bench.includes(p.base)) out.add(p.id);
+      continue;
+    }
+    if (p.kind === 'context') { out.add(p.id); continue; }
+    const at = installOf(p);
+    if (at !== undefined && at <= stepIndex) out.add(p.id);
+  }
+  return out;
+}
+// Explode: each part moves out along its own assembly path; the parts fitted last move first.
+function exploreOffsets(amount) {
+  const own = new Map(), N = Math.max(2, steps.length);
+  for (const [i, ms] of stepMovers.entries()) for (const m of ms) {
+    if (own.has(m.id)) continue;
+    const lag = 0.4 * (1 - i / (N - 1));
+    const k = 1.4 * Math.min(1, Math.max(0, (amount / 1.5 - lag) / (1 - lag)));
+    own.set(m.id, m.vec.map(x => x * k * 1.6));
+  }
+  return own;
+}
+function ownOffsets() {
+  if (mode === 'explore') return exploreOffsets(explode);
+  const s = steps[stepIndex];
+  if (s.explode) return exploreOffsets(s.explode * 1.5);
+  const own = new Map();
+  for (const m of activeMovers(stepIndex)) {
+    const k = 1 - ease(Math.min(1, Math.max(0, (time - m.delay) / MOVE)));
+    if (k > 0) own.set(m.id, m.vec.map(x => x * k));
+  }
+  return own;
+}
+function total(id, own, depth = 0) {
+  const p = byId.get(id), o = own.get(id) || [0, 0, 0], par = parentOf(p);
+  if (!par || !byId.has(par) || depth > 8) return o;
+  const q = total(par, own, depth + 1);
+  return [o[0] + q[0], o[1] + q[1], o[2] + q[2]];
+}
+let dirty = true;
+function applyPose() {
+  const vis = visibleSet(), own = ownOffsets();
+  let changed = false;
+  for (const p of parts) {
+    const v = vis.has(p.id);
+    if (v !== p.visible) { changed = true; p.visible = v; p.group.visible = v; p.silDir = null; }
+    if (v) { p.offset.set(...total(p.id, own)); p.group.position.copy(p.offset); }
+  }
+  if (changed) restyle();
+  updateTrails(own);
+  dirty = true;
+}
+
+// ---------- styling ----------
+const mix = (c, amount) => c.clone().lerp(T.paper, amount);
+function restyle() {
+  const [edgeW, silW] = LW[prefs.lw];
+  const current = new Set(mode === 'steps' ? activeMovers(stepIndex).map(m => m.id) : []);
+  const s = steps[stepIndex];
+  const fadeOn = mode === 'steps' && !s.whole && !s.only && !s.bench && prefs.fade;
+  for (const p of parts) {
+    if (!p.visible) continue;
+    const k = KINDS[p.kind] || KINDS.printed;
+    let ink = color(k.ink) || T.ink;
+    let fill = T.paper;
+    if (k.fill && (prefs.fill || !k.fill.startsWith('#'))) fill = mix(color(k.fill), k.fill.startsWith('#') ? (T.dark ? 0.55 : 0.72) : 0.8);
+    if (fadeOn && k.fade !== false && !current.has(p.id)) { ink = mix(ink, 0.55); fill = mix(fill, 0.5); }
+    if (current.has(p.id) && !['insert', 'bolt'].includes(p.kind)) ink = T.accent;
+    if (selected && selected.has(p.id)) { ink = T.accent; fill = mix(T.accent, 0.75); }
+    p.face.color.copy(fill);
+    const w = k.thin ? 0.8 : 1;
+    p.edges.material = lineMat(ink, edgeW * w);
+    p.sil.material = lineMat(ink, silW * w);
+  }
+  scene.background = T.paper;
+  dirty = true;
+}
+
+// ---------- assembly paths ----------
+const trailGeom = new THREE.BufferGeometry(), trailArr = new Float32Array(1000 * 6);
+trailGeom.setAttribute('position', new THREE.BufferAttribute(trailArr, 3));
+const trailMat = new THREE.LineDashedMaterial({color: 0xd9480f, dashSize: 3, gapSize: 2.2});
+const trails = new THREE.LineSegments(trailGeom, trailMat); trails.frustumCulled = false; scene.add(trails);
+function updateTrails(own) {
+  let n = 0;
+  if (mode === 'steps' && prefs.trails && !steps[stepIndex].explode) {
+    for (const m of activeMovers(stepIndex)) {
+      const p = byId.get(m.id), o = own.get(m.id);
+      if (!p.visible || !o || n >= 1000) continue;
+      const c = p.box.getCenter(new THREE.Vector3()).add(p.offset), end = c.clone().sub(new THREE.Vector3(...o));
+      trailArr.set([c.x, c.y, c.z, end.x, end.y, end.z], n * 6); n++;
+    }
+  }
+  trailGeom.setDrawRange(0, n * 2); trailGeom.attributes.position.needsUpdate = true;
+  trails.computeLineDistances(); if (T.accent) trailMat.color.copy(T.accent);
+  trails.visible = n > 0;
+}
+
+// ---------- camera ----------
+// az/el in degrees around the up axis (Z up: az from +X towards +Y). Y-up models set meta.up = [0,1,0].
+function vectors(az, el) {
+  const a = az * Math.PI / 180, e = el * Math.PI / 180;
+  const zUp = UP[2] === 1;
+  const dir = zUp ? new THREE.Vector3(Math.cos(e) * Math.cos(a), Math.cos(e) * Math.sin(a), Math.sin(e))
+                  : new THREE.Vector3(Math.cos(e) * Math.cos(a), Math.sin(e), -Math.cos(e) * Math.sin(a));
+  const right = new THREE.Vector3().crossVectors(new THREE.Vector3(...UP), dir).normalize();
+  return {dir, right, up: new THREE.Vector3().crossVectors(dir, right)};
+}
+function angles() {
+  const d = new THREE.Vector3().subVectors(camera.position, controls.target).normalize();
+  if (UP[2] === 1) return {az: Math.atan2(d.y, d.x) * 180 / Math.PI, el: Math.asin(Math.max(-1, Math.min(1, d.z))) * 180 / Math.PI};
+  return {az: Math.atan2(-d.z, d.x) * 180 / Math.PI, el: Math.asin(Math.max(-1, Math.min(1, d.y))) * 180 / Math.PI};
+}
+function freeRect() {
+  const W = innerWidth, dock = $('dock').getBoundingClientRect(), rail = $('rail').getBoundingClientRect();
+  const r = {x0: 12, y0: 60, x1: W - 12, y1: rail.top - 8};
+  if (W > 860) r.x0 = dock.right + 12; else r.y1 = dock.top - 8;
+  return r;
+}
+function frame(boxes, az, el) {
+  const {right, up} = vectors(az, el);
+  const box = new THREE.Box3(); for (const b of boxes) box.union(b);
+  if (box.isEmpty()) return null;
+  const c = box.getCenter(new THREE.Vector3());
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  for (let i = 0; i < 8; i++) {
+    const v = new THREE.Vector3(i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z).sub(c);
+    const x = v.dot(right), y = v.dot(up);
+    x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+  }
+  const R = freeRect(), W = innerWidth, H = innerHeight;
+  const zoom = Math.min((R.x1 - R.x0) / Math.max(1e-3, x1 - x0), (R.y1 - R.y0) / Math.max(1e-3, y1 - y0)) * 0.86;
+  const sx = ((R.x0 + R.x1) / 2 - W / 2) / zoom, sy = (H / 2 - (R.y0 + R.y1) / 2) / zoom;
+  const mid = c.clone().add(right.clone().multiplyScalar((x0 + x1) / 2 - sx)).add(up.clone().multiplyScalar((y0 + y1) / 2 - sy));
+  return {target: mid, az, el, zoom};
+}
+let tween = null;
+function moveCamera(goal, instant) {
+  if (!goal) return;
+  if (instant || matchMedia('(prefers-reduced-motion: reduce)').matches) { place(goal); return; }
+  const a = angles();
+  const daz = ((goal.az - a.az + 540) % 360) - 180;
+  tween = {t0: performance.now(), from: {target: controls.target.clone(), az: a.az, el: a.el, zoom: camera.zoom}, to: {...goal, az: a.az + daz}};
+}
+function place({target, az, el, zoom}) {
+  controls.target.copy(target);
+  camera.position.copy(target).addScaledVector(vectors(az, el).dir, 5000);
+  camera.zoom = zoom; camera.updateProjectionMatrix(); controls.update();
+  dirty = true;
+}
+function frameCurrent(instant) {
+  const s = steps[stepIndex];
+  const view = mode === 'explore' ? (M.view || {az: -52, el: 18}) : (s.view || M.view || angles());
+  const vis = parts.filter(p => p.visible);
+  const pick = mode === 'steps' && s.focus ? vis.filter(p => s.focus.includes(p.base)) : vis;
+  const boxes = pick.map(p => p.box.clone().translate(p.offset));
+  // Include where moving parts start, but only up to 60% of the drawing's own size, so a long
+  // travel path cannot shrink the drawing.
+  if (mode === 'steps' && !s.explode && boxes.length) {
+    const core = new THREE.Box3(); for (const b of boxes) core.union(b);
+    const lim = core.getSize(new THREE.Vector3()).length() * 0.6;
+    for (const m of activeMovers(stepIndex)) {
+      const p = byId.get(m.id); if (!p.visible || !pick.includes(p)) continue;
+      const v = new THREE.Vector3(...m.vec); if (v.length() > lim) v.setLength(lim);
+      boxes.push(p.box.clone().translate(v));
+    }
+  }
+  moveCamera(frame(boxes, view.az, view.el), instant);
+}
+
+// ---------- labels ----------
+function project(v) { const p = v.clone().project(camera); return [(p.x + 1) / 2 * innerWidth, (1 - p.y) / 2 * innerHeight]; }
+function drawLabels() {
+  const svg = $('labels'), s = steps[stepIndex];
+  if (mode !== 'steps' || !prefs.labels || !s.callouts || s.stage !== '3d') { svg.innerHTML = ''; return; }
+  const R = freeRect(), placed = [];
+  let out = '';
+  for (const c of on(s.callouts)) {
+    const p = byId.get(resolve(c.part)); if (!p || !p.visible) continue;
+    let at = c.at;
+    for (const [k, v] of Object.entries(c.atIf || {})) if (cond(k)) at = v;
+    const [x, y] = project(new THREE.Vector3(...at).add(p.offset));
+    const left = x > (R.x0 + R.x1) / 2;
+    let lx = left ? x - 70 : x + 70, ly = y - 44;
+    while (placed.some(q => Math.abs(q[0] - lx) < 160 && Math.abs(q[1] - ly) < 22)) ly -= 24;   // avoid stacking
+    placed.push([lx, ly]);
+    out += `<circle cx="${x}" cy="${y}" r="3" fill="none" stroke-width="1.5"/><line x1="${x}" y1="${y}" x2="${lx}" y2="${ly}" stroke-width="1.2"/><text class="halo" x="${lx + (left ? -5 : 5)}" y="${ly - 4}" text-anchor="${left ? 'end' : 'start'}">${esc(c.text)}</text>`;
+  }
+  svg.innerHTML = out;
+}
+
+// ---------- 2D stages ----------
+function renderMap(s) {
+  const D = DATA.diagrams[s.map.diagram], m = s.map;
+  const [nw, nh] = D.node || [150, 44];
+  const ns = id => (m.nodes?.new || []).includes(id) ? 'new' : (m.nodes?.done || []).includes(id) ? 'done' : 'todo';
+  const es = id => (m.new || []).includes(id) ? 'new' : (m.done || []).includes(id) ? 'done' : 'todo';
+  let g = '';
+  for (const [id, label, d, tx, ty, anchorPos, , , when] of D.edges) if (cond(when)) g += `<g class="edge ${es(id)}"><path d="${d}"/><text x="${tx}" y="${ty}" text-anchor="${anchorPos || 'middle'}">${esc(label)}</text></g>`;
+  for (const [id, [label, x, y]] of Object.entries(D.nodes)) g += `<g class="node ${ns(id)}"><rect x="${x - nw / 2}" y="${y - nh / 2}" width="${nw}" height="${nh}" rx="8"/><text x="${x}" y="${y + 5}">${esc(label)}</text></g>`;
+  if (m.measure) { const [, x, y] = D.nodes[m.measure.node]; g += `<g class="meter"><rect x="${x + nw / 2 + 10}" y="${y - 18}" width="92" height="36" rx="6"/><text x="${x + nw / 2 + 56}" y="${y + 5}" text-anchor="middle">${esc(m.measure.text)}</text></g>`; }
+  const warn = STATES[s.state]?.tone === 'warn' || STATES[s.state]?.tone === 'danger';
+  const [w, h] = D.viewBox;
+  return `<div class="sheet"><svg class="map${warn ? ' warn' : ''}" viewBox="0 0 ${w} ${h}" width="${w}" role="img" aria-label="${esc(D.title || 'Wiring map')} for step ${esc(s.num)}">${g}</svg>
+  <div class="legend"><span><i style="border-color:var(--accent)"></i>Added in this step</span><span><i style="border-color:${warn ? 'var(--tone-warn)' : 'var(--ok)'}"></i>${warn ? 'Powered in this step' : 'Done earlier'}</span><span><i style="border-color:var(--ghost);border-top-style:dashed"></i>Not yet</span></div>
+  ${D.caption ? `<div class="cap">${D.caption}</div>` : ''}</div>`;
+}
+let mermaidLib = null, flowSeq = 0;
+async function renderFlow(src, node, host) {
+  try {
+    if (!mermaidLib) { mermaidLib = (await import(MERMAID)).default; }
+    mermaidLib.initialize({startOnLoad: false, securityLevel: 'strict', theme: T.dark ? 'dark' : 'neutral', fontFamily: 'Barlow, Arial, sans-serif'});
+    const {svg} = await mermaidLib.render('flow' + (++flowSeq), src);
+    host.innerHTML = svg;
+    if (node) host.querySelector(`[id^="flowchart-${CSS.escape(node)}-"]`)?.classList.add('hl');
+  } catch (e) { host.innerHTML = `<pre class="muted">${esc(src)}</pre>`; }
+}
+function renderStage() {
+  const s = steps[stepIndex], st = $('stage2d');
+  const flat = mode === 'steps' && s.stage !== '3d';
+  st.hidden = !flat; canvas.style.visibility = flat ? 'hidden' : 'visible';
+  if (!flat) { st.innerHTML = ''; return; }
+  if (s.stage === 'map') st.innerHTML = renderMap(s);
+  else if (s.stage === 'svg') st.innerHTML = `<div class="sheet">${DATA.svgs[s.svg]}${DATA.svgPaths?.[s.svg] ? `<div class="cap">From <a href="${M.repo || ''}${esc(DATA.svgPaths[s.svg])}">${esc(DATA.svgPaths[s.svg])}</a></div>` : ''}</div>`;
+  else {
+    const src = s.mermaid || s.ph.mermaid;
+    if (src && s.stage !== 'card-plain') {
+      st.innerHTML = `<div class="sheet flow"><div class="cap">Phase ${s.phase} at a glance${s.flowNode ? ': this step is outlined' : ''}</div><div id="flow-host"></div></div>`;
+      renderFlow(src, s.flowNode, $('flow-host'));
+    } else {
+      st.innerHTML = `<div class="sheet card"><h3>Phase ${s.phase}</h3><div class="big">${esc(s.phaseTitle)}</div>${s.ph.steps.map(([n, t]) => `<div${n === s.num ? ' style="color:var(--accent);font-weight:600"' : ''}>${esc(n)} · ${esc(t)}</div>`).join('')}</div>`;
+    }
+  }
+}
+
+// ---------- step card ----------
+const ICON = {
+  info: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M5 2v3M11 2v3M3.5 5h9v2.5a4.5 4.5 0 0 1-9 0zM8 12v2.5M2 2l12 12"/></svg>',
+  warn: '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M9.2 1 3 9h4l-1 6 6.5-8.5H8.3z"/></svg>',
+  alt: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="2" width="8" height="7" rx="1"/><path d="M8 9v5M6 4.5h1M9 4.5h1"/></svg>',
+  danger: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 1.5 15 14H1z"/><path d="M8 6v4M8 11.8v.4"/></svg>'
+};
+const ref = ([label, path]) => `<a href="${/^https?:/.test(path) ? '' : (M.repo || '')}${esc(path)}" target="_blank" rel="noopener">${esc(label)}</a>`;
+function checks(id) { return prefs.checks[id] || (prefs.checks[id] = {}); }
+function checkbox(stepId, key, label) {
+  const done = !!checks(stepId)[key];
+  return `<label class="check${done ? ' done' : ''}"><input type="checkbox" data-check="${esc(stepId)}|${esc(key)}"${done ? ' checked' : ''}>${label === null ? '' : `<span>${label}</span>`}</label>`;
+}
+function stepLink(num) { const i = steps.findIndex(s => s.num === num); return i >= 0 ? `<a href="#${steps[i].id}">Step ${num}</a>` : `Step ${num}`; }
+const NOTE = {warn: 'Careful', caution: 'Caution', important: 'Important', tip: 'Tip', note: 'Note', variant: 'Your build'};
+const kindColor = k => { const c = (KINDS[k] || {}).ink; return !c || c === 'ink' ? 'var(--accent)' : c.startsWith('#') ? c : `var(--${c})`; };
+
+function renderCard() {
+  const s = steps[stepIndex], body = $('step-body');
+  let h = `<div class="eyebrow"><span><b>Phase ${s.phase}</b> · ${esc(s.phaseTitle)}</span><span>${outline.findIndex(o => o.num === s.num) + 1} / ${outline.length}</span></div>`;
+  h += `<h2>${esc(s.num)} · ${esc(s.title)}</h2>`;
+  const chips = [];
+  if (s.state && STATES[s.state]) { const st = STATES[s.state]; chips.push(`<span class="state ${st.tone}">${ICON[st.tone] || ''}${esc(st.label)}</span>`); }
+  for (const w of s.wires || []) chips.push(`<span class="wire">${esc(w)}</span>`);
+  if (chips.length) h += `<div class="chips">${chips.join('')}</div>`;
+  if (s.finale) h += `<div class="finale"><b>${esc(s.finaleTitle || 'Build complete')}</b><span>${parts.filter(enabled).length} parts in the drawing</span></div>`;
+  const note = n => `<div class="callout ${n.k}"><b>${esc(n.title || NOTE[n.k] || '')}</b><span>${n.t}</span></div>`;
+  for (const n of on(s.notes)) if (n.first) h += note(n);   // a warning that must be read before the action
+  for (const t of on(s.text)) h += `<p>${txt(t)}</p>`;
+  const list = on(s.list);
+  if (list.length) h += `<ol class="do">${list.map(t => `<li><span>${txt(t)}</span></li>`).join('')}</ol>`;
+  if (s.table) h += `<div class="tablewrap"><table><thead><tr>${s.table.head.map(x => `<th>${x}</th>`).join('')}</tr></thead><tbody>${on(s.table.rows).map(r => `<tr>${(Array.isArray(r) ? r : r.cells).map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  for (const d of on(s.decisions)) {
+    const cur = prefs.opt[d.key], res = d.options.find(o => o.value === cur);
+    h += `<div class="decision"><div class="q">${esc(d.q)}</div><div class="opts">${d.options.map(o => `<button type="button" class="opt" data-decide="${esc(d.key)}" data-value="${esc(o.value)}" aria-pressed="${o.value === cur}">${esc(o.label)}</button>`).join('')}</div><div class="res">${res ? esc(res.result) : ''} ${d.ref ? ref(d.ref) : ''}</div></div>`;
+  }
+  const cl = (s.checklist || []).map((t, i) => [t, i]).filter(([t]) => keep(t));
+  if (cl.length) h += `<div style="display:grid;gap:7px">${cl.map(([t, i]) => checkbox(s.id, 'c' + i, txt(t))).join('')}</div>`;
+  for (const n of on(s.notes)) if (!n.first) h += note(n);
+  const counts = new Map();
+  for (const m of activeMovers(stepIndex)) { const p = byId.get(m.id); const e = counts.get(p.name) || {n: 0, p}; e.n++; counts.set(p.name, e); }
+  for (const x of on(s.extras)) counts.set(x.name, {n: x.qty, extra: true});
+  if (counts.size) h += `<div class="items"><h3>In this step</h3><ul>${[...counts].map(([k, e]) => `<li><span class="qty">${e.n}×</span><span class="sw" style="background:${e.p ? kindColor(e.p.kind) : 'transparent'};${e.extra ? 'border:1px dashed var(--ink-soft)' : ''}"></span><span>${esc(k)}${e.p?.approx ? ' ≈' : ''}</span>${e.extra ? '<span class="flag" title="In the parts list, not in the drawing">not drawn</span>' : ''}</li>`).join('')}</ul></div>`;
+  if (s.gate) {
+    const g = s.gate;
+    let rows = '', totalN = 0, done = 0;
+    const gr = (g.rows || []).map((r, i) => [r, i]).filter(([r]) => keep(r));
+    if (gr.length) {
+      totalN = gr.length; done = gr.filter(([, i]) => checks(s.id)['g' + i]).length;
+      rows = `<div class="tablewrap"><table><thead><tr><th></th>${g.head.map(x => `<th>${x}</th>`).join('')}</tr></thead><tbody>${gr.map(([r, i]) => `<tr><td>${checkbox(s.id, 'g' + i, null)}</td>${(Array.isArray(r) ? r : r.cells).map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+    } else if (g.fromChecklist) { totalN = cl.length; done = cl.filter(([, i]) => checks(s.id)['c' + i]).length; }
+    else { totalN = 1; done = checks(s.id).g0 ? 1 : 0; rows = checkbox(s.id, 'g0', 'It passes'); }
+    const pass = totalN && done === totalN;
+    h += `<div class="gate${pass ? ' pass' : ''}"><div class="gate-head"><b>${esc(g.title || 'Gate')}</b><span class="pill">${pass ? 'Passed' : `${done} / ${totalN} checked`}</span></div><p>${g.text}</p>${rows}${g.fail ? `<p class="fail">If it fails: ${g.fail}</p>` : ''}${g.back ? `<p class="fail">If it fails: go back to ${stepLink(g.back)}.</p>` : ''}</div>`;
+  }
+  if (s.refs) h += `<div class="refs"><span>Details</span>${s.refs.map(ref).join('')}</div>`;
+  body.innerHTML = h;
+  // Inline links in step text are repo-relative (like refs) or step anchors.
+  for (const a of body.querySelectorAll('a[href]')) {
+    const href = a.getAttribute('href');
+    if (!/^(#|https?:|mailto:)/.test(href)) { a.href = (M.repo || '') + href; a.target = '_blank'; a.rel = 'noopener'; }
+  }
+  $('count').textContent = `${s.num} · ${stepIndex + 1} of ${steps.length}`;
+  $('prev').disabled = stepIndex === 0; $('next').disabled = stepIndex === steps.length - 1;
+  renderRail();
+}
+function renderRail() {
+  const cur = mode === 'steps' ? steps[stepIndex].num : null, curOl = cur ? outline.findIndex(o => o.num === cur) : -1;
+  $('phases').innerHTML = DATA.phases.map(ph => `<div class="phase"><div class="phase-name"><b>${ph.n}</b> ${esc(ph.short || ph.title.split(':')[0])}</div><div class="ticks">${ph.steps.map(([num, title]) => {
+    const i = steps.findIndex(s => s.num === num), olI = outline.findIndex(o => o.num === num);
+    const tone = i >= 0 ? STATES[steps[i].state]?.tone : '';
+    const cls = ['tick', num === cur ? 'on' : '', olI < curOl && i >= 0 ? 'done' : '', tone === 'warn' || tone === 'danger' ? tone : ''].join(' ');
+    return `<button type="button" class="${cls}" ${i >= 0 ? `data-step="${i}"` : 'disabled'} title="${esc(num + ' ' + title)}${i >= 0 ? '' : ' (not written yet)'}">${num}</button>`;
+  }).join('')}</div></div>`).join('');
+  $('phases').querySelector('.on')?.scrollIntoView({block: 'nearest', inline: 'center'});
+}
+function updateScrub() {
+  const d = duration(stepIndex);
+  $('scrub').value = d ? Math.round(Math.min(1, time / d) * 1000) : 1000;
+  $('scrub').disabled = !d || mode !== 'steps';
+  $('play').classList.toggle('playing', playing); $('play').setAttribute('aria-label', playing ? 'Pause' : 'Play');
+}
+function goStep(i, opts = {}) {
+  mode = 'steps'; document.body.dataset.mode = 'steps';
+  stepIndex = Math.max(0, Math.min(steps.length - 1, i)); selected = null;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  time = reduce ? 1e9 : 0; playing = !reduce && duration(stepIndex) > 0;
+  spin = !!steps[stepIndex].finale && !reduce;
+  applyPose(); restyle(); renderCard(); renderStage(); renderParts();
+  if (prefs.follow || opts.frame) frameCurrent(opts.instant);
+  if (location.hash.slice(1) !== steps[stepIndex].id) history.replaceState(null, '', '#' + steps[stepIndex].id);
+  updateScrub();
+}
+function goExplore(instant) {
+  mode = 'explore'; document.body.dataset.mode = 'explore'; selected = null; spin = false; playing = false;
+  applyPose(); restyle(); renderStage(); renderRail(); renderParts();
+  $('count').textContent = 'Overview';
+  frameCurrent(instant);
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+  updateScrub();
+}
+
+// ---------- parts panel ----------
+function renderParts() {
+  const groups = new Map();
+  for (const p of parts) {
+    if (!enabled(p)) continue;
+    const g = (KINDS[p.kind] || KINDS.printed).label;
+    if (!groups.has(g)) groups.set(g, new Map());
+    const m = groups.get(g), e = m.get(p.name) || {ids: [], approx: p.approx}; e.ids.push(p.id); m.set(p.name, e);
+  }
+  $('plist').innerHTML = [...groups].map(([g, m]) => `<div><h3>${esc(g)}</h3>${[...m].map(([name, e]) => `<button type="button" data-ids="${e.ids.join(',')}" aria-pressed="${!!selected && e.ids.every(id => selected.has(id))}"><span>${esc(name)}${e.approx ? ' ≈' : ''}</span><span class="n">${e.ids.length}×</span></button>`).join('')}</div>`).join('');
+}
+function select(ids) {
+  selected = ids ? new Set(ids) : null;
+  const d = $('pick-detail');
+  if (selected) {
+    const p = byId.get(ids[0]), at = installAt.get(p.base);
+    d.hidden = false;
+    d.innerHTML = `<div class="callout note"><b>${esc((KINDS[p.kind] || KINDS.printed).label)}</b><span>${esc(p.name)}${p.approx ? ' · stand-in shape' : ''}</span>${at !== undefined ? `<span>Fitted in <a href="#${steps[at].id}">Step ${steps[at].num}</a></span>` : ''}</div>`;
+  } else d.hidden = true;
+  restyle(); renderParts();
+}
+
+// ---------- events ----------
+function togglePanel(name) {
+  for (const el of document.querySelectorAll('.panel')) {
+    const open = el.id === 'panel-' + name && el.hidden;
+    el.hidden = !open;
+    document.querySelector(`[data-panel="${el.id.slice(6)}"]`)?.setAttribute('aria-expanded', String(open));
+  }
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-panel]');
+  if (t) { togglePanel(t.dataset.panel); return; }
+  if (!e.target.closest('.panel')) for (const el of document.querySelectorAll('.panel')) if (!el.hidden) togglePanel(el.id.slice(6));
+  const tick = e.target.closest('[data-step]'); if (tick) goStep(+tick.dataset.step);
+  const dec = e.target.closest('[data-decide], [data-opt]');
+  if (dec) { const k = dec.dataset.decide || dec.dataset.opt; prefs.opt[k] = dec.dataset.value; save(); configChanged(); }
+  const pb = e.target.closest('#plist [data-ids]'); if (pb) { const ids = pb.dataset.ids.split(','); select(selected && ids.every(i => selected.has(i)) ? null : ids); }
+});
+document.addEventListener('change', e => {
+  const c = e.target.closest('[data-check]');
+  if (c) { const [id, k] = c.dataset.check.split('|'); checks(id)[k] = c.checked; save(); renderCard(); }
+});
+function configChanged() {
+  syncControls(); applyPose(); restyle();
+  if (mode === 'steps') { renderCard(); renderStage(); }
+  renderParts(); frameCurrent();
+}
+function renderOptions() {
+  $('options').innerHTML = (DATA.options || []).map(o => `<div class="row"><div>${esc(o.label)}${o.hint ? `<small>${esc(o.hint)}</small>` : ''}</div><div class="seg" role="group" aria-label="${esc(o.label)}">${o.values.map(([v, l]) => `<button type="button" data-opt="${esc(o.key)}" data-value="${esc(v)}">${esc(l)}</button>`).join('')}</div></div>`).join('');
+  $('config-btn').hidden = !(DATA.options || []).length;
+}
+function syncControls() {
+  for (const b of document.querySelectorAll('[data-opt]')) b.setAttribute('aria-pressed', String(prefs.opt[b.dataset.opt] === b.dataset.value));
+  for (const b of document.querySelectorAll('[data-lw]')) b.setAttribute('aria-pressed', String(b.dataset.lw === prefs.lw));
+  for (const k of ['fill', 'fade', 'trails', 'labels', 'follow']) $('opt-' + k).checked = prefs[k];
+}
+for (const b of document.querySelectorAll('[data-lw]')) b.onclick = () => { prefs.lw = b.dataset.lw; save(); syncControls(); restyle(); };
+for (const k of ['fill', 'fade', 'trails', 'labels', 'follow']) $('opt-' + k).onchange = e => { prefs[k] = e.target.checked; save(); restyle(); applyPose(); drawLabels(); };
+$('reset-checks').onclick = () => { prefs.checks = {}; save(); if (mode === 'steps') renderCard(); };
+$('start').onclick = () => goStep(0);
+$('overview').onclick = () => goExplore();
+$('prev').onclick = () => goStep(stepIndex - 1);
+$('next').onclick = () => goStep(stepIndex + 1);
+$('play').onclick = () => {
+  if (mode !== 'steps') return;
+  if (playing) playing = false; else { if (time >= duration(stepIndex)) time = 0; playing = duration(stepIndex) > 0; }
+  updateScrub();
+};
+$('scrub').oninput = e => { playing = false; time = e.target.value / 1000 * duration(stepIndex); applyPose(); updateScrub(); };
+$('explode').oninput = e => { explode = e.target.value / 100; $('explode-val').textContent = e.target.value + '%'; applyPose(); };
+$('explode').onchange = () => frameCurrent();
+document.addEventListener('keydown', e => {
+  if (e.target.matches('input, textarea')) return;
+  if (e.key === 'Escape') { for (const el of document.querySelectorAll('.panel')) if (!el.hidden) togglePanel(el.id.slice(6)); select(null); }
+  if (mode !== 'steps') return;
+  if (e.key === 'ArrowRight') goStep(stepIndex + 1);
+  if (e.key === 'ArrowLeft') goStep(stepIndex - 1);
+  if (e.key === ' ') { e.preventDefault(); $('play').click(); }
+});
+addEventListener('hashchange', () => { const i = stepById.get(location.hash.slice(1)); if (i !== undefined && (mode !== 'steps' || i !== stepIndex)) goStep(i); else if (!location.hash && mode === 'steps') goExplore(); });
+const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
+let down = null;
+canvas.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; spin = false; tween = null; });
+canvas.addEventListener('pointerup', e => {
+  if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 4) { down = null; return; }
+  down = null;
+  ptr.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+  ray.setFromCamera(ptr, camera);
+  const hit = ray.intersectObjects(parts.filter(p => p.visible).map(p => p.mesh), false)[0];
+  const tip = $('tip');
+  if (!hit) { tip.hidden = true; select(null); return; }
+  const p = byId.get(hit.object.userData.id), at = installAt.get(p.base);
+  tip.innerHTML = `<b>${esc(p.name)}${p.approx ? ' ≈' : ''}</b><small>${esc((KINDS[p.kind] || KINDS.printed).label)}${at !== undefined ? ` · fitted in Step ${steps[at].num}` : ''}</small>`;
+  tip.hidden = false;
+  tip.style.left = Math.min(innerWidth - 270, e.clientX + 12) + 'px'; tip.style.top = (e.clientY + 12) + 'px';
+  select([p.id]);
+});
+controls.addEventListener('change', () => { dirty = true; });
+const reTheme = () => { readTokens(); restyle(); applyPose(); if (mode === 'steps' && steps[stepIndex].stage !== '3d') renderStage(); };
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', reTheme);
+new MutationObserver(reTheme).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
+
+// ---------- loop ----------
+let last = performance.now();
+function resize() {
+  const W = innerWidth, H = innerHeight;
+  renderer.setSize(W, H, false);
+  camera.left = -W / 2; camera.right = W / 2; camera.top = H / 2; camera.bottom = -H / 2; camera.updateProjectionMatrix();
+  resolution.set(W * renderer.getPixelRatio(), H * renderer.getPixelRatio());
+  for (const m of lineMats.values()) m.resolution.copy(resolution);
+  dirty = true;
+}
+let rt; addEventListener('resize', () => { resize(); clearTimeout(rt); rt = setTimeout(() => frameCurrent(true), 150); });
+function loop(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (tween) {
+    const u = Math.min(1, (now - tween.t0) / 700), k = ease(u), f = tween.from, t = tween.to;
+    place({target: f.target.clone().lerp(t.target, k), az: f.az + (t.az - f.az) * k, el: f.el + (t.el - f.el) * k, zoom: f.zoom + (t.zoom - f.zoom) * k});
+    if (u >= 1) tween = null;
+  }
+  if (playing) { time += dt; if (time >= duration(stepIndex)) { time = duration(stepIndex); playing = false; } applyPose(); updateScrub(); }
+  if (spin && !tween) { const a = angles(); place({target: controls.target.clone(), az: a.az + 10 * dt, el: a.el, zoom: camera.zoom}); }
+  controls.update();
+  if (dirty) { updateOutlines(); for (const m of lineMats.values()) m.resolution.copy(resolution); renderer.render(scene, camera); drawLabels(); dirty = false; }
+  requestAnimationFrame(loop);
+}
+async function boot() {
+  readTokens();
+  $('brand-title').textContent = M.title; $('brand-sub').textContent = M.subtitle || ''; $('load-title').textContent = M.title;
+  if (M.tag) { $('brand-tag').hidden = false; $('brand-tag').textContent = M.tag; }
+  $('ov-title').textContent = M.overview?.title || M.title;
+  $('ov-text').innerHTML = M.overview?.text || '';
+  $('ov-note').innerHTML = M.overview?.note || '';
+  $('ov-count').textContent = steps.length < outline.length ? `${steps.length} of ${outline.length} steps are written. Steps with a dashed number in the rail are not written yet.` : `${steps.length} steps.`;
+  $('toc').innerHTML = steps.map(s => `<li><a href="#${s.id}"><b>${s.num}</b><span>${esc(s.title)}</span></a></li>`).join('');
+  renderOptions(); syncControls();
+  $('load-state').textContent = 'Unpacking the model…';
+  const buf = await unpack();
+  $('load-state').textContent = 'Drawing the lines…';
+  await new Promise(r => setTimeout(r, 16));
+  parts = META.parts.map(p => buildPart(p, buf));
+  byId = new Map(parts.map(p => [p.id, p]));
+  variants = new Map();
+  for (const p of parts) { if (!variants.has(p.base)) variants.set(p.base, [p.base]); if (p.id !== p.base) variants.get(p.base).push(p.id); }
+  expandMovers();
+  resize();
+  const i = stepById.get(location.hash.slice(1));
+  if (i !== undefined) goStep(i, {instant: true, frame: true}); else goExplore(true);
+  $('loading').hidden = true;
+  requestAnimationFrame(loop);
+}
+boot().catch(err => { $('load-state').textContent = 'The drawing could not load: ' + err.message; console.error(err); });
+</script>
+</body>
+</html>

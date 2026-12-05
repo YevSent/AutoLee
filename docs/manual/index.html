@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AutoLee</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Interactive build manual (Maestro interactive-manual skill).
+   Layout: a full-window drawing sheet; the step card on the left (bottom sheet on phones), the step
+   rail along the bottom, tool panels top right. 2D stages (map, svg, flow, card) replace the sheet.
+   Restyle by changing the tokens below; keep the light block, the dark media block and the
+   [data-theme="dark"] block in step. */
+:root {
+  --paper: #f3f4f1;
+  --ink: #1c2226;
+  --ink-soft: #5b666c;
+  --rule: #d5dad8;
+  --panel: #ffffff;
+  --accent: #d9480f;     /* parts moving in this step, interactive elements */
+  --brass: #9a6d12;      /* heat inserts */
+  --steel: #4f6f8a;      /* bolts and bought hardware */
+  --pcb: #2f7d55;        /* electronics */
+  --change: #c2255c;     /* parts that exist only in a variant */
+  --ghost: #b4bcbf;      /* context parts (the machine being converted) */
+  --ok: #2b8a3e;
+  --tone-info: #3b5b7a; --tone-info-bg: #e7eef5;
+  --tone-warn: #b86e00; --tone-warn-bg: #fff3d6;
+  --tone-danger: #c92a2a; --tone-danger-bg: #ffe8e8;
+  --tone-alt: #6741d9; --tone-alt-bg: #efeaff;
+  --shadow: 0 1px 2px rgb(20 30 34 / .06), 0 10px 30px rgb(20 30 34 / .09);
+  --display: "Barlow Condensed", "Arial Narrow", Arial, sans-serif;
+  --body: "Barlow", "Helvetica Neue", Arial, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  --dock-w: 384px; --gut: 14px; --rail-h: 108px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #121517; --ink: #e3e7e8; --ink-soft: #98a2a6; --rule: #2a3135; --panel: #191d20;
+    --accent: #ff7a3d; --brass: #d6a540; --steel: #8fb0cc; --pcb: #5fbf8a; --change: #f06595; --ghost: #4a5357; --ok: #51cf66;
+    --tone-info: #a5c3e0; --tone-info-bg: #1d2a36; --tone-warn: #ffc04d; --tone-warn-bg: #3a2c0c;
+    --tone-danger: #ff6b6b; --tone-danger-bg: #3d1717; --tone-alt: #b197fc; --tone-alt-bg: #2a2340;
+    --shadow: 0 1px 2px rgb(0 0 0 / .3), 0 10px 30px rgb(0 0 0 / .35);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #121517; --ink: #e3e7e8; --ink-soft: #98a2a6; --rule: #2a3135; --panel: #191d20;
+  --accent: #ff7a3d; --brass: #d6a540; --steel: #8fb0cc; --pcb: #5fbf8a; --change: #f06595; --ghost: #4a5357; --ok: #51cf66;
+  --tone-info: #a5c3e0; --tone-info-bg: #1d2a36; --tone-warn: #ffc04d; --tone-warn-bg: #3a2c0c;
+  --tone-danger: #ff6b6b; --tone-danger-bg: #3d1717; --tone-alt: #b197fc; --tone-alt-bg: #2a2340;
+  --shadow: 0 1px 2px rgb(0 0 0 / .3), 0 10px 30px rgb(0 0 0 / .35);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--paper); color: var(--ink); font: 400 15px/1.5 var(--body); overflow: hidden; -webkit-font-smoothing: antialiased; }
+a { color: var(--accent); }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+#labels { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; overflow: visible; }
+#labels text { font: 600 12.5px var(--body); fill: var(--ink); }
+#labels .halo { stroke: var(--paper); stroke-width: 4px; paint-order: stroke; }
+#labels line, #labels circle { stroke: var(--ink-soft); }
+#topbar { position: fixed; top: 0; left: 0; right: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; pointer-events: none; }
+#topbar > * { pointer-events: auto; }
+.brand { display: flex; align-items: baseline; gap: 10px; font: 700 21px/1 var(--display); letter-spacing: .01em; }
+.brand .sub { font-weight: 500; color: var(--ink-soft); }
+.brand .tag { font: 600 10.5px/1 var(--body); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); border: 1px solid currentColor; border-radius: 4px; padding: 3px 5px; align-self: center; }
+.tools { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.tbtn { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--rule); background: var(--panel); box-shadow: var(--shadow); cursor: pointer; font-weight: 500; font-size: 14px; }
+.tbtn[aria-expanded="true"] { border-color: var(--accent); color: var(--accent); }
+.tbtn svg { width: 15px; height: 15px; }
+#dock { position: fixed; z-index: 4; left: var(--gut); top: 58px; bottom: calc(var(--rail-h) + 2 * var(--gut)); width: var(--dock-w); background: var(--panel); border: 1px solid var(--rule); border-radius: 12px; box-shadow: var(--shadow); display: flex; flex-direction: column; overflow: hidden; }
+.dock-scroll { overflow-y: auto; padding: 16px 18px 20px; }
+.explore-body, .steps-body { display: grid; gap: 14px; align-content: start; }
+body[data-mode="explore"] .steps-body, body[data-mode="steps"] .explore-body { display: none; }
+.eyebrow { display: flex; justify-content: space-between; gap: 8px; font: 600 11.5px/1.2 var(--body); letter-spacing: .07em; text-transform: uppercase; color: var(--ink-soft); }
+.eyebrow b { color: var(--ink); font-weight: 600; }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; }
+h2 { font-size: 30px; line-height: 1.02; font-weight: 700; }
+h3 { font-size: 15px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-soft); }
+.dock-scroll p { margin: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.state { display: inline-flex; align-items: center; gap: 6px; font: 700 13px/1 var(--display); letter-spacing: .06em; text-transform: uppercase; padding: 6px 9px 5px; border-radius: 6px; }
+.state svg { width: 14px; height: 14px; }
+.state.info { color: var(--tone-info); background: var(--tone-info-bg); }
+.state.warn { color: var(--tone-warn); background: var(--tone-warn-bg); box-shadow: inset 0 0 0 1.5px var(--tone-warn); }
+.state.danger { color: var(--tone-danger); background: var(--tone-danger-bg); box-shadow: inset 0 0 0 1.5px var(--tone-danger); }
+.state.alt { color: var(--tone-alt); background: var(--tone-alt-bg); }
+.wire { font: 500 12px/1 var(--mono); padding: 5px 7px; border-radius: 5px; border: 1px solid var(--rule); }
+ol.do { margin: 0; padding: 0; counter-reset: s; list-style: none; display: grid; gap: 8px; }
+ol.do li { counter-increment: s; display: grid; grid-template-columns: 24px 1fr; gap: 8px; }
+ol.do li::before { content: counter(s); font: 700 13px/22px var(--display); width: 22px; height: 22px; border-radius: 50%; background: var(--ink); color: var(--panel); text-align: center; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th { text-align: left; font: 600 11px var(--body); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft); border-bottom: 1px solid var(--rule); padding: 4px 6px 4px 0; }
+td { border-bottom: 1px solid var(--rule); padding: 6px 6px 6px 0; vertical-align: top; font-variant-numeric: tabular-nums; }
+.tablewrap { overflow-x: auto; }
+.callout { border-left: 3px solid var(--rule); padding: 4px 0 4px 11px; display: grid; gap: 2px; font-size: 14px; }
+.callout > b { font: 700 12px var(--display); letter-spacing: .08em; text-transform: uppercase; }
+.callout.warn, .callout.caution { border-color: var(--tone-danger); } .callout.warn > b, .callout.caution > b { color: var(--tone-danger); }
+.callout.important { border-color: var(--tone-warn); } .callout.important > b { color: var(--tone-warn); }
+.callout.tip { border-color: var(--steel); } .callout.tip > b { color: var(--steel); }
+.callout.variant { border-color: var(--change); } .callout.variant > b { color: var(--change); }
+.callout.note > b { color: var(--ink-soft); }
+.items ul { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 3px; font-size: 14px; }
+.items li { display: flex; gap: 8px; align-items: baseline; }
+.items .qty { font: 600 13px var(--mono); min-width: 34px; color: var(--ink-soft); }
+.items .sw { width: 9px; height: 9px; border-radius: 2px; flex: none; align-self: center; }
+.items .flag { font-size: 12px; color: var(--ink-soft); border: 1px solid var(--rule); border-radius: 4px; padding: 0 4px; }
+.gate { border: 1.5px solid var(--rule); border-radius: 10px; padding: 12px; display: grid; gap: 8px; }
+.gate.pass { border-color: var(--ok); }
+.gate-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.gate-head b { font: 700 15px var(--display); letter-spacing: .06em; text-transform: uppercase; }
+.pill { font: 600 12px/1 var(--body); padding: 4px 8px; border-radius: 99px; background: var(--rule); color: var(--ink-soft); white-space: nowrap; }
+.gate.pass .pill { background: var(--ok); color: var(--panel); }
+.gate .fail { font-size: 13px; color: var(--ink-soft); }
+.check { display: grid; grid-template-columns: 20px 1fr; gap: 8px; align-items: start; cursor: pointer; font-size: 14px; }
+.check input { width: 17px; height: 17px; margin: 2px 0 0; accent-color: var(--ok); }
+.check.done span { color: var(--ink-soft); text-decoration: line-through; text-decoration-color: var(--rule); }
+td .check { grid-template-columns: 20px; }
+.decision { display: grid; gap: 8px; }
+.decision .q { font-weight: 600; }
+.opts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.opt { text-align: left; border: 1.5px solid var(--rule); border-radius: 9px; background: transparent; padding: 8px 10px; cursor: pointer; font-weight: 600; font-size: 14px; }
+.opt[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+.decision .res { font-size: 14px; color: var(--ink-soft); }
+.refs { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 13px; }
+.refs span { font: 600 11px var(--body); letter-spacing: .07em; text-transform: uppercase; color: var(--ink-soft); }
+.refs a { text-decoration: none; border: 1px solid var(--rule); border-radius: 6px; padding: 3px 7px; color: var(--ink); }
+.refs a:hover { border-color: var(--accent); color: var(--accent); }
+.btn { border: 1px solid var(--rule); background: var(--panel); border-radius: 8px; padding: 8px 14px; cursor: pointer; font-weight: 600; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.finale { display: grid; gap: 2px; padding: 12px; border-radius: 10px; background: color-mix(in srgb, var(--ok) 12%, transparent); }
+.finale b { font: 700 18px var(--display); color: var(--ok); text-transform: uppercase; letter-spacing: .05em; }
+.slider-row { display: grid; grid-template-columns: auto 1fr 44px; gap: 10px; align-items: center; font-size: 14px; }
+input[type="range"] { accent-color: var(--accent); width: 100%; }
+.toc { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; font-size: 14px; }
+.toc a { display: grid; grid-template-columns: 34px 1fr; gap: 6px; text-decoration: none; color: var(--ink); padding: 3px 0; }
+.toc a b { font: 500 13px var(--mono); color: var(--ink-soft); }
+.toc a:hover { color: var(--accent); }
+.muted { color: var(--ink-soft); font-size: 13.5px; }
+#stage2d { position: fixed; z-index: 1; top: 58px; right: var(--gut); bottom: calc(var(--rail-h) + 2 * var(--gut)); left: calc(var(--dock-w) + 2 * var(--gut)); display: grid; place-items: center; overflow: auto; }
+.sheet { background: var(--panel); border: 1px solid var(--rule); border-radius: 12px; box-shadow: var(--shadow); padding: 14px; max-width: 100%; max-height: 100%; overflow: auto; display: grid; gap: 8px; }
+.sheet svg { display: block; max-width: 100%; height: auto; }
+.sheet .cap { font-size: 12.5px; color: var(--ink-soft); }
+.sheet.card { padding: 22px 26px; gap: 10px; max-width: 520px; }
+.sheet.card h3 { font-size: 13px; }
+.sheet.card .big { font: 700 34px/1 var(--display); }
+.sheet.flow { width: min(100%, 980px); }
+.flow #flow-host svg { width: 100%; max-width: none !important; height: auto; max-height: calc(100vh - 260px); }
+.flow .hl rect, .flow .hl polygon, .flow .hl circle, .flow .hl path { stroke: var(--accent) !important; stroke-width: 3px !important; }
+.map .node rect { fill: var(--panel); stroke: var(--rule); stroke-width: 1.5; }
+.map .node text { font: 600 15px var(--body); fill: var(--ink); text-anchor: middle; }
+.map .node.todo rect { stroke-dasharray: 5 4; } .map .node.todo text { fill: var(--ink-soft); }
+.map .node.done rect { stroke: var(--ok); fill: color-mix(in srgb, var(--ok) 10%, var(--panel)); }
+.map .node.new rect { stroke: var(--accent); stroke-width: 3; fill: color-mix(in srgb, var(--accent) 10%, var(--panel)); }
+.map .edge path { fill: none; stroke: var(--ghost); stroke-width: 2; stroke-dasharray: 5 4; }
+.map .edge.done path { stroke: var(--ok); stroke-dasharray: none; stroke-width: 2.5; }
+.map .edge.new path { stroke: var(--accent); stroke-dasharray: none; stroke-width: 4; }
+.map .edge text { font: 500 12.5px var(--mono); fill: var(--ink-soft); }
+.map .edge.new text { fill: var(--accent); }
+.map .meter text { font: 700 14px var(--display); fill: var(--tone-warn); letter-spacing: .05em; }
+.map .meter rect { fill: var(--tone-warn-bg); stroke: var(--tone-warn); stroke-width: 1.5; }
+.map.warn .node.done rect { stroke: var(--tone-warn); fill: var(--tone-warn-bg); }
+.map.warn .edge.done path { stroke: var(--tone-warn); }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12.5px; color: var(--ink-soft); }
+.legend i { display: inline-block; width: 22px; height: 0; border-top: 3px solid; vertical-align: middle; margin-right: 6px; }
+#rail { position: fixed; z-index: 5; left: var(--gut); right: var(--gut); bottom: var(--gut); height: var(--rail-h); background: var(--panel); border: 1px solid var(--rule); border-radius: 12px; box-shadow: var(--shadow); display: grid; grid-template-rows: auto 1fr; padding: 8px 12px; gap: 6px; }
+.rail-top { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.ibtn { width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--rule); background: var(--panel); display: grid; place-items: center; cursor: pointer; flex: none; }
+.ibtn:disabled { opacity: .35; cursor: default; }
+.ibtn svg { width: 15px; height: 15px; }
+#play .i-pause { display: none; } #play.playing .i-play { display: none; } #play.playing .i-pause { display: block; }
+#scrub { flex: 1; min-width: 60px; }
+#count { font: 600 13px var(--body); color: var(--ink-soft); font-variant-numeric: tabular-nums; white-space: nowrap; }
+#phases { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: thin; align-items: stretch; min-width: 0; padding-bottom: 4px; }
+.phase { flex: none; display: grid; grid-template-rows: auto 1fr; gap: 3px; padding: 0 6px 0 0; border-right: 1px solid var(--rule); }
+.phase:last-child { border-right: 0; }
+.phase-name { font: 600 10.5px/1 var(--body); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft); white-space: nowrap; }
+.phase-name b { color: var(--ink); }
+.ticks { display: flex; gap: 3px; }
+.tick { font: 500 11.5px/1 var(--mono); min-width: 32px; height: 24px; border-radius: 6px; border: 1px solid var(--rule); background: transparent; cursor: pointer; padding: 0 4px; }
+.tick:disabled { opacity: .38; cursor: default; border-style: dashed; }
+.tick.done { background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.tick.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.tick.warn { box-shadow: inset 0 -3px 0 var(--tone-warn); }
+.tick.danger { box-shadow: inset 0 -3px 0 var(--tone-danger); }
+.panel { position: fixed; z-index: 6; right: var(--gut); top: 54px; width: 330px; max-width: calc(100% - 28px); max-height: calc(100% - 70px - var(--rail-h)); overflow-y: auto; background: var(--panel); border: 1px solid var(--rule); border-radius: 12px; box-shadow: var(--shadow); padding: 14px 16px 16px; display: grid; gap: 10px; align-content: start; }
+.panel h2 { font-size: 22px; }
+.row { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; font-size: 14px; }
+.row small { display: block; color: var(--ink-soft); font-size: 12.5px; }
+.seg { display: inline-flex; border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; }
+.seg button { border: 0; background: transparent; padding: 6px 10px; cursor: pointer; font-weight: 600; font-size: 13px; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--panel); }
+.switch { position: relative; width: 38px; height: 22px; display: inline-block; }
+.switch input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; z-index: 1; }
+.switch span { position: absolute; inset: 0; border-radius: 99px; background: var(--rule); transition: background .15s; }
+.switch span::after { content: ""; position: absolute; width: 16px; height: 16px; left: 3px; top: 3px; border-radius: 50%; background: var(--panel); transition: transform .15s; }
+.switch input:checked + span { background: var(--accent); }
+.switch input:checked + span::after { transform: translateX(16px); }
+.switch input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+.plist { display: grid; gap: 10px; }
+.plist h3 { font-size: 13px; }
+.plist button { display: flex; width: 100%; justify-content: space-between; gap: 8px; border: 0; background: transparent; text-align: left; padding: 3px 4px; border-radius: 5px; cursor: pointer; font-size: 14px; }
+.plist button:hover, .plist button[aria-pressed="true"] { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.plist .n { font: 500 12px var(--mono); color: var(--ink-soft); }
+#tip { position: fixed; z-index: 7; pointer-events: none; background: var(--ink); color: var(--paper); font-size: 13px; padding: 7px 9px; border-radius: 7px; max-width: 260px; display: grid; gap: 1px; }
+#tip small { opacity: .75; }
+#loading { position: fixed; inset: 0; z-index: 9; display: grid; place-items: center; background: var(--paper); font: 600 15px var(--body); color: var(--ink-soft); }
+#loading b { display: block; font: 700 30px var(--display); color: var(--ink); }
+@media (max-width: 860px) {
+  :root { --rail-h: 104px; }
+  #dock { top: auto; bottom: calc(var(--rail-h) + 2 * var(--gut)); width: auto; right: var(--gut); max-height: 46%; }
+  #stage2d { left: var(--gut); bottom: calc(46% + var(--rail-h) + 3 * var(--gut)); }
+  .brand .sub { display: none; }
+  .tbtn .t { display: none; }
+  h2 { font-size: 25px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body data-mode="explore">
+<canvas id="view" aria-label="Line drawing of AutoLee. Drag to turn, scroll to zoom, click a part to identify it."></canvas>
+<svg id="labels" aria-hidden="true"></svg>
+<div id="tip" hidden></div>
+
+<header id="topbar">
+  <div class="brand"><span id="brand-title"></span><span class="sub" id="brand-sub"></span><span class="tag" id="brand-tag" hidden></span></div>
+  <div class="tools">
+    <button type="button" class="tbtn" data-panel="config" aria-expanded="false" id="config-btn"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 4h8M13 4h1M2 12h3M8 12h6"/><circle cx="11.5" cy="4" r="1.5"/><circle cx="6.5" cy="12" r="1.5"/></svg><span class="t">Configure</span></button>
+    <button type="button" class="tbtn" data-panel="parts" aria-expanded="false"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 4h10M3 8h10M3 12h6"/></svg><span class="t">Parts</span></button>
+    <button type="button" class="tbtn" data-panel="display" aria-expanded="false"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 13 13 2M2 9l7-7M6 14l8-8"/></svg><span class="t">Display</span></button>
+  </div>
+</header>
+
+<aside id="dock" aria-label="Build steps">
+  <div class="dock-scroll">
+    <div class="explore-body">
+      <div class="eyebrow"><span>Overview</span><span>Exploded view</span></div>
+      <h2 id="ov-title"></h2>
+      <p id="ov-text"></p>
+      <div class="slider-row"><label for="explode">Spacing</label><input type="range" id="explode" min="0" max="150" value="80"><output id="explode-val">80%</output></div>
+      <div><button type="button" class="btn primary" id="start">Start building →</button></div>
+      <p class="muted" id="ov-count"></p>
+      <ul class="toc" id="toc"></ul>
+      <p class="muted" id="ov-note"></p>
+    </div>
+    <div class="steps-body" id="step-body"></div>
+  </div>
+</aside>
+
+<div id="stage2d" hidden></div>
+
+<nav id="rail" aria-label="Step navigation">
+  <div class="rail-top">
+    <button type="button" class="ibtn" id="overview" aria-label="Overview" title="Overview: exploded view"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg></button>
+    <button type="button" class="ibtn" id="prev" aria-label="Previous step"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M4 3h1.6v10H4zM13 3v10L6.5 8z"/></svg></button>
+    <button type="button" class="ibtn" id="play" aria-label="Play"><svg class="i-play" viewBox="0 0 16 16" fill="currentColor"><path d="M4.5 2.5v11L13 8z"/></svg><svg class="i-pause" viewBox="0 0 16 16" fill="currentColor"><path d="M4 3h3v10H4zM9 3h3v10H9z"/></svg></button>
+    <button type="button" class="ibtn" id="next" aria-label="Next step"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M10.4 3H12v10h-1.6zM3 3v10l6.5-5z"/></svg></button>
+    <input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Animation position">
+    <output id="count"></output>
+  </div>
+  <div id="phases" role="group" aria-label="Jump to step"></div>
+</nav>
+
+<section class="panel" id="panel-config" hidden aria-label="Configure">
+  <h2>Configure</h2>
+  <p class="muted">Your build. The drawing, the parts lists and the step text follow these choices.</p>
+  <div id="options"></div>
+  <div class="row"><div>Ticked checks<small>Stored in this browser only</small></div><button type="button" class="btn" id="reset-checks">Clear</button></div>
+</section>
+
+<section class="panel" id="panel-display" hidden aria-label="Display">
+  <h2>Display</h2>
+  <div class="row"><div>Line weight</div>
+    <div class="seg" role="group" aria-label="Line weight"><button type="button" data-lw="fine">Fine</button><button type="button" data-lw="technical">Technical</button><button type="button" data-lw="bold">Bold</button></div></div>
+  <div class="row"><div>Part colours<small>Tint parts by material</small></div><label class="switch"><input type="checkbox" id="opt-fill"><span></span></label></div>
+  <div class="row"><div>Fade earlier steps</div><label class="switch"><input type="checkbox" id="opt-fade"><span></span></label></div>
+  <div class="row"><div>Assembly paths<small>Dashed line each part travels</small></div><label class="switch"><input type="checkbox" id="opt-trails"><span></span></label></div>
+  <div class="row"><div>Labels</div><label class="switch"><input type="checkbox" id="opt-labels"><span></span></label></div>
+  <div class="row"><div>Camera follows steps</div><label class="switch"><input type="checkbox" id="opt-follow"><span></span></label></div>
+</section>
+
+<section class="panel" id="panel-parts" hidden aria-label="Parts">
+  <h2>Parts</h2>
+  <p class="muted">Click a name to find it in the drawing. ≈ marks a stand-in shape.</p>
+  <div id="pick-detail" hidden></div>
+  <div class="plist" id="plist"></div>
+</section>
+
+<div id="loading"><div><b id="load-title"></b><span id="load-state">Loading the drawing…</span></div></div>
+
+<script type="application/json" id="manual-data">{"meta": {"title": "AutoLee", "subtitle": "36 V build manual", "tag": "Beta", "storageKey": "autolee-manual", "repo": "https://github.com/YevSent/AutoLee/blob/main/", "view": {"az": -52, "el": 18}, "overview": {"title": "AutoLee on a Lee APP, 36 V", "text": "Every printed part and every heat insert in their places on the press. Drag to turn the drawing, scroll to zoom, and click a part to see its name and the step that fits it.", "note": "Positions come from the repo's FreeCAD assembly. Bought parts and electronics are stand-in shapes, marked ≈."}}, "options": [{"key": "screw", "label": "Ball screw kit", "hint": "300 mm needs Frame – Top v2", "values": [["250", "250 mm"], ["300", "300 mm"]], "default": "250"}, {"key": "printer", "label": "Printer", "values": [["h2s", "H2S"], ["x2d", "X2D"]]}, {"key": "fan", "label": "Fan connection", "hint": "Chosen in Step 2.4", "values": [["header", "Driver FAN header"], ["bucka", "Soldered to Buck A (fallback)"]], "default": "header"}], "diagrams": {"power": {"title": "Power wiring map", "viewBox": [900, 520], "node": [150, 44], "caption": "Build map: the whole 36 V circuit, with this step's wires highlighted.", "nodes": {"xt": ["XT60 panel", 100, 70], "sw": ["ON/OFF", 300, 70], "es": ["E-stop NC", 500, 70], "hv": ["TMC HVIN", 720, 70], "ba": ["Buck A", 720, 210], "bb": ["Buck B", 720, 350], "tl": ["TMC 12-pin", 500, 350], "esp": ["ESP32-C6", 260, 350], "mot": ["Motor", 300, 210], "tm": ["TMC MOTOR", 500, 210], "fan": ["Fan", 260, 480], "fh": ["TMC FAN header", 500, 480]}, "edges": [["p1", "P1", "M175 70 H225", 200, 60, null, "xt", "sw"], ["p2", "P2", "M375 70 H425", 400, 60, null, "sw", "es"], ["p3", "P3", "M575 70 H645", 610, 60, null, "es", "hv"], ["g1", "G1", "M100 92 V130 H700 V92", 400, 124, null, "xt", "hv"], ["p5", "P5 · G3", "M720 92 V188", 732, 145, "start", "hv", "ba"], ["p8", "P8 · G6", "M720 232 V328", 732, 285, "start", "ba", "bb"], ["s11", "S11", "M645 350 H575", 610, 340, null, "bb", "tl"], ["s", "S1–S10 · S12", "M425 350 H335", 380, 340, null, "tl", "esp"], ["p9", "P9 · G7", "M720 372 V410 H260 V372", 470, 404, null, "bb", "esp"], ["fanw", "plug", "M335 480 H425", 380, 470, null, "fan", "fh", "fan=header"], ["m", "M1–M4", "M375 210 H425", 400, 200, null, "mot", "tm"], ["fanba", "Fan + · −", "M260 502 V510 H860 V210 H795", 812, 445, null, "fan", "ba", "fan=bucka"]]}}, "svgs": {"driver-terminals": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 940 560\" width=\"940\" height=\"560\" font-family=\"Helvetica, Arial, sans-serif\"><rect width=\"940\" height=\"560\" fill=\"#ffffff\"/><text xml:space=\"preserve\" x=\"20\" y=\"30\" font-size=\"17\" text-anchor=\"start\" font-weight=\"bold\" fill=\"#222\">Steps 5.3 and 6.1: the driver's screw terminals<\/text><text xml:space=\"preserve\" x=\"20\" y=\"50\" font-size=\"12\" text-anchor=\"start\" font-weight=\"normal\" fill=\"#555\">Schematic, not to scale. Terminal order as on BTT's pin diagram: MOTOR 1B 2B 1A 2A, then HVIN GND and 8-60V.<\/text><rect x=\"200\" y=\"262\" width=\"540\" height=\"176\" rx=\"10\" fill=\"#2f3e46\" stroke=\"#1b262c\" stroke-width=\"1.5\"/><rect x=\"230\" y=\"270\" width=\"320\" height=\"26\" rx=\"0\" fill=\"#ffffff\" stroke=\"#7b2d8b\" stroke-width=\"2\"/><rect x=\"570\" y=\"270\" width=\"160\" height=\"26\" rx=\"0\" fill=\"#ffffff\" stroke=\"#d62828\" stroke-width=\"2\"/><text xml:space=\"preserve\" x=\"270\" y=\"288\" font-size=\"13\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#7b2d8b\">1B<\/text><text xml:space=\"preserve\" x=\"350\" y=\"288\" font-size=\"13\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#7b2d8b\">2B<\/text><text xml:space=\"preserve\" x=\"430\" y=\"288\" font-size=\"13\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#7b2d8b\">1A<\/text><text xml:space=\"preserve\" x=\"510\" y=\"288\" font-size=\"13\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#7b2d8b\">2A<\/text><text xml:space=\"preserve\" x=\"610\" y=\"288\" font-size=\"13\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#d62828\">GND<\/text><text xml:space=\"preserve\" x=\"690\" y=\"288\" font-size=\"13\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#d62828\">8-60V<\/text><rect x=\"230\" y=\"300\" width=\"320\" height=\"74\" rx=\"3\" fill=\"#111111\" stroke=\"#000\" stroke-width=\"1\"/><rect x=\"570\" y=\"300\" width=\"160\" height=\"74\" rx=\"3\" fill=\"#111111\" stroke=\"#000\" stroke-width=\"1\"/><circle cx=\"270\" cy=\"322\" r=\"14\" fill=\"#c7c7c7\" stroke=\"#777\" stroke-width=\"1\"/><line x1=\"261\" y1=\"322\" x2=\"279\" y2=\"322\" stroke=\"#555\" stroke-width=\"2.5\"/><rect x=\"255\" y=\"346\" width=\"30\" height=\"18\" rx=\"2\" fill=\"#000\" stroke=\"#444\" stroke-width=\"1\"/><circle cx=\"350\" cy=\"322\" r=\"14\" fill=\"#c7c7c7\" stroke=\"#777\" stroke-width=\"1\"/><line x1=\"341\" y1=\"322\" x2=\"359\" y2=\"322\" stroke=\"#555\" stroke-width=\"2.5\"/><rect x=\"335\" y=\"346\" width=\"30\" height=\"18\" rx=\"2\" fill=\"#000\" stroke=\"#444\" stroke-width=\"1\"/><circle cx=\"430\" cy=\"322\" r=\"14\" fill=\"#c7c7c7\" stroke=\"#777\" stroke-width=\"1\"/><line x1=\"421\" y1=\"322\" x2=\"439\" y2=\"322\" stroke=\"#555\" stroke-width=\"2.5\"/><rect x=\"415\" y=\"346\" width=\"30\" height=\"18\" rx=\"2\" fill=\"#000\" stroke=\"#444\" stroke-width=\"1\"/><circle cx=\"510\" cy=\"322\" r=\"14\" fill=\"#c7c7c7\" stroke=\"#777\" stroke-width=\"1\"/><line x1=\"501\" y1=\"322\" x2=\"519\" y2=\"322\" stroke=\"#555\" stroke-width=\"2.5\"/><rect x=\"495\" y=\"346\" width=\"30\" height=\"18\" rx=\"2\" fill=\"#000\" stroke=\"#444\" stroke-width=\"1\"/><circle cx=\"610\" cy=\"322\" r=\"14\" fill=\"#c7c7c7\" stroke=\"#777\" stroke-width=\"1\"/><line x1=\"601\" y1=\"322\" x2=\"619\" y2=\"322\" stroke=\"#555\" stroke-width=\"2.5\"/><rect x=\"595\" y=\"346\" width=\"30\" height=\"18\" rx=\"2\" fill=\"#000\" stroke=\"#444\" stroke-width=\"1\"/><circle cx=\"690\" cy=\"322\" r=\"14\" fill=\"#c7c7c7\" stroke=\"#777\" stroke-width=\"1\"/><line x1=\"681\" y1=\"322\" x2=\"699\" y2=\"322\" stroke=\"#555\" stroke-width=\"2.5\"/><rect x=\"675\" y=\"346\" width=\"30\" height=\"18\" rx=\"2\" fill=\"#000\" stroke=\"#444\" stroke-width=\"1\"/><text xml:space=\"preserve\" x=\"270\" y=\"394\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"normal\" fill=\"#e6e6e6\">B1<\/text><text xml:space=\"preserve\" x=\"350\" y=\"394\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"normal\" fill=\"#e6e6e6\">B2<\/text><text xml:space=\"preserve\" x=\"430\" y=\"394\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"normal\" fill=\"#e6e6e6\">A1<\/text><text xml:space=\"preserve\" x=\"510\" y=\"394\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"normal\" fill=\"#e6e6e6\">A2<\/text><text xml:space=\"preserve\" x=\"650\" y=\"394\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"normal\" fill=\"#e6e6e6\">−HVIN+<\/text><text xml:space=\"preserve\" x=\"470\" y=\"424\" font-size=\"14\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#ffffff\">TMC5160T Plus<\/text><text xml:space=\"preserve\" x=\"214\" y=\"394\" font-size=\"11\" text-anchor=\"start\" font-weight=\"normal\" fill=\"#9fb3bf\">silk:<\/text><text xml:space=\"preserve\" x=\"390\" y=\"78\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#222\">From the motor: one single ferrule per lead<\/text><path d=\"M262 108 V100 H358 V108\" stroke=\"#555\" stroke-width=\"1.25\" fill=\"none\"/><text xml:space=\"preserve\" x=\"310.0\" y=\"95\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"normal\" fill=\"#333\">coil 1: green + black<\/text><path d=\"M422 108 V100 H518 V108\" stroke=\"#555\" stroke-width=\"1.25\" fill=\"none\"/><text xml:space=\"preserve\" x=\"470.0\" y=\"95\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"normal\" fill=\"#333\">coil 2: red + blue<\/text><text xml:space=\"preserve\" x=\"270\" y=\"126\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#222\">M1<\/text><text xml:space=\"preserve\" x=\"270\" y=\"140\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"normal\" fill=\"#444\">green<\/text><line x1=\"270\" y1=\"148\" x2=\"270\" y2=\"224\" stroke=\"#3cb043\" stroke-width=\"7\"/><rect x=\"263\" y=\"222\" width=\"14\" height=\"18\" rx=\"2\" fill=\"#3cb043\" stroke=\"#222\" stroke-width=\"1\"/><rect x=\"266\" y=\"240\" width=\"8\" height=\"30\" rx=\"0\" fill=\"#d9d9d9\" stroke=\"#888\" stroke-width=\"1\"/><text xml:space=\"preserve\" x=\"350\" y=\"126\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#222\">M2<\/text><text xml:space=\"preserve\" x=\"350\" y=\"140\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"normal\" fill=\"#444\">black<\/text><line x1=\"350\" y1=\"148\" x2=\"350\" y2=\"224\" stroke=\"#000000\" stroke-width=\"7\"/><rect x=\"343\" y=\"222\" width=\"14\" height=\"18\" rx=\"2\" fill=\"#333\" stroke=\"#222\" stroke-width=\"1\"/><rect x=\"346\" y=\"240\" width=\"8\" height=\"30\" rx=\"0\" fill=\"#d9d9d9\" stroke=\"#888\" stroke-width=\"1\"/><text xml:space=\"preserve\" x=\"430\" y=\"126\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#222\">M3<\/text><text xml:space=\"preserve\" x=\"430\" y=\"140\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"normal\" fill=\"#444\">red<\/text><line x1=\"430\" y1=\"148\" x2=\"430\" y2=\"224\" stroke=\"#d62828\" stroke-width=\"7\"/><rect x=\"423\" y=\"222\" width=\"14\" height=\"18\" rx=\"2\" fill=\"#d62828\" stroke=\"#222\" stroke-width=\"1\"/><rect x=\"426\" y=\"240\" width=\"8\" height=\"30\" rx=\"0\" fill=\"#d9d9d9\" stroke=\"#888\" stroke-width=\"1\"/><text xml:space=\"preserve\" x=\"510\" y=\"126\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#222\">M4<\/text><text xml:space=\"preserve\" x=\"510\" y=\"140\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"normal\" fill=\"#444\">blue<\/text><line x1=\"510\" y1=\"148\" x2=\"510\" y2=\"224\" stroke=\"#1e5bff\" stroke-width=\"7\"/><rect x=\"503\" y=\"222\" width=\"14\" height=\"18\" rx=\"2\" fill=\"#1e5bff\" stroke=\"#222\" stroke-width=\"1\"/><rect x=\"506\" y=\"240\" width=\"8\" height=\"30\" rx=\"0\" fill=\"#d9d9d9\" stroke=\"#888\" stroke-width=\"1\"/><text xml:space=\"preserve\" x=\"668\" y=\"78\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#222\">Power: one twin ferrule per terminal<\/text><text xml:space=\"preserve\" x=\"572\" y=\"126\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#000000\">G1<\/text><text xml:space=\"preserve\" x=\"572\" y=\"140\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"normal\" fill=\"#444\">XT60 −<\/text><path d=\"M572 148 L604 196 V224\" stroke=\"#000000\" stroke-width=\"5\" fill=\"none\"/><text xml:space=\"preserve\" x=\"636\" y=\"126\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#000000\">G3<\/text><text xml:space=\"preserve\" x=\"636\" y=\"140\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"normal\" fill=\"#444\">Buck A IN−<\/text><path d=\"M636 148 L616 196 V224\" stroke=\"#000000\" stroke-width=\"5\" fill=\"none\"/><text xml:space=\"preserve\" x=\"704\" y=\"126\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#d62828\">P3<\/text><text xml:space=\"preserve\" x=\"704\" y=\"140\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"normal\" fill=\"#444\">E-stop NC<\/text><path d=\"M704 148 L684 196 V224\" stroke=\"#d62828\" stroke-width=\"5\" fill=\"none\"/><text xml:space=\"preserve\" x=\"776\" y=\"126\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#d62828\">P5<\/text><text xml:space=\"preserve\" x=\"776\" y=\"140\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"normal\" fill=\"#444\">Buck A IN+<\/text><path d=\"M776 148 L696 196 V224\" stroke=\"#d62828\" stroke-width=\"5\" fill=\"none\"/><rect x=\"597\" y=\"222\" width=\"26\" height=\"18\" rx=\"2\" fill=\"#333\" stroke=\"#222\" stroke-width=\"1\"/><rect x=\"604\" y=\"240\" width=\"12\" height=\"30\" rx=\"0\" fill=\"#d9d9d9\" stroke=\"#888\" stroke-width=\"1\"/><rect x=\"677\" y=\"222\" width=\"26\" height=\"18\" rx=\"2\" fill=\"#d62828\" stroke=\"#222\" stroke-width=\"1\"/><rect x=\"684\" y=\"240\" width=\"12\" height=\"30\" rx=\"0\" fill=\"#d9d9d9\" stroke=\"#888\" stroke-width=\"1\"/><line x1=\"704\" y1=\"231\" x2=\"772\" y2=\"231\" stroke=\"#666\" stroke-width=\"1\"/><text xml:space=\"preserve\" x=\"778\" y=\"222\" font-size=\"12\" text-anchor=\"start\" font-weight=\"bold\" fill=\"#222\">Twin ferrule,<\/text><text xml:space=\"preserve\" x=\"778\" y=\"237\" font-size=\"12\" text-anchor=\"start\" font-weight=\"normal\" fill=\"#222\">2 × 1.0 mm²: two<\/text><text xml:space=\"preserve\" x=\"778\" y=\"252\" font-size=\"12\" text-anchor=\"start\" font-weight=\"normal\" fill=\"#222\">18 AWG wires in one.<\/text><rect x=\"20\" y=\"456\" width=\"290\" height=\"86\" rx=\"8\" fill=\"#f8f9fa\" stroke=\"#adb5bd\" stroke-width=\"1.25\"/><text xml:space=\"preserve\" x=\"32\" y=\"478\" font-size=\"12\" text-anchor=\"start\" font-weight=\"bold\" fill=\"#222\">Check the coil pairs first (Step 2.3):<\/text><text xml:space=\"preserve\" x=\"32\" y=\"495\" font-size=\"12\" text-anchor=\"start\" font-weight=\"normal\" fill=\"#222\">same coil ≤ about 1 Ω, no continuity<\/text><text xml:space=\"preserve\" x=\"32\" y=\"512\" font-size=\"12\" text-anchor=\"start\" font-weight=\"normal\" fill=\"#222\">between coils. Trust the meter, not<\/text><text xml:space=\"preserve\" x=\"32\" y=\"529\" font-size=\"12\" text-anchor=\"start\" font-weight=\"normal\" fill=\"#222\">the colours.<\/text><rect x=\"325\" y=\"456\" width=\"290\" height=\"86\" rx=\"8\" fill=\"#f8f9fa\" stroke=\"#adb5bd\" stroke-width=\"1.25\"/><text xml:space=\"preserve\" x=\"337\" y=\"478\" font-size=\"12\" text-anchor=\"start\" font-weight=\"bold\" fill=\"#222\">Crimp ferrules, never solder them.<\/text><text xml:space=\"preserve\" x=\"337\" y=\"495\" font-size=\"12\" text-anchor=\"start\" font-weight=\"normal\" fill=\"#222\">Don't tin the wire. Tug-test every<\/text><text xml:space=\"preserve\" x=\"337\" y=\"512\" font-size=\"12\" text-anchor=\"start\" font-weight=\"normal\" fill=\"#222\">crimp. Tighten on the barrel, not the<\/text><text xml:space=\"preserve\" x=\"337\" y=\"529\" font-size=\"12\" text-anchor=\"start\" font-weight=\"normal\" fill=\"#222\">insulation; no bare strands.<\/text><rect x=\"630\" y=\"456\" width=\"290\" height=\"86\" rx=\"8\" fill=\"#f8f9fa\" stroke=\"#adb5bd\" stroke-width=\"1.25\"/><text xml:space=\"preserve\" x=\"642\" y=\"478\" font-size=\"12\" text-anchor=\"start\" font-weight=\"bold\" fill=\"#222\">Check HVIN polarity twice:<\/text><text xml:space=\"preserve\" x=\"642\" y=\"495\" font-size=\"12\" text-anchor=\"start\" font-weight=\"normal\" fill=\"#222\">reversed polarity destroys the driver.<\/text><text xml:space=\"preserve\" x=\"642\" y=\"512\" font-size=\"12\" text-anchor=\"start\" font-weight=\"normal\" fill=\"#222\">Press goes the wrong way at<\/text><text xml:space=\"preserve\" x=\"642\" y=\"529\" font-size=\"12\" text-anchor=\"start\" font-weight=\"normal\" fill=\"#222\">calibration: swap 1A ↔ 2A only.<\/text><\/svg>\n", "build-buck-trim": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 940 430\" width=\"940\" height=\"430\" font-family=\"Helvetica, Arial, sans-serif\"><rect width=\"940\" height=\"430\" fill=\"#ffffff\"/><text xml:space=\"preserve\" x=\"20\" y=\"30\" font-size=\"17\" text-anchor=\"start\" font-weight=\"bold\" fill=\"#222\">Steps 5.1 and 5.6: set each buck with a multimeter and nothing on its output<\/text><text xml:space=\"preserve\" x=\"20\" y=\"50\" font-size=\"12\" text-anchor=\"start\" font-weight=\"normal\" fill=\"#555\">Schematic, not to scale. Pad names as usually printed on LM2596 modules; go by your board's silkscreen.<\/text><rect x=\"16\" y=\"66\" width=\"446\" height=\"348\" rx=\"10\" fill=\"#fafafa\" stroke=\"#cccccc\" stroke-width=\"1.25\"/><text xml:space=\"preserve\" x=\"32\" y=\"94\" font-size=\"15\" text-anchor=\"start\" font-weight=\"bold\" fill=\"#222\">Step 5.1 · Buck A: 36 V in → 24.0 V out<\/text><rect x=\"36\" y=\"140\" width=\"96\" height=\"120\" rx=\"6\" fill=\"#ffe3e3\" stroke=\"#c92a2a\" stroke-width=\"1.5\"/><text xml:space=\"preserve\" x=\"78\" y=\"176\" font-size=\"13\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#222\">PSU 36 V<\/text><text xml:space=\"preserve\" x=\"78\" y=\"194\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"normal\" fill=\"#444\">temporary<\/text><text xml:space=\"preserve\" x=\"78\" y=\"210\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"normal\" fill=\"#444\">clip leads<\/text><text xml:space=\"preserve\" x=\"124\" y=\"189\" font-size=\"13\" text-anchor=\"end\" font-weight=\"bold\" fill=\"#222\">+<\/text><text xml:space=\"preserve\" x=\"124\" y=\"239\" font-size=\"13\" text-anchor=\"end\" font-weight=\"bold\" fill=\"#222\">−<\/text><line x1=\"132\" y1=\"185\" x2=\"203\" y2=\"185\" stroke=\"#d62828\" stroke-width=\"4\"/><line x1=\"132\" y1=\"235\" x2=\"203\" y2=\"235\" stroke=\"#000000\" stroke-width=\"4\"/><text xml:space=\"preserve\" x=\"164\" y=\"177\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#d62828\">P5<\/text><text xml:space=\"preserve\" x=\"164\" y=\"227\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#222\">G3<\/text><rect x=\"190\" y=\"130\" width=\"150\" height=\"150\" rx=\"6\" fill=\"#dff0d8\" stroke=\"#2e7d32\" stroke-width=\"1.5\"/><text xml:space=\"preserve\" x=\"265\" y=\"153\" font-size=\"14\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#222\">Buck A<\/text><text xml:space=\"preserve\" x=\"265\" y=\"169\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"normal\" fill=\"#555\">LM2596HVS · 53 V max<\/text><rect x=\"196\" y=\"178\" width=\"14\" height=\"14\" rx=\"0\" fill=\"#f2c94c\" stroke=\"#8a6d00\" stroke-width=\"1\"/><rect x=\"196\" y=\"228\" width=\"14\" height=\"14\" rx=\"0\" fill=\"#f2c94c\" stroke=\"#8a6d00\" stroke-width=\"1\"/><rect x=\"320\" y=\"178\" width=\"14\" height=\"14\" rx=\"0\" fill=\"#f2c94c\" stroke=\"#8a6d00\" stroke-width=\"1\"/><rect x=\"320\" y=\"228\" width=\"14\" height=\"14\" rx=\"0\" fill=\"#f2c94c\" stroke=\"#8a6d00\" stroke-width=\"1\"/><text xml:space=\"preserve\" x=\"216\" y=\"190\" font-size=\"11\" text-anchor=\"start\" font-weight=\"normal\" fill=\"#222\">IN+<\/text><text xml:space=\"preserve\" x=\"216\" y=\"240\" font-size=\"11\" text-anchor=\"start\" font-weight=\"normal\" fill=\"#222\">IN−<\/text><text xml:space=\"preserve\" x=\"314\" y=\"190\" font-size=\"11\" text-anchor=\"end\" font-weight=\"normal\" fill=\"#222\">OUT+<\/text><text xml:space=\"preserve\" x=\"314\" y=\"240\" font-size=\"11\" text-anchor=\"end\" font-weight=\"normal\" fill=\"#222\">OUT−<\/text><rect x=\"252\" y=\"246\" width=\"26\" height=\"22\" rx=\"0\" fill=\"#2563eb\" stroke=\"#1e3a8a\" stroke-width=\"1\"/><circle cx=\"265\" cy=\"257\" r=\"6\" fill=\"#e5e7eb\" stroke=\"#555\" stroke-width=\"1\"/><line x1=\"261\" y1=\"257\" x2=\"269\" y2=\"257\" stroke=\"#555\" stroke-width=\"1.5\"/><line x1=\"265\" y1=\"253\" x2=\"265\" y2=\"261\" stroke=\"#555\" stroke-width=\"1.5\"/><line x1=\"265\" y1=\"270\" x2=\"265\" y2=\"287\" stroke=\"#666\" stroke-width=\"1\"/><text xml:space=\"preserve\" x=\"265\" y=\"300\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"normal\" fill=\"#333\">trim pot<\/text><rect x=\"378\" y=\"140\" width=\"66\" height=\"124\" rx=\"8\" fill=\"#ffd43b\" stroke=\"#444\" stroke-width=\"1.5\"/><rect x=\"386\" y=\"150\" width=\"50\" height=\"30\" rx=\"0\" fill=\"#cfe8cf\" stroke=\"#444\" stroke-width=\"1\"/><text xml:space=\"preserve\" x=\"411\" y=\"171\" font-size=\"16\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#222\" font-family=\"Menlo, Consolas, monospace\">24.0<\/text><text xml:space=\"preserve\" x=\"411\" y=\"198\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#222\">DC V<\/text><circle cx=\"411\" cy=\"228\" r=\"14\" fill=\"#555\" stroke=\"none\" stroke-width=\"1\"/><line x1=\"411\" y1=\"228\" x2=\"411\" y2=\"216\" stroke=\"#fff\" stroke-width=\"2\"/><circle cx=\"399\" cy=\"254\" r=\"4\" fill=\"#d62828\" stroke=\"none\" stroke-width=\"1\"/><circle cx=\"423\" cy=\"254\" r=\"4\" fill=\"#000000\" stroke=\"none\" stroke-width=\"1\"/><path d=\"M334 185 H356 V300 H399 V258\" stroke=\"#d62828\" stroke-width=\"2.5\" fill=\"none\"/><path d=\"M334 235 H348 V312 H423 V258\" stroke=\"#000000\" stroke-width=\"2.5\" fill=\"none\"/><rect x=\"252\" y=\"324\" width=\"196\" height=\"40\" rx=\"6\" fill=\"#fff0f0\" stroke=\"#d62828\" stroke-width=\"1.5\"/><text xml:space=\"preserve\" x=\"350\" y=\"340\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#b42318\">NO LOAD on OUT±<\/text><text xml:space=\"preserve\" x=\"350\" y=\"356\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"normal\" fill=\"#444\">no Buck B, fan or S11 yet<\/text><text xml:space=\"preserve\" x=\"32\" y=\"386\" font-size=\"12\" text-anchor=\"start\" font-weight=\"normal\" fill=\"#222\">1) 36 V into IN±  ·  2) meter on OUT±  ·  3) turn the pot to 24.0 V<\/text><text xml:space=\"preserve\" x=\"32\" y=\"404\" font-size=\"12\" text-anchor=\"start\" font-weight=\"normal\" fill=\"#555\">Re-check it at Step 5.5, once the 24 V net is built.<\/text><rect x=\"478\" y=\"66\" width=\"446\" height=\"348\" rx=\"10\" fill=\"#fafafa\" stroke=\"#cccccc\" stroke-width=\"1.25\"/><text xml:space=\"preserve\" x=\"494\" y=\"94\" font-size=\"15\" text-anchor=\"start\" font-weight=\"bold\" fill=\"#222\">Step 5.6 · Buck B: 24 V in → 5.0 V out<\/text><rect x=\"498\" y=\"140\" width=\"96\" height=\"120\" rx=\"6\" fill=\"#dff0d8\" stroke=\"#2e7d32\" stroke-width=\"1.5\"/><text xml:space=\"preserve\" x=\"540\" y=\"176\" font-size=\"13\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#222\">Buck A<\/text><text xml:space=\"preserve\" x=\"540\" y=\"194\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"normal\" fill=\"#444\">set 24.0 V<\/text><text xml:space=\"preserve\" x=\"540\" y=\"210\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"normal\" fill=\"#444\">(Step 5.4)<\/text><text xml:space=\"preserve\" x=\"586\" y=\"189\" font-size=\"13\" text-anchor=\"end\" font-weight=\"bold\" fill=\"#222\">+<\/text><text xml:space=\"preserve\" x=\"586\" y=\"239\" font-size=\"13\" text-anchor=\"end\" font-weight=\"bold\" fill=\"#222\">−<\/text><line x1=\"594\" y1=\"185\" x2=\"665\" y2=\"185\" stroke=\"#d62828\" stroke-width=\"4\"/><line x1=\"594\" y1=\"235\" x2=\"665\" y2=\"235\" stroke=\"#000000\" stroke-width=\"4\"/><text xml:space=\"preserve\" x=\"626\" y=\"177\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#d62828\">P8<\/text><text xml:space=\"preserve\" x=\"626\" y=\"227\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#222\">G6<\/text><rect x=\"652\" y=\"130\" width=\"150\" height=\"150\" rx=\"6\" fill=\"#dff0d8\" stroke=\"#2e7d32\" stroke-width=\"1.5\"/><text xml:space=\"preserve\" x=\"727\" y=\"153\" font-size=\"14\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#222\">Buck B<\/text><text xml:space=\"preserve\" x=\"727\" y=\"169\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"normal\" fill=\"#555\">LM2596S<\/text><rect x=\"658\" y=\"178\" width=\"14\" height=\"14\" rx=\"0\" fill=\"#f2c94c\" stroke=\"#8a6d00\" stroke-width=\"1\"/><rect x=\"658\" y=\"228\" width=\"14\" height=\"14\" rx=\"0\" fill=\"#f2c94c\" stroke=\"#8a6d00\" stroke-width=\"1\"/><rect x=\"782\" y=\"178\" width=\"14\" height=\"14\" rx=\"0\" fill=\"#f2c94c\" stroke=\"#8a6d00\" stroke-width=\"1\"/><rect x=\"782\" y=\"228\" width=\"14\" height=\"14\" rx=\"0\" fill=\"#f2c94c\" stroke=\"#8a6d00\" stroke-width=\"1\"/><text xml:space=\"preserve\" x=\"678\" y=\"190\" font-size=\"11\" text-anchor=\"start\" font-weight=\"normal\" fill=\"#222\">IN+<\/text><text xml:space=\"preserve\" x=\"678\" y=\"240\" font-size=\"11\" text-anchor=\"start\" font-weight=\"normal\" fill=\"#222\">IN−<\/text><text xml:space=\"preserve\" x=\"776\" y=\"190\" font-size=\"11\" text-anchor=\"end\" font-weight=\"normal\" fill=\"#222\">OUT+<\/text><text xml:space=\"preserve\" x=\"776\" y=\"240\" font-size=\"11\" text-anchor=\"end\" font-weight=\"normal\" fill=\"#222\">OUT−<\/text><rect x=\"714\" y=\"246\" width=\"26\" height=\"22\" rx=\"0\" fill=\"#2563eb\" stroke=\"#1e3a8a\" stroke-width=\"1\"/><circle cx=\"727\" cy=\"257\" r=\"6\" fill=\"#e5e7eb\" stroke=\"#555\" stroke-width=\"1\"/><line x1=\"723\" y1=\"257\" x2=\"731\" y2=\"257\" stroke=\"#555\" stroke-width=\"1.5\"/><line x1=\"727\" y1=\"253\" x2=\"727\" y2=\"261\" stroke=\"#555\" stroke-width=\"1.5\"/><line x1=\"727\" y1=\"270\" x2=\"727\" y2=\"287\" stroke=\"#666\" stroke-width=\"1\"/><text xml:space=\"preserve\" x=\"727\" y=\"300\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"normal\" fill=\"#333\">trim pot<\/text><rect x=\"840\" y=\"140\" width=\"66\" height=\"124\" rx=\"8\" fill=\"#ffd43b\" stroke=\"#444\" stroke-width=\"1.5\"/><rect x=\"848\" y=\"150\" width=\"50\" height=\"30\" rx=\"0\" fill=\"#cfe8cf\" stroke=\"#444\" stroke-width=\"1\"/><text xml:space=\"preserve\" x=\"873\" y=\"171\" font-size=\"16\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#222\" font-family=\"Menlo, Consolas, monospace\">5.0<\/text><text xml:space=\"preserve\" x=\"873\" y=\"198\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#222\">DC V<\/text><circle cx=\"873\" cy=\"228\" r=\"14\" fill=\"#555\" stroke=\"none\" stroke-width=\"1\"/><line x1=\"873\" y1=\"228\" x2=\"873\" y2=\"216\" stroke=\"#fff\" stroke-width=\"2\"/><circle cx=\"861\" cy=\"254\" r=\"4\" fill=\"#d62828\" stroke=\"none\" stroke-width=\"1\"/><circle cx=\"885\" cy=\"254\" r=\"4\" fill=\"#000000\" stroke=\"none\" stroke-width=\"1\"/><path d=\"M796 185 H818 V300 H861 V258\" stroke=\"#d62828\" stroke-width=\"2.5\" fill=\"none\"/><path d=\"M796 235 H810 V312 H885 V258\" stroke=\"#000000\" stroke-width=\"2.5\" fill=\"none\"/><rect x=\"714\" y=\"324\" width=\"196\" height=\"40\" rx=\"6\" fill=\"#fff0f0\" stroke=\"#d62828\" stroke-width=\"1.5\"/><text xml:space=\"preserve\" x=\"812\" y=\"340\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#b42318\">OUT± stays empty<\/text><text xml:space=\"preserve\" x=\"812\" y=\"356\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"normal\" fill=\"#444\">P9 and G7 come at Step 6.5<\/text><text xml:space=\"preserve\" x=\"494\" y=\"386\" font-size=\"12\" text-anchor=\"start\" font-weight=\"normal\" fill=\"#222\">1) switch ON  ·  2) meter on Buck B OUT±  ·  3) turn the pot to 5.0 V<\/text><text xml:space=\"preserve\" x=\"494\" y=\"404\" font-size=\"12\" text-anchor=\"start\" font-weight=\"normal\" fill=\"#555\">Then switch OFF and unplug the XT60.<\/text><\/svg>\n", "build-harness-card": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1000 700\" width=\"1000\" height=\"700\" font-family=\"Helvetica, Arial, sans-serif\"><rect width=\"1000\" height=\"700\" fill=\"#ffffff\"/><text xml:space=\"preserve\" x=\"20\" y=\"30\" font-size=\"17\" text-anchor=\"start\" font-weight=\"bold\" fill=\"#222\">Step 6.2: build the logic harness on the bench<\/text><text xml:space=\"preserve\" x=\"20\" y=\"50\" font-size=\"12\" text-anchor=\"start\" font-weight=\"normal\" fill=\"#555\">12 pre-crimped 26 AWG leads. S1–S10 and S12 end in female Dupont contacts in housings A, B and C; S11 is soldered to Buck B IN+.<\/text><text xml:space=\"preserve\" x=\"40\" y=\"76\" font-size=\"14\" text-anchor=\"start\" font-weight=\"bold\" fill=\"#222\">Driver end: 12-way 1.5 mm housing<\/text><text xml:space=\"preserve\" x=\"650\" y=\"76\" font-size=\"14\" text-anchor=\"start\" font-weight=\"bold\" fill=\"#222\">ESP end: 2.54 mm Dupont housings<\/text><text xml:space=\"preserve\" x=\"40\" y=\"96\" font-size=\"11\" text-anchor=\"start\" font-weight=\"normal\" fill=\"#777\">wire<\/text><text xml:space=\"preserve\" x=\"232\" y=\"96\" font-size=\"11\" text-anchor=\"end\" font-weight=\"normal\" fill=\"#777\">driver pin<\/text><text xml:space=\"preserve\" x=\"270\" y=\"96\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"normal\" fill=\"#777\">pos.<\/text><text xml:space=\"preserve\" x=\"712\" y=\"96\" font-size=\"11\" text-anchor=\"start\" font-weight=\"normal\" fill=\"#777\">plugs onto ESP header position<\/text><rect x=\"250\" y=\"104\" width=\"40\" height=\"432\" rx=\"4\" fill=\"#e6d9f5\" stroke=\"#7a4fb0\" stroke-width=\"1.5\"/><rect x=\"258\" y=\"110\" width=\"24\" height=\"24\" rx=\"0\" fill=\"#ffffff\" stroke=\"#7a4fb0\" stroke-width=\"1\"/><text xml:space=\"preserve\" x=\"270\" y=\"126\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#222\">1<\/text><rect x=\"40\" y=\"117\" width=\"22\" height=\"10\" rx=\"0\" fill=\"#8b4513\" stroke=\"#333\" stroke-width=\"0.75\"/><text xml:space=\"preserve\" x=\"70\" y=\"126\" font-size=\"12\" text-anchor=\"start\" font-weight=\"bold\" fill=\"#222\">S1<\/text><text xml:space=\"preserve\" x=\"98\" y=\"126\" font-size=\"11\" text-anchor=\"start\" font-weight=\"normal\" fill=\"#555\">brown<\/text><text xml:space=\"preserve\" x=\"232\" y=\"126\" font-size=\"12\" text-anchor=\"end\" font-weight=\"normal\" fill=\"#222\">DIAG1<\/text><rect x=\"258\" y=\"146\" width=\"24\" height=\"24\" rx=\"0\" fill=\"#ffffff\" stroke=\"#7a4fb0\" stroke-width=\"1\"/><text xml:space=\"preserve\" x=\"270\" y=\"162\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#222\">2<\/text><rect x=\"40\" y=\"153\" width=\"22\" height=\"10\" rx=\"0\" fill=\"#2d6a2d\" stroke=\"#333\" stroke-width=\"0.75\"/><text xml:space=\"preserve\" x=\"70\" y=\"162\" font-size=\"12\" text-anchor=\"start\" font-weight=\"bold\" fill=\"#222\">S2<\/text><text xml:space=\"preserve\" x=\"98\" y=\"162\" font-size=\"11\" text-anchor=\"start\" font-weight=\"normal\" fill=\"#555\">dark green<\/text><text xml:space=\"preserve\" x=\"232\" y=\"162\" font-size=\"12\" text-anchor=\"end\" font-weight=\"normal\" fill=\"#222\">CFG3 = CS<\/text><rect x=\"258\" y=\"182\" width=\"24\" height=\"24\" rx=\"0\" fill=\"#ffffff\" stroke=\"#7a4fb0\" stroke-width=\"1\"/><text xml:space=\"preserve\" x=\"270\" y=\"198\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#222\">3<\/text><rect x=\"40\" y=\"189\" width=\"22\" height=\"10\" rx=\"0\" fill=\"#d63af9\" stroke=\"#333\" stroke-width=\"0.75\"/><text xml:space=\"preserve\" x=\"70\" y=\"198\" font-size=\"12\" text-anchor=\"start\" font-weight=\"bold\" fill=\"#222\">S3<\/text><text xml:space=\"preserve\" x=\"98\" y=\"198\" font-size=\"11\" text-anchor=\"start\" font-weight=\"normal\" fill=\"#555\">magenta<\/text><text xml:space=\"preserve\" x=\"232\" y=\"198\" font-size=\"12\" text-anchor=\"end\" font-weight=\"normal\" fill=\"#222\">CFG2 = SCK<\/text><rect x=\"258\" y=\"218\" width=\"24\" height=\"24\" rx=\"0\" fill=\"#ffffff\" stroke=\"#7a4fb0\" stroke-width=\"1\"/><text xml:space=\"preserve\" x=\"270\" y=\"234\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#222\">4<\/text><rect x=\"40\" y=\"225\" width=\"22\" height=\"10\" rx=\"0\" fill=\"#1e5bff\" stroke=\"#333\" stroke-width=\"0.75\"/><text xml:space=\"preserve\" x=\"70\" y=\"234\" font-size=\"12\" text-anchor=\"start\" font-weight=\"bold\" fill=\"#222\">S4<\/text><text xml:space=\"preserve\" x=\"98\" y=\"234\" font-size=\"11\" text-anchor=\"start\" font-weight=\"normal\" fill=\"#555\">blue<\/text><text xml:space=\"preserve\" x=\"232\" y=\"234\" font-size=\"12\" text-anchor=\"end\" font-weight=\"normal\" fill=\"#222\">CFG1 = SDI<\/text><rect x=\"258\" y=\"254\" width=\"24\" height=\"24\" rx=\"0\" fill=\"#ffffff\" stroke=\"#7a4fb0\" stroke-width=\"1\"/><text xml:space=\"preserve\" x=\"270\" y=\"270\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#222\">5<\/text><rect x=\"40\" y=\"261\" width=\"22\" height=\"10\" rx=\"0\" fill=\"#00bcd4\" stroke=\"#333\" stroke-width=\"0.75\"/><text xml:space=\"preserve\" x=\"70\" y=\"270\" font-size=\"12\" text-anchor=\"start\" font-weight=\"bold\" fill=\"#222\">S5<\/text><text xml:space=\"preserve\" x=\"98\" y=\"270\" font-size=\"11\" text-anchor=\"start\" font-weight=\"normal\" fill=\"#555\">cyan<\/text><text xml:space=\"preserve\" x=\"232\" y=\"270\" font-size=\"12\" text-anchor=\"end\" font-weight=\"normal\" fill=\"#222\">CFG0 = SDO<\/text><rect x=\"258\" y=\"290\" width=\"24\" height=\"24\" rx=\"0\" fill=\"#ffffff\" stroke=\"#7a4fb0\" stroke-width=\"1\"/><text xml:space=\"preserve\" x=\"270\" y=\"306\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#222\">6<\/text><rect x=\"40\" y=\"297\" width=\"22\" height=\"10\" rx=\"0\" fill=\"#7ed957\" stroke=\"#333\" stroke-width=\"0.75\"/><text xml:space=\"preserve\" x=\"70\" y=\"306\" font-size=\"12\" text-anchor=\"start\" font-weight=\"bold\" fill=\"#222\">S6<\/text><text xml:space=\"preserve\" x=\"98\" y=\"306\" font-size=\"11\" text-anchor=\"start\" font-weight=\"normal\" fill=\"#555\">light green<\/text><text xml:space=\"preserve\" x=\"232\" y=\"306\" font-size=\"12\" text-anchor=\"end\" font-weight=\"normal\" fill=\"#222\">EN<\/text><rect x=\"258\" y=\"326\" width=\"24\" height=\"24\" rx=\"0\" fill=\"#ffffff\" stroke=\"#7a4fb0\" stroke-width=\"1\"/><text xml:space=\"preserve\" x=\"270\" y=\"342\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#222\">7<\/text><rect x=\"40\" y=\"333\" width=\"22\" height=\"10\" rx=\"0\" fill=\"#ff8c00\" stroke=\"#333\" stroke-width=\"0.75\"/><text xml:space=\"preserve\" x=\"70\" y=\"342\" font-size=\"12\" text-anchor=\"start\" font-weight=\"bold\" fill=\"#222\">S7<\/text><text xml:space=\"preserve\" x=\"98\" y=\"342\" font-size=\"11\" text-anchor=\"start\" font-weight=\"normal\" fill=\"#555\">orange<\/text><text xml:space=\"preserve\" x=\"232\" y=\"342\" font-size=\"12\" text-anchor=\"end\" font-weight=\"normal\" fill=\"#222\">STEP<\/text><rect x=\"258\" y=\"362\" width=\"24\" height=\"24\" rx=\"0\" fill=\"#ffffff\" stroke=\"#7a4fb0\" stroke-width=\"1\"/><text xml:space=\"preserve\" x=\"270\" y=\"378\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#222\">8<\/text><rect x=\"40\" y=\"369\" width=\"22\" height=\"10\" rx=\"0\" fill=\"#6a1b9a\" stroke=\"#333\" stroke-width=\"0.75\"/><text xml:space=\"preserve\" x=\"70\" y=\"378\" font-size=\"12\" text-anchor=\"start\" font-weight=\"bold\" fill=\"#222\">S8<\/text><text xml:space=\"preserve\" x=\"98\" y=\"378\" font-size=\"11\" text-anchor=\"start\" font-weight=\"normal\" fill=\"#555\">purple<\/text><text xml:space=\"preserve\" x=\"232\" y=\"378\" font-size=\"12\" text-anchor=\"end\" font-weight=\"normal\" fill=\"#222\">DIR<\/text><rect x=\"258\" y=\"398\" width=\"24\" height=\"24\" rx=\"0\" fill=\"#ffffff\" stroke=\"#7a4fb0\" stroke-width=\"1\"/><text xml:space=\"preserve\" x=\"270\" y=\"414\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#222\">9<\/text><rect x=\"40\" y=\"405\" width=\"22\" height=\"10\" rx=\"0\" fill=\"#000000\" stroke=\"#333\" stroke-width=\"0.75\"/><text xml:space=\"preserve\" x=\"70\" y=\"414\" font-size=\"12\" text-anchor=\"start\" font-weight=\"bold\" fill=\"#222\">S9<\/text><text xml:space=\"preserve\" x=\"98\" y=\"414\" font-size=\"11\" text-anchor=\"start\" font-weight=\"normal\" fill=\"#555\">black<\/text><text xml:space=\"preserve\" x=\"232\" y=\"414\" font-size=\"12\" text-anchor=\"end\" font-weight=\"normal\" fill=\"#222\">G<\/text><rect x=\"258\" y=\"434\" width=\"24\" height=\"24\" rx=\"0\" fill=\"#ffffff\" stroke=\"#7a4fb0\" stroke-width=\"1\"/><text xml:space=\"preserve\" x=\"270\" y=\"450\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#222\">10<\/text><rect x=\"40\" y=\"441\" width=\"22\" height=\"10\" rx=\"0\" fill=\"#f5d300\" stroke=\"#333\" stroke-width=\"0.75\"/><text xml:space=\"preserve\" x=\"70\" y=\"450\" font-size=\"12\" text-anchor=\"start\" font-weight=\"bold\" fill=\"#222\">S10<\/text><text xml:space=\"preserve\" x=\"98\" y=\"450\" font-size=\"11\" text-anchor=\"start\" font-weight=\"normal\" fill=\"#555\">yellow<\/text><text xml:space=\"preserve\" x=\"232\" y=\"450\" font-size=\"12\" text-anchor=\"end\" font-weight=\"normal\" fill=\"#222\">VIO<\/text><rect x=\"258\" y=\"470\" width=\"24\" height=\"24\" rx=\"0\" fill=\"#ffffff\" stroke=\"#7a4fb0\" stroke-width=\"1\"/><text xml:space=\"preserve\" x=\"270\" y=\"486\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#222\">11<\/text><rect x=\"40\" y=\"477\" width=\"22\" height=\"10\" rx=\"0\" fill=\"#d62828\" stroke=\"#333\" stroke-width=\"0.75\"/><text xml:space=\"preserve\" x=\"70\" y=\"486\" font-size=\"12\" text-anchor=\"start\" font-weight=\"bold\" fill=\"#222\">S11<\/text><text xml:space=\"preserve\" x=\"98\" y=\"486\" font-size=\"11\" text-anchor=\"start\" font-weight=\"normal\" fill=\"#555\">red<\/text><text xml:space=\"preserve\" x=\"232\" y=\"486\" font-size=\"12\" text-anchor=\"end\" font-weight=\"normal\" fill=\"#222\">24V<\/text><rect x=\"258\" y=\"506\" width=\"24\" height=\"24\" rx=\"0\" fill=\"#ffffff\" stroke=\"#7a4fb0\" stroke-width=\"1\"/><text xml:space=\"preserve\" x=\"270\" y=\"522\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#222\">12<\/text><rect x=\"40\" y=\"513\" width=\"22\" height=\"10\" rx=\"0\" fill=\"#000000\" stroke=\"#333\" stroke-width=\"0.75\"/><text xml:space=\"preserve\" x=\"70\" y=\"522\" font-size=\"12\" text-anchor=\"start\" font-weight=\"bold\" fill=\"#222\">S12<\/text><text xml:space=\"preserve\" x=\"98\" y=\"522\" font-size=\"11\" text-anchor=\"start\" font-weight=\"normal\" fill=\"#555\">black<\/text><text xml:space=\"preserve\" x=\"232\" y=\"522\" font-size=\"12\" text-anchor=\"end\" font-weight=\"normal\" fill=\"#222\">G<\/text><circle cx=\"243\" cy=\"122\" r=\"4.5\" fill=\"#d62828\" stroke=\"none\" stroke-width=\"1\"/><rect x=\"650\" y=\"104\" width=\"40\" height=\"216\" rx=\"4\" fill=\"#cfe0f6\" stroke=\"#1f6fb2\" stroke-width=\"1.5\"/><rect x=\"658\" y=\"110\" width=\"24\" height=\"24\" rx=\"0\" fill=\"#ffffff\" stroke=\"#1f6fb2\" stroke-width=\"1\"/><text xml:space=\"preserve\" x=\"670\" y=\"126\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"normal\" fill=\"#555\">1<\/text><rect x=\"658\" y=\"146\" width=\"24\" height=\"24\" rx=\"0\" fill=\"#ffffff\" stroke=\"#1f6fb2\" stroke-width=\"1\"/><text xml:space=\"preserve\" x=\"670\" y=\"162\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"normal\" fill=\"#555\">2<\/text><rect x=\"658\" y=\"182\" width=\"24\" height=\"24\" rx=\"0\" fill=\"#ffffff\" stroke=\"#1f6fb2\" stroke-width=\"1\"/><text xml:space=\"preserve\" x=\"670\" y=\"198\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"normal\" fill=\"#555\">3<\/text><rect x=\"658\" y=\"218\" width=\"24\" height=\"24\" rx=\"0\" fill=\"#ffffff\" stroke=\"#1f6fb2\" stroke-width=\"1\"/><text xml:space=\"preserve\" x=\"670\" y=\"234\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"normal\" fill=\"#555\">4<\/text><rect x=\"658\" y=\"254\" width=\"24\" height=\"24\" rx=\"0\" fill=\"#ffffff\" stroke=\"#1f6fb2\" stroke-width=\"1\"/><text xml:space=\"preserve\" x=\"670\" y=\"270\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"normal\" fill=\"#555\">5<\/text><rect x=\"658\" y=\"290\" width=\"24\" height=\"24\" rx=\"0\" fill=\"#ffffff\" stroke=\"#1f6fb2\" stroke-width=\"1\"/><text xml:space=\"preserve\" x=\"670\" y=\"306\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"normal\" fill=\"#555\">6<\/text><circle cx=\"700\" cy=\"122\" r=\"4.5\" fill=\"#d62828\" stroke=\"none\" stroke-width=\"1\"/><text xml:space=\"preserve\" x=\"905\" y=\"208\" font-size=\"15\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#1f6fb2\">Housing A<\/text><text xml:space=\"preserve\" x=\"905\" y=\"225\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"normal\" fill=\"#444\">1×6<\/text><rect x=\"650\" y=\"344\" width=\"40\" height=\"72\" rx=\"4\" fill=\"#d4f2d4\" stroke=\"#2e8b2e\" stroke-width=\"1.5\"/><rect x=\"658\" y=\"350\" width=\"24\" height=\"24\" rx=\"0\" fill=\"#ffffff\" stroke=\"#2e8b2e\" stroke-width=\"1\"/><text xml:space=\"preserve\" x=\"670\" y=\"366\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"normal\" fill=\"#555\">1<\/text><rect x=\"658\" y=\"386\" width=\"24\" height=\"24\" rx=\"0\" fill=\"#ffffff\" stroke=\"#2e8b2e\" stroke-width=\"1\"/><text xml:space=\"preserve\" x=\"670\" y=\"402\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"normal\" fill=\"#555\">2<\/text><circle cx=\"700\" cy=\"362\" r=\"4.5\" fill=\"#d62828\" stroke=\"none\" stroke-width=\"1\"/><text xml:space=\"preserve\" x=\"905\" y=\"376\" font-size=\"15\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#2e8b2e\">Housing B<\/text><text xml:space=\"preserve\" x=\"905\" y=\"393\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"normal\" fill=\"#444\">1×2<\/text><rect x=\"650\" y=\"440\" width=\"40\" height=\"108\" rx=\"4\" fill=\"#ffe0b3\" stroke=\"#c26a00\" stroke-width=\"1.5\"/><rect x=\"658\" y=\"446\" width=\"24\" height=\"24\" rx=\"0\" fill=\"#ffffff\" stroke=\"#c26a00\" stroke-width=\"1\"/><text xml:space=\"preserve\" x=\"670\" y=\"462\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"normal\" fill=\"#555\">1<\/text><rect x=\"658\" y=\"482\" width=\"24\" height=\"24\" rx=\"0\" fill=\"#ffffff\" stroke=\"#c26a00\" stroke-width=\"1\"/><text xml:space=\"preserve\" x=\"670\" y=\"498\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"normal\" fill=\"#555\">2<\/text><rect x=\"658\" y=\"518\" width=\"24\" height=\"24\" rx=\"0\" fill=\"#ffffff\" stroke=\"#c26a00\" stroke-width=\"1\"/><text xml:space=\"preserve\" x=\"670\" y=\"534\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"normal\" fill=\"#555\">3<\/text><circle cx=\"700\" cy=\"458\" r=\"4.5\" fill=\"#d62828\" stroke=\"none\" stroke-width=\"1\"/><text xml:space=\"preserve\" x=\"905\" y=\"490\" font-size=\"15\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#c26a00\">Housing C<\/text><text xml:space=\"preserve\" x=\"905\" y=\"507\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"normal\" fill=\"#444\">1×3<\/text><rect x=\"650\" y=\"588\" width=\"40\" height=\"24\" rx=\"2\" fill=\"#f2c94c\" stroke=\"#8a6d00\" stroke-width=\"1.5\"/><text xml:space=\"preserve\" x=\"712\" y=\"598\" font-size=\"12\" text-anchor=\"start\" font-weight=\"bold\" fill=\"#d62828\">Buck B IN+ pad: trim to about 150 mm<\/text><text xml:space=\"preserve\" x=\"712\" y=\"613\" font-size=\"12\" text-anchor=\"start\" font-weight=\"normal\" fill=\"#444\">and solder (never to the ESP)<\/text><path d=\"M290 122 C470 122 470 362 650 362\" stroke=\"#8b4513\" stroke-width=\"4\" fill=\"none\"/><path d=\"M290 158 C470 158 470 398 650 398\" stroke=\"#2d6a2d\" stroke-width=\"4\" fill=\"none\"/><path d=\"M290 194 C470 194 470 302 650 302\" stroke=\"#d63af9\" stroke-width=\"4\" fill=\"none\"/><path d=\"M290 230 C470 230 470 266 650 266\" stroke=\"#1e5bff\" stroke-width=\"4\" fill=\"none\"/><path d=\"M290 266 C470 266 470 230 650 230\" stroke=\"#00bcd4\" stroke-width=\"4\" fill=\"none\"/><path d=\"M290 302 C470 302 470 194 650 194\" stroke=\"#7ed957\" stroke-width=\"4\" fill=\"none\"/><path d=\"M290 338 C470 338 470 158 650 158\" stroke=\"#ff8c00\" stroke-width=\"4\" fill=\"none\"/><path d=\"M290 374 C470 374 470 122 650 122\" stroke=\"#6a1b9a\" stroke-width=\"4\" fill=\"none\"/><path d=\"M290 410 C470 410 470 494 650 494\" stroke=\"#000000\" stroke-width=\"4\" fill=\"none\"/><path d=\"M290 446 C470 446 470 458 650 458\" stroke=\"#f5d300\" stroke-width=\"4\" fill=\"none\"/><path d=\"M290 482 C470 482 470 600 650 600\" stroke=\"#d62828\" stroke-width=\"4\" fill=\"none\"/><path d=\"M290 518 C470 518 470 530 650 530\" stroke=\"#000000\" stroke-width=\"4\" fill=\"none\"/><text xml:space=\"preserve\" x=\"712\" y=\"126\" font-size=\"12\" text-anchor=\"start\" font-weight=\"normal\" fill=\"#222\">top 1 · GPIO6 (DIR)<\/text><text xml:space=\"preserve\" x=\"712\" y=\"162\" font-size=\"12\" text-anchor=\"start\" font-weight=\"normal\" fill=\"#222\">top 2 · GPIO5 (STEP)<\/text><text xml:space=\"preserve\" x=\"712\" y=\"198\" font-size=\"12\" text-anchor=\"start\" font-weight=\"normal\" fill=\"#222\">top 3 · GPIO4 (EN)<\/text><text xml:space=\"preserve\" x=\"712\" y=\"234\" font-size=\"12\" text-anchor=\"start\" font-weight=\"normal\" fill=\"#222\">top 4 · GPIO3 (SDO)<\/text><text xml:space=\"preserve\" x=\"712\" y=\"270\" font-size=\"12\" text-anchor=\"start\" font-weight=\"normal\" fill=\"#222\">top 5 · GPIO2 (SDI)<\/text><text xml:space=\"preserve\" x=\"712\" y=\"306\" font-size=\"12\" text-anchor=\"start\" font-weight=\"normal\" fill=\"#222\">top 6 · GPIO1 (SCK)<\/text><text xml:space=\"preserve\" x=\"712\" y=\"366\" font-size=\"12\" text-anchor=\"start\" font-weight=\"normal\" fill=\"#222\">bottom 1 · GPIO7 (DIAG1)<\/text><text xml:space=\"preserve\" x=\"712\" y=\"402\" font-size=\"12\" text-anchor=\"start\" font-weight=\"normal\" fill=\"#222\">bottom 2 · GPIO8 (CS)<\/text><text xml:space=\"preserve\" x=\"712\" y=\"462\" font-size=\"12\" text-anchor=\"start\" font-weight=\"normal\" fill=\"#222\">bottom 8 · 3V3 (VIO)<\/text><text xml:space=\"preserve\" x=\"712\" y=\"498\" font-size=\"12\" text-anchor=\"start\" font-weight=\"normal\" fill=\"#222\">bottom 9 · GND<\/text><text xml:space=\"preserve\" x=\"712\" y=\"534\" font-size=\"12\" text-anchor=\"start\" font-weight=\"normal\" fill=\"#222\">bottom 10 · GND<\/text><text xml:space=\"preserve\" x=\"40\" y=\"648\" font-size=\"12\" text-anchor=\"start\" font-weight=\"normal\" fill=\"#d62828\">● marks the position-1 end of each housing: paint or tape it there before anything is plugged in.<\/text><text xml:space=\"preserve\" x=\"40\" y=\"666\" font-size=\"12\" text-anchor=\"start\" font-weight=\"normal\" fill=\"#333\">Housing A takes driver pins 3–8 in reverse order. Pre-crimped sets often come in few colours: label each lead with its S-number at both ends.<\/text><text xml:space=\"preserve\" x=\"40\" y=\"684\" font-size=\"12\" text-anchor=\"start\" font-weight=\"normal\" fill=\"#333\">Test-crimp a spare 26 AWG lead first (Step 2.5). Beep every lead end to end before the harness goes in.<\/text><\/svg>\n", "build-esp-header": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1000 640\" width=\"1000\" height=\"640\" font-family=\"Helvetica, Arial, sans-serif\"><rect width=\"1000\" height=\"640\" fill=\"#ffffff\"/><text xml:space=\"preserve\" x=\"20\" y=\"30\" font-size=\"17\" text-anchor=\"start\" font-weight=\"bold\" fill=\"#222\">Step 6.3: where each housing plugs onto the ESP32-C6 headers<\/text><text xml:space=\"preserve\" x=\"20\" y=\"50\" font-size=\"12\" text-anchor=\"start\" font-weight=\"normal\" fill=\"#555\">Header order as in the wiring diagram and Waveshare's pinout. Position 1 is the pin printed 6 (top row) or 7 (bottom row).<\/text><text xml:space=\"preserve\" x=\"20\" y=\"66\" font-size=\"12\" text-anchor=\"start\" font-weight=\"normal\" fill=\"#555\">Go by the silkscreen on your board.<\/text><rect x=\"150\" y=\"180\" width=\"720\" height=\"260\" rx=\"24\" fill=\"#262b30\" stroke=\"#111\" stroke-width=\"1.5\"/><rect x=\"860\" y=\"280\" width=\"44\" height=\"60\" rx=\"8\" fill=\"#bdbdbd\" stroke=\"#666\" stroke-width=\"1.5\"/><text xml:space=\"preserve\" x=\"912\" y=\"314\" font-size=\"11\" text-anchor=\"start\" font-weight=\"normal\" fill=\"#444\">USB-C<\/text><text xml:space=\"preserve\" x=\"500\" y=\"316\" font-size=\"15\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#ffffff\">ESP32-C6-Touch-LCD-1.47<\/text><text xml:space=\"preserve\" x=\"500\" y=\"334\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"normal\" fill=\"#9fb3bf\">(oriented as drawn in the wiring diagram)<\/text><rect x=\"192\" y=\"207\" width=\"16\" height=\"16\" rx=\"0\" fill=\"#d4a017\" stroke=\"#8a6d00\" stroke-width=\"1\"/><circle cx=\"200\" cy=\"215\" r=\"3.5\" fill=\"#222\" stroke=\"none\" stroke-width=\"1\"/><rect x=\"192\" y=\"397\" width=\"16\" height=\"16\" rx=\"0\" fill=\"#d4a017\" stroke=\"#8a6d00\" stroke-width=\"1\"/><circle cx=\"200\" cy=\"405\" r=\"3.5\" fill=\"#222\" stroke=\"none\" stroke-width=\"1\"/><text xml:space=\"preserve\" x=\"200\" y=\"248\" font-size=\"13\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#ffffff\">6<\/text><text xml:space=\"preserve\" x=\"200\" y=\"266\" font-size=\"10\" text-anchor=\"middle\" font-weight=\"normal\" fill=\"#8fa3ad\">pos 1<\/text><text xml:space=\"preserve\" x=\"200\" y=\"380\" font-size=\"13\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#ffffff\">7<\/text><text xml:space=\"preserve\" x=\"200\" y=\"362\" font-size=\"10\" text-anchor=\"middle\" font-weight=\"normal\" fill=\"#8fa3ad\">pos 1<\/text><rect x=\"252\" y=\"207\" width=\"16\" height=\"16\" rx=\"0\" fill=\"#d4a017\" stroke=\"#8a6d00\" stroke-width=\"1\"/><circle cx=\"260\" cy=\"215\" r=\"3.5\" fill=\"#222\" stroke=\"none\" stroke-width=\"1\"/><rect x=\"252\" y=\"397\" width=\"16\" height=\"16\" rx=\"0\" fill=\"#d4a017\" stroke=\"#8a6d00\" stroke-width=\"1\"/><circle cx=\"260\" cy=\"405\" r=\"3.5\" fill=\"#222\" stroke=\"none\" stroke-width=\"1\"/><text xml:space=\"preserve\" x=\"260\" y=\"248\" font-size=\"13\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#ffffff\">5<\/text><text xml:space=\"preserve\" x=\"260\" y=\"266\" font-size=\"10\" text-anchor=\"middle\" font-weight=\"normal\" fill=\"#8fa3ad\">pos 2<\/text><text xml:space=\"preserve\" x=\"260\" y=\"380\" font-size=\"13\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#ffffff\">8<\/text><text xml:space=\"preserve\" x=\"260\" y=\"362\" font-size=\"10\" text-anchor=\"middle\" font-weight=\"normal\" fill=\"#8fa3ad\">pos 2<\/text><rect x=\"312\" y=\"207\" width=\"16\" height=\"16\" rx=\"0\" fill=\"#d4a017\" stroke=\"#8a6d00\" stroke-width=\"1\"/><circle cx=\"320\" cy=\"215\" r=\"3.5\" fill=\"#222\" stroke=\"none\" stroke-width=\"1\"/><rect x=\"312\" y=\"397\" width=\"16\" height=\"16\" rx=\"0\" fill=\"#d4a017\" stroke=\"#8a6d00\" stroke-width=\"1\"/><circle cx=\"320\" cy=\"405\" r=\"3.5\" fill=\"#222\" stroke=\"none\" stroke-width=\"1\"/><text xml:space=\"preserve\" x=\"320\" y=\"248\" font-size=\"13\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#ffffff\">4<\/text><text xml:space=\"preserve\" x=\"320\" y=\"266\" font-size=\"10\" text-anchor=\"middle\" font-weight=\"normal\" fill=\"#8fa3ad\">pos 3<\/text><text xml:space=\"preserve\" x=\"320\" y=\"380\" font-size=\"13\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#ffffff\">9<\/text><text xml:space=\"preserve\" x=\"320\" y=\"362\" font-size=\"10\" text-anchor=\"middle\" font-weight=\"normal\" fill=\"#8fa3ad\">pos 3<\/text><rect x=\"372\" y=\"207\" width=\"16\" height=\"16\" rx=\"0\" fill=\"#d4a017\" stroke=\"#8a6d00\" stroke-width=\"1\"/><circle cx=\"380\" cy=\"215\" r=\"3.5\" fill=\"#222\" stroke=\"none\" stroke-width=\"1\"/><rect x=\"372\" y=\"397\" width=\"16\" height=\"16\" rx=\"0\" fill=\"#d4a017\" stroke=\"#8a6d00\" stroke-width=\"1\"/><circle cx=\"380\" cy=\"405\" r=\"3.5\" fill=\"#222\" stroke=\"none\" stroke-width=\"1\"/><text xml:space=\"preserve\" x=\"380\" y=\"248\" font-size=\"13\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#ffffff\">3<\/text><text xml:space=\"preserve\" x=\"380\" y=\"266\" font-size=\"10\" text-anchor=\"middle\" font-weight=\"normal\" fill=\"#8fa3ad\">pos 4<\/text><text xml:space=\"preserve\" x=\"380\" y=\"380\" font-size=\"13\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#ffffff\">12<\/text><text xml:space=\"preserve\" x=\"380\" y=\"362\" font-size=\"10\" text-anchor=\"middle\" font-weight=\"normal\" fill=\"#8fa3ad\">pos 4<\/text><rect x=\"432\" y=\"207\" width=\"16\" height=\"16\" rx=\"0\" fill=\"#d4a017\" stroke=\"#8a6d00\" stroke-width=\"1\"/><circle cx=\"440\" cy=\"215\" r=\"3.5\" fill=\"#222\" stroke=\"none\" stroke-width=\"1\"/><rect x=\"432\" y=\"397\" width=\"16\" height=\"16\" rx=\"0\" fill=\"#d4a017\" stroke=\"#8a6d00\" stroke-width=\"1\"/><circle cx=\"440\" cy=\"405\" r=\"3.5\" fill=\"#222\" stroke=\"none\" stroke-width=\"1\"/><text xml:space=\"preserve\" x=\"440\" y=\"248\" font-size=\"13\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#ffffff\">2<\/text><text xml:space=\"preserve\" x=\"440\" y=\"266\" font-size=\"10\" text-anchor=\"middle\" font-weight=\"normal\" fill=\"#8fa3ad\">pos 5<\/text><text xml:space=\"preserve\" x=\"440\" y=\"380\" font-size=\"13\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#ffffff\">13<\/text><text xml:space=\"preserve\" x=\"440\" y=\"362\" font-size=\"10\" text-anchor=\"middle\" font-weight=\"normal\" fill=\"#8fa3ad\">pos 5<\/text><rect x=\"492\" y=\"207\" width=\"16\" height=\"16\" rx=\"0\" fill=\"#d4a017\" stroke=\"#8a6d00\" stroke-width=\"1\"/><circle cx=\"500\" cy=\"215\" r=\"3.5\" fill=\"#222\" stroke=\"none\" stroke-width=\"1\"/><rect x=\"492\" y=\"397\" width=\"16\" height=\"16\" rx=\"0\" fill=\"#d4a017\" stroke=\"#8a6d00\" stroke-width=\"1\"/><circle cx=\"500\" cy=\"405\" r=\"3.5\" fill=\"#222\" stroke=\"none\" stroke-width=\"1\"/><text xml:space=\"preserve\" x=\"500\" y=\"248\" font-size=\"13\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#ffffff\">1<\/text><text xml:space=\"preserve\" x=\"500\" y=\"266\" font-size=\"10\" text-anchor=\"middle\" font-weight=\"normal\" fill=\"#8fa3ad\">pos 6<\/text><text xml:space=\"preserve\" x=\"500\" y=\"380\" font-size=\"13\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#ffffff\">SDA<\/text><text xml:space=\"preserve\" x=\"500\" y=\"362\" font-size=\"10\" text-anchor=\"middle\" font-weight=\"normal\" fill=\"#8fa3ad\">pos 6<\/text><rect x=\"552\" y=\"207\" width=\"16\" height=\"16\" rx=\"0\" fill=\"#d4a017\" stroke=\"#8a6d00\" stroke-width=\"1\"/><circle cx=\"560\" cy=\"215\" r=\"3.5\" fill=\"#222\" stroke=\"none\" stroke-width=\"1\"/><rect x=\"552\" y=\"397\" width=\"16\" height=\"16\" rx=\"0\" fill=\"#d4a017\" stroke=\"#8a6d00\" stroke-width=\"1\"/><circle cx=\"560\" cy=\"405\" r=\"3.5\" fill=\"#222\" stroke=\"none\" stroke-width=\"1\"/><text xml:space=\"preserve\" x=\"560\" y=\"248\" font-size=\"13\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#ffffff\">RST<\/text><text xml:space=\"preserve\" x=\"560\" y=\"266\" font-size=\"10\" text-anchor=\"middle\" font-weight=\"normal\" fill=\"#8fa3ad\">pos 7<\/text><text xml:space=\"preserve\" x=\"560\" y=\"380\" font-size=\"13\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#ffffff\">SCL<\/text><text xml:space=\"preserve\" x=\"560\" y=\"362\" font-size=\"10\" text-anchor=\"middle\" font-weight=\"normal\" fill=\"#8fa3ad\">pos 7<\/text><rect x=\"612\" y=\"207\" width=\"16\" height=\"16\" rx=\"0\" fill=\"#d4a017\" stroke=\"#8a6d00\" stroke-width=\"1\"/><circle cx=\"620\" cy=\"215\" r=\"3.5\" fill=\"#222\" stroke=\"none\" stroke-width=\"1\"/><rect x=\"612\" y=\"397\" width=\"16\" height=\"16\" rx=\"0\" fill=\"#d4a017\" stroke=\"#8a6d00\" stroke-width=\"1\"/><circle cx=\"620\" cy=\"405\" r=\"3.5\" fill=\"#222\" stroke=\"none\" stroke-width=\"1\"/><text xml:space=\"preserve\" x=\"620\" y=\"248\" font-size=\"13\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#ffffff\">RXD<\/text><text xml:space=\"preserve\" x=\"620\" y=\"266\" font-size=\"10\" text-anchor=\"middle\" font-weight=\"normal\" fill=\"#8fa3ad\">pos 8<\/text><text xml:space=\"preserve\" x=\"620\" y=\"380\" font-size=\"13\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#ffffff\">3V3<\/text><text xml:space=\"preserve\" x=\"620\" y=\"362\" font-size=\"10\" text-anchor=\"middle\" font-weight=\"normal\" fill=\"#8fa3ad\">pos 8<\/text><rect x=\"672\" y=\"207\" width=\"16\" height=\"16\" rx=\"0\" fill=\"#d4a017\" stroke=\"#8a6d00\" stroke-width=\"1\"/><circle cx=\"680\" cy=\"215\" r=\"3.5\" fill=\"#222\" stroke=\"none\" stroke-width=\"1\"/><rect x=\"672\" y=\"397\" width=\"16\" height=\"16\" rx=\"0\" fill=\"#d4a017\" stroke=\"#8a6d00\" stroke-width=\"1\"/><circle cx=\"680\" cy=\"405\" r=\"3.5\" fill=\"#222\" stroke=\"none\" stroke-width=\"1\"/><text xml:space=\"preserve\" x=\"680\" y=\"248\" font-size=\"13\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#ffffff\">TXD<\/text><text xml:space=\"preserve\" x=\"680\" y=\"266\" font-size=\"10\" text-anchor=\"middle\" font-weight=\"normal\" fill=\"#8fa3ad\">pos 9<\/text><text xml:space=\"preserve\" x=\"680\" y=\"380\" font-size=\"13\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#ffffff\">GND<\/text><text xml:space=\"preserve\" x=\"680\" y=\"362\" font-size=\"10\" text-anchor=\"middle\" font-weight=\"normal\" fill=\"#8fa3ad\">pos 9<\/text><rect x=\"732\" y=\"207\" width=\"16\" height=\"16\" rx=\"0\" fill=\"#d4a017\" stroke=\"#8a6d00\" stroke-width=\"1\"/><circle cx=\"740\" cy=\"215\" r=\"3.5\" fill=\"#222\" stroke=\"none\" stroke-width=\"1\"/><rect x=\"732\" y=\"397\" width=\"16\" height=\"16\" rx=\"0\" fill=\"#d4a017\" stroke=\"#8a6d00\" stroke-width=\"1\"/><circle cx=\"740\" cy=\"405\" r=\"3.5\" fill=\"#222\" stroke=\"none\" stroke-width=\"1\"/><text xml:space=\"preserve\" x=\"740\" y=\"248\" font-size=\"13\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#ffffff\">GND<\/text><text xml:space=\"preserve\" x=\"740\" y=\"266\" font-size=\"10\" text-anchor=\"middle\" font-weight=\"normal\" fill=\"#8fa3ad\">pos 10<\/text><text xml:space=\"preserve\" x=\"740\" y=\"380\" font-size=\"13\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#ffffff\">GND<\/text><text xml:space=\"preserve\" x=\"740\" y=\"362\" font-size=\"10\" text-anchor=\"middle\" font-weight=\"normal\" fill=\"#8fa3ad\">pos 10<\/text><rect x=\"792\" y=\"207\" width=\"16\" height=\"16\" rx=\"0\" fill=\"#d4a017\" stroke=\"#8a6d00\" stroke-width=\"1\"/><circle cx=\"800\" cy=\"215\" r=\"3.5\" fill=\"#222\" stroke=\"none\" stroke-width=\"1\"/><rect x=\"792\" y=\"397\" width=\"16\" height=\"16\" rx=\"0\" fill=\"#d4a017\" stroke=\"#8a6d00\" stroke-width=\"1\"/><circle cx=\"800\" cy=\"405\" r=\"3.5\" fill=\"#222\" stroke=\"none\" stroke-width=\"1\"/><text xml:space=\"preserve\" x=\"800\" y=\"248\" font-size=\"13\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#ffffff\">VBUS<\/text><text xml:space=\"preserve\" x=\"800\" y=\"266\" font-size=\"10\" text-anchor=\"middle\" font-weight=\"normal\" fill=\"#8fa3ad\">pos 11<\/text><text xml:space=\"preserve\" x=\"800\" y=\"380\" font-size=\"13\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#ffffff\">VBAT<\/text><text xml:space=\"preserve\" x=\"800\" y=\"362\" font-size=\"10\" text-anchor=\"middle\" font-weight=\"normal\" fill=\"#8fa3ad\">pos 11<\/text><rect x=\"174\" y=\"200\" width=\"352\" height=\"30\" rx=\"4\" fill=\"#cfe0f6\" stroke=\"#1f6fb2\" stroke-width=\"2\" fill-opacity=\"0.95\"/><rect x=\"195\" y=\"210\" width=\"10\" height=\"10\" rx=\"0\" fill=\"#222\" stroke=\"none\" stroke-width=\"0\"/><rect x=\"255\" y=\"210\" width=\"10\" height=\"10\" rx=\"0\" fill=\"#222\" stroke=\"none\" stroke-width=\"0\"/><rect x=\"315\" y=\"210\" width=\"10\" height=\"10\" rx=\"0\" fill=\"#222\" stroke=\"none\" stroke-width=\"0\"/><rect x=\"375\" y=\"210\" width=\"10\" height=\"10\" rx=\"0\" fill=\"#222\" stroke=\"none\" stroke-width=\"0\"/><rect x=\"435\" y=\"210\" width=\"10\" height=\"10\" rx=\"0\" fill=\"#222\" stroke=\"none\" stroke-width=\"0\"/><rect x=\"495\" y=\"210\" width=\"10\" height=\"10\" rx=\"0\" fill=\"#222\" stroke=\"none\" stroke-width=\"0\"/><circle cx=\"182\" cy=\"215\" r=\"4.5\" fill=\"#d62828\" stroke=\"none\" stroke-width=\"1\"/><rect x=\"714\" y=\"200\" width=\"52\" height=\"30\" rx=\"4\" fill=\"#e4e4e4\" stroke=\"#777\" stroke-width=\"2\" fill-opacity=\"0.95\"/><rect x=\"735\" y=\"210\" width=\"10\" height=\"10\" rx=\"0\" fill=\"#222\" stroke=\"none\" stroke-width=\"0\"/><rect x=\"774\" y=\"200\" width=\"52\" height=\"30\" rx=\"4\" fill=\"#e4e4e4\" stroke=\"#777\" stroke-width=\"2\" fill-opacity=\"0.95\"/><rect x=\"795\" y=\"210\" width=\"10\" height=\"10\" rx=\"0\" fill=\"#222\" stroke=\"none\" stroke-width=\"0\"/><line x1=\"200\" y1=\"200\" x2=\"200\" y2=\"128\" stroke=\"#6a1b9a\" stroke-width=\"5\"/><text xml:space=\"preserve\" x=\"200\" y=\"120\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#222\">S8<\/text><line x1=\"260\" y1=\"200\" x2=\"260\" y2=\"128\" stroke=\"#ff8c00\" stroke-width=\"5\"/><text xml:space=\"preserve\" x=\"260\" y=\"120\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#222\">S7<\/text><line x1=\"320\" y1=\"200\" x2=\"320\" y2=\"128\" stroke=\"#7ed957\" stroke-width=\"5\"/><text xml:space=\"preserve\" x=\"320\" y=\"120\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#222\">S6<\/text><line x1=\"380\" y1=\"200\" x2=\"380\" y2=\"128\" stroke=\"#00bcd4\" stroke-width=\"5\"/><text xml:space=\"preserve\" x=\"380\" y=\"120\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#222\">S5<\/text><line x1=\"440\" y1=\"200\" x2=\"440\" y2=\"128\" stroke=\"#1e5bff\" stroke-width=\"5\"/><text xml:space=\"preserve\" x=\"440\" y=\"120\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#222\">S4<\/text><line x1=\"500\" y1=\"200\" x2=\"500\" y2=\"128\" stroke=\"#d63af9\" stroke-width=\"5\"/><text xml:space=\"preserve\" x=\"500\" y=\"120\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#222\">S3<\/text><line x1=\"740\" y1=\"200\" x2=\"740\" y2=\"128\" stroke=\"#000000\" stroke-width=\"5\"/><text xml:space=\"preserve\" x=\"740\" y=\"120\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#222\">G7<\/text><line x1=\"800\" y1=\"200\" x2=\"800\" y2=\"128\" stroke=\"#ff8c00\" stroke-width=\"5\"/><text xml:space=\"preserve\" x=\"800\" y=\"120\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#222\">P9<\/text><path d=\"M174 104 V97 H526 V104\" stroke=\"#1f6fb2\" stroke-width=\"1.5\" fill=\"none\"/><text xml:space=\"preserve\" x=\"350.0\" y=\"90\" font-size=\"13\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#1f6fb2\">Housing A (1×6): S8 S7 S6 S5 S4 S3<\/text><path d=\"M714 104 V97 H826 V104\" stroke=\"#777\" stroke-width=\"1.5\" fill=\"none\"/><text xml:space=\"preserve\" x=\"770.0\" y=\"90\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#555\">singles from Buck B OUT<\/text><text xml:space=\"preserve\" x=\"620\" y=\"150\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"normal\" fill=\"#777\" font-style=\"italic\">free<\/text><rect x=\"174\" y=\"390\" width=\"112\" height=\"30\" rx=\"4\" fill=\"#d4f2d4\" stroke=\"#2e8b2e\" stroke-width=\"2\" fill-opacity=\"0.95\"/><rect x=\"195\" y=\"400\" width=\"10\" height=\"10\" rx=\"0\" fill=\"#222\" stroke=\"none\" stroke-width=\"0\"/><rect x=\"255\" y=\"400\" width=\"10\" height=\"10\" rx=\"0\" fill=\"#222\" stroke=\"none\" stroke-width=\"0\"/><circle cx=\"182\" cy=\"405\" r=\"4.5\" fill=\"#d62828\" stroke=\"none\" stroke-width=\"1\"/><rect x=\"594\" y=\"390\" width=\"172\" height=\"30\" rx=\"4\" fill=\"#ffe0b3\" stroke=\"#c26a00\" stroke-width=\"2\" fill-opacity=\"0.95\"/><rect x=\"615\" y=\"400\" width=\"10\" height=\"10\" rx=\"0\" fill=\"#222\" stroke=\"none\" stroke-width=\"0\"/><rect x=\"675\" y=\"400\" width=\"10\" height=\"10\" rx=\"0\" fill=\"#222\" stroke=\"none\" stroke-width=\"0\"/><rect x=\"735\" y=\"400\" width=\"10\" height=\"10\" rx=\"0\" fill=\"#222\" stroke=\"none\" stroke-width=\"0\"/><circle cx=\"602\" cy=\"405\" r=\"4.5\" fill=\"#d62828\" stroke=\"none\" stroke-width=\"1\"/><line x1=\"200\" y1=\"420\" x2=\"200\" y2=\"492\" stroke=\"#8b4513\" stroke-width=\"5\"/><text xml:space=\"preserve\" x=\"200\" y=\"508\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#222\">S1<\/text><line x1=\"260\" y1=\"420\" x2=\"260\" y2=\"492\" stroke=\"#2d6a2d\" stroke-width=\"5\"/><text xml:space=\"preserve\" x=\"260\" y=\"508\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#222\">S2<\/text><line x1=\"620\" y1=\"420\" x2=\"620\" y2=\"492\" stroke=\"#f5d300\" stroke-width=\"5\"/><text xml:space=\"preserve\" x=\"620\" y=\"508\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#222\">S10<\/text><line x1=\"680\" y1=\"420\" x2=\"680\" y2=\"492\" stroke=\"#000000\" stroke-width=\"5\"/><text xml:space=\"preserve\" x=\"680\" y=\"508\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#222\">S9<\/text><line x1=\"740\" y1=\"420\" x2=\"740\" y2=\"492\" stroke=\"#000000\" stroke-width=\"5\"/><text xml:space=\"preserve\" x=\"740\" y=\"508\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#222\">S12<\/text><line x1=\"309\" y1=\"394\" x2=\"331\" y2=\"416\" stroke=\"#d62828\" stroke-width=\"3.5\"/><line x1=\"309\" y1=\"416\" x2=\"331\" y2=\"394\" stroke=\"#d62828\" stroke-width=\"3.5\"/><text xml:space=\"preserve\" x=\"320\" y=\"456\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#d62828\">leave empty<\/text><text xml:space=\"preserve\" x=\"320\" y=\"472\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"normal\" fill=\"#444\">GPIO9 · BOOT<\/text><line x1=\"789\" y1=\"394\" x2=\"811\" y2=\"416\" stroke=\"#d62828\" stroke-width=\"3.5\"/><line x1=\"789\" y1=\"416\" x2=\"811\" y2=\"394\" stroke=\"#d62828\" stroke-width=\"3.5\"/><text xml:space=\"preserve\" x=\"800\" y=\"456\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#d62828\">leave empty<\/text><text xml:space=\"preserve\" x=\"800\" y=\"472\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"normal\" fill=\"#444\">VBAT<\/text><text xml:space=\"preserve\" x=\"470.0\" y=\"462\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"normal\" fill=\"#777\" font-style=\"italic\">free<\/text><path d=\"M174 518 V525 H286 V518\" stroke=\"#2e8b2e\" stroke-width=\"1.5\" fill=\"none\"/><text xml:space=\"preserve\" x=\"230.0\" y=\"541\" font-size=\"13\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#2e8b2e\">Housing B (1×2): S1 S2<\/text><path d=\"M594 518 V525 H766 V518\" stroke=\"#c26a00\" stroke-width=\"1.5\" fill=\"none\"/><text xml:space=\"preserve\" x=\"680\" y=\"541\" font-size=\"13\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#c26a00\">Housing C (1×3): S10 S9 S12<\/text><rect x=\"20\" y=\"560\" width=\"400\" height=\"66\" rx=\"8\" fill=\"#f8f9fa\" stroke=\"#adb5bd\" stroke-width=\"1.25\"/><text xml:space=\"preserve\" x=\"32\" y=\"580\" font-size=\"12\" text-anchor=\"start\" font-weight=\"bold\" fill=\"#222\">Housing B comes off on its own.<\/text><text xml:space=\"preserve\" x=\"32\" y=\"597\" font-size=\"12\" text-anchor=\"start\" font-weight=\"normal\" fill=\"#222\">GPIO8 (CS) is a boot pin: unplug B if BOOT-button<\/text><text xml:space=\"preserve\" x=\"32\" y=\"614\" font-size=\"12\" text-anchor=\"start\" font-weight=\"normal\" fill=\"#222\">flashing fails. Plain USB flashing doesn't need it.<\/text><rect x=\"440\" y=\"560\" width=\"540\" height=\"66\" rx=\"8\" fill=\"#fff0f0\" stroke=\"#d62828\" stroke-width=\"1.25\"/><text xml:space=\"preserve\" x=\"452\" y=\"580\" font-size=\"12\" text-anchor=\"start\" font-weight=\"bold\" fill=\"#b42318\">Plug housing C last. It must sit on 3V3 · GND · GND.<\/text><text xml:space=\"preserve\" x=\"452\" y=\"597\" font-size=\"12\" text-anchor=\"start\" font-weight=\"normal\" fill=\"#222\">One position left puts a driver GND on 3V3 (shorts the regulator);<\/text><text xml:space=\"preserve\" x=\"452\" y=\"614\" font-size=\"12\" text-anchor=\"start\" font-weight=\"normal\" fill=\"#222\">one position right puts it on VBAT.  ● = position-1 end.<\/text><\/svg>\n"}, "phases": [{"n": 0, "title": "Plan and get the parts", "steps": [["0.1", "Read the warnings"], ["0.2", "Make the two decisions"], ["0.3", "Order the parts"], ["0.4", "Gather the tools"]], "intro": ["`▰▱▱▱▱▱▱▱▱` Phase 0 of 8"]}, {"n": 1, "title": "Print the parts", "steps": [["1.1", "Set up the project file"], ["1.2", "Print and tick off the plates"]], "intro": ["`▰▰▱▱▱▱▱▱▱` Phase 1 of 8"]}, {"n": 2, "title": "Bench prep: flash and check", "steps": [["2.1", "Flash the ESP32-C6"], ["2.2", "Set the driver to SPI mode"], ["2.3", "Find the motor's coil pairs"], ["2.4", "Decide where the fan connects"], ["2.5", "Test-crimp before the real thing"], ["2.6", "Check the converter modules"]], "mermaid": "flowchart LR\n  S([\"Parts on the bench\"]) --> F[\"2.1 Flash the ESP<br/>💻 USB only\"]\n  S --> J[\"2.2 MODE and CFG<br/>headers empty\"]\n  S --> M[\"2.3 Motor coil pairs<br/>about 1 Ω or less\"]\n  S --> FA[\"2.4 Fan route<br/>label ≤ about 0.2 A?\"]\n  S --> C[\"2.5 Test crimps<br/>26 AWG · twin ferrule\"]\n  S --> B[\"2.6 Bucks<br/>IN− = OUT−\"]\n  F & J & M & FA & C & B --> G{\"All pass?\"}\n  G -->|yes| N([\"Phase 3\"])\n  G -->|no| R[\"Fix or replace the part\"]", "intro": ["`▰▰▰▱▱▱▱▱▱` Phase 2 of 8", "Do these checks while the parts are still loose. Each one is much harder once things are mounted and wired."]}, {"n": 3, "title": "Mechanical assembly", "steps": [["3.1", "Fit the heat inserts"], ["3.2", "Mount the frame on the press"], ["3.3", "Fit the ball screw and sled"], ["3.4", "Fit the motor"], ["3.5", "Fit the driver housing"], ["3.6", "Fit the control panel"], ["3.7", "Route and measure the cable paths"]], "mermaid": "flowchart TD\n  A[\"3.1 Heat inserts<br/>M3 · M4 · M5\"] --> B[\"3.2 Frame onto the press<br/>backplane · Frame-Top · Frame-Bottom\"]\n  B --> C[\"3.3 Ball screw and sled<br/>BK12 · BF12 · nut\"]\n  C --> CG{\"Turn the screw by hand<br/>through full travel:<br/>smooth?\"}\n  CG -->|\"tight spot\"| CX[\"Supports out of line:<br/>re-seat BK12 / BF12\"] --> C\n  CG -->|smooth| D[\"3.4 Motor mount,<br/>motor, coupler\"]\n  D --> E[\"3.5 Driver housing<br/>driver · Buck A · fan\"]\n  E --> F[\"3.6 Control panel<br/>display · switch · E-stop · XT60\"]\n  F --> M[\"3.7 Route and<br/>measure cable paths\"]\n  M --> MG{\"Display harness<br/>route ≤ 300 mm?\"}\n  MG -->|yes| N([\"Phase 4\"])\n  MG -->|no| MX[\"Longer leads, bundled<br/>with ground; see 3.7\"] --> N", "intro": ["`▰▰▰▰▱▱▱▱▱` Phase 3 of 8", "> [!NOTE]\n> The repo has no assembly drawing: the 3MF holds print parts, not an assembled model ([3d-model-parts.md](../mechanical/3d-model-parts.md)). Use the [MakerWorld listing](https://makerworld.com/en/models/2529369-autolee-conversion-kit) for how the parts sit. This phase gives the order, the fastener groups from the README and the checks."]}, {"n": 4, "title": "PSU and mains side", "steps": [["4.1", "Mains wiring inside the PSU casing"], ["4.2", "Set the input voltage selector"], ["4.3", "Build the 36 V lead"], ["4.4", "Close the casing and measure the output"]], "intro": ["`▰▰▰▰▰▱▱▱▱` Phase 4 of 8", "> [!CAUTION]\n> **Mains voltage can kill you.** Do Steps 4.1 and 4.2 only if you are qualified; otherwise have an electrician do them. The README's mains voltage warning governs every detail here. These steps only show where the work fits in the build."], "mermaid": "flowchart TD\n  A[\"4.1 PSU and C14 inlet into the casing<br/>L · N · ⏚ (qualified only)\"] --> B[\"4.2 Input selector<br/>230 V EU · 110 V US\"]\n  B --> C[\"4.3 36 V lead<br/>forks at the PSU · female XT60\"]\n  C --> D[\"4.4 Close the casing\"]\n  D --> E[\"⚡ Measure the no-load output<br/>at the female XT60\"]\n  E --> F{\"About 34–38 V?\"}\n  F -->|yes| G([\"Phase 5\"])\n  F -->|no| H[\"Stop: PSU faulty<br/>or wrong supply\"]\n\n  classDef mains fill:#ffe3e3,stroke:#c92a2a,color:#5c0000\n  class A,B mains"}, {"n": 5, "title": "Power electronics: 36 → 24 → 5 V", "steps": [["5.1", "Set Buck A to 24.0 V on the bench"], ["5.2", "Wire the power entry"], ["5.3", "Fit the HVIN twin ferrules"], ["5.4", "Build the +24 V net"], ["5.5", "Power on and re-check Buck A"], ["5.6", "Trim Buck B to 5.0 V"]], "intro": ["`▰▰▰▰▰▰▱▱▱` Phase 5 of 8", "You build the chain from the input outwards, and set each converter before anything is connected to its output.", "**Build maps.** At the end of Phase 5 and of Phase 6 a map shows how far the wiring has got. Orange: added in that phase. Green: done earlier. Grey dashed: not yet."], "mermaid": "flowchart TD\n  A[\"5.1 Buck A → 24.0 V<br/>on the bench, 36 V in, no load\"] --> B[\"5.2 Power entry<br/>P1 · P2 · P3 · G1\"]\n  B --> BG{\"Continuity:<br/>ON + released = closed<br/>E-stop pressed = open\"}\n  BG -->|fail| B\n  BG -->|pass| C[\"5.3 HVIN twin ferrules<br/>P3 + P5 · G1 + G3\"]\n  C --> D[\"5.4 +24 V net<br/>P8 · G6 · Buck B OUT empty\"]\n  D --> E{\"⚡ 5.5 Power on:<br/>Buck A OUT = 24.0 V?\"}\n  E -->|no| A\n  E -->|yes| F[\"⚡ 5.6 Trim Buck B → 5.0 V\"]\n  F --> FG{\"5.0 V?\"}\n  FG -->|no| F\n  FG -->|yes| G([\"🔌 Switch off, unplug<br/>Phase 6\"])\n\n  classDef live fill:#fff3bf,stroke:#f08c00,color:#5c3d00\n  class A,E,F live", "outro": ["**Build map at the end of Phase 5:**", "```mermaid\nflowchart TB\n  XT[\"XT60 panel\"] -->|\"P1\"| SW[\"ON/OFF\"]\n  SW -->|\"P2\"| ES[\"E-stop NC\"]\n  ES -->|\"P3\"| HV[\"TMC HVIN\"]\n  XT -->|\"G1\"| HV\n  HV -->|\"P5 · G3\"| BA[\"Buck A<br/>24.0 V ✓\"]\n  BA -->|\"P8 · G6\"| BB[\"Buck B<br/>5.0 V ✓\"]\n  BB -->|\"S11\"| TL[\"TMC 12-pin\"]\n  TL -->|\"S1–S10 · S12\"| ESP[\"ESP32-C6\"]\n  BB -->|\"P9 · G7\"| ESP\n  FAN[\"Fan\"] -->|\"plug\"| FH[\"TMC FAN header\"]\n  MOT[\"Motor\"] -->|\"M1–M4\"| TM[\"TMC MOTOR\"]\n\n  classDef done fill:#d3f9d8,stroke:#2f9e44,color:#0b3d17\n  classDef new fill:#ffe8cc,stroke:#e8590c,stroke-width:3px,color:#5c2400\n  classDef todo fill:#f8f9fa,stroke:#adb5bd,stroke-dasharray:4 3,color:#868e96\n  class XT,SW,ES,HV,BA,BB new\n  class TL,ESP,FAN,FH,MOT,TM todo\n  linkStyle 0,1,2,3,4,5 stroke:#e8590c,stroke-width:3px\n  linkStyle 6,7,8,9,10 stroke:#adb5bd,stroke-dasharray:4 3\n```"]}, {"n": 6, "title": "Motor, fan and logic harness", "steps": [["6.1", "Connect the motor"], ["6.2", "Build the logic harness on the bench"], ["6.3", "Fit the harness"], ["6.4", "Plug in the fan"], ["6.5", "Connect the ESP's power last"], ["6.6", "Unpowered checks"]], "intro": ["`▰▰▰▰▰▰▰▱▱` Phase 6 of 8", "> [!IMPORTANT]\n> The whole phase is done **🔌 unplugged**: XT60 out, USB out. Never connect or disconnect the motor or the driver with power on (BTT)."], "mermaid": "flowchart TD\n  A[\"6.1 Motor → MOTOR terminal<br/>ferrules · pairs from Step 2.3\"] --> B[\"6.2 Build the harness<br/>on the bench\"]\n  B --> BG{\"Every lead beeps<br/>end to end?\"}\n  BG -->|no| B\n  BG -->|yes| C[\"6.3 Fit the harness<br/>S11 → Buck B IN+ · housing C last\"]\n  C --> D[\"6.4 Fan → FAN header<br/>+ toward the LEDs\"]\n  D --> E[\"6.5 ESP power last<br/>P9 · G7\"]\n  E --> F{\"6.6 Unpowered checks:<br/>no shorts?\"}\n  F -->|\"short or miswire\"| C\n  F -->|ok| G([\"Phase 7\"])"}, {"n": 7, "title": "First power-on and commissioning", "steps": [["7.1", "First power-on"], ["7.2", "Turn on WiFi (optional)"], ["7.3", "First calibration"], ["7.4", "Run Auto SG"], ["7.5", "Test run"]], "intro": ["`▰▰▰▰▰▰▰▰▱` Phase 7 of 8"], "mermaid": "flowchart TD\n  A[\"⚡ 7.1 First power-on<br/>LEDs · fan · display\"] --> AG{\"All as expected?\"}\n  AG -->|no| AX[\"🔌 Switch off<br/>table in Step 7.1\"]\n  AG -->|yes| B[\"7.2 WiFi (optional)\"]\n  B --> C[\"⚡ 7.3 Calibrate<br/>press empty · hand on E-stop\"]\n  C --> CG{\"Searched UP, then DOWN,<br/>parked at the top?\"}\n  CG -->|no| CX[\"🔌 Switch off<br/>chart in Step 7.3\"]\n  CG -->|yes| D[\"⚡ 7.4 Auto SG<br/>press empty\"]\n  D --> E[\"⚡ 7.5 Test run\"]\n\n  classDef live fill:#fff3bf,stroke:#f08c00,color:#5c3d00\n  class A,C,D,E live"}, {"n": 8, "title": "Close up", "steps": [["8.1", "Tidy and close"], ["8.2", "Final checklist"]], "intro": ["`▰▰▰▰▰▰▰▰▰` Phase 8 of 8"]}], "steps": [{"num": "0.1", "stage": "card", "text": ["Read the README's two warning sections, then skim <a href=\"docs/risks.md\">risks.md<\/a>. It lists 21 electrical risks, worst first. Most steps below exist to prevent one of them."], "notes": [{"k": "caution", "title": "SAFETY WARNING — READ BEFORE BUILDING OR OPERATING", "t": "<p><b>This machine will crush fingers and hands without breaking a sweat.<\/b> It is a motorized press driven by a NEMA 23 stepper motor with significant torque. It does not know or care if something is in the way.<\/p><ul><li><b>NEVER run this machine unattended.<\/b><\/li><li><b>NEVER allow children near the machine, whether it is running or not.<\/b><\/li><li><b>Keep your hands and fingers away from the machine at ALL times when it is powered on.<\/b><\/li><li><b>Treat it like any industrial press — it can and will cause serious injury if misused.<\/b><\/li><\/ul><p>The stall detection and jam protection features are designed to detect brass getting stuck in the machine — nothing more. They will <b>not<\/b> detect or protect your fingers and hands. They were never designed for that. And even for brass jams, they can fail, be misconfigured, or react too slowly. <b>Do not rely on software to protect your body.<\/b><\/p>", "on": "web"}, {"k": "caution", "title": "MAINS VOLTAGE WARNING — 36 V VERSION", "t": "<p><b>The 36 V version uses an open-frame power supply with exposed screw terminals for 230 V AC mains. Mains voltage can kill you. Mistakes in this wiring can cause electric shock, fire, and death.<\/b><\/p><ul><li><b>Only do the mains wiring if you know exactly what you are doing.<\/b> If you are in any doubt, have a qualified electrician do it.<\/li><li><b>Follow all local laws and regulations<\/b> for mains wiring where you live.<\/li><li><b>Never work on the PSU while it is plugged in.<\/b> Unplug it and wait before touching anything — open-frame supplies can hold a dangerous charge in their capacitors after being disconnected.<\/li><li><b>Always connect protective earth<\/b> to the PSU's earth (⏚) terminal.<\/li><li><b>Never power the PSU unless it is fully closed inside its printed casing.<\/b> Never run it open on the bench.<\/li><li>Use strain relief on the mains cable. Crimp ferrules on clamp terminals, insulated fork or ring terminals on screw terminals, and fully insulated female spade connectors on the C14 inlet tabs — no bare, tinned or loose strands.<\/li><li><b>Set the PSU's input voltage selector to match your mains before first power-on<\/b> — 230 V in Europe, 110 V in the US. Set to 110 V and plugged into 230 V, the PSU will be destroyed.<\/li><li>Double-check every connection before plugging in for the first time.<\/li><\/ul>", "on": "web"}], "refs": [["README safety and mains warnings", "README.md"], ["risks.md", "docs/risks.md"]], "md": ["> [!CAUTION]\n> **⚠️ SAFETY WARNING — READ BEFORE BUILDING OR OPERATING**\n>\n> **This machine will crush fingers and hands without breaking a sweat.** It is a motorized press driven by a NEMA 23 stepper motor with significant torque. It does not know or care if something is in the way.\n>\n> - **NEVER run this machine unattended.**\n> - **NEVER allow children near the machine, whether it is running or not.**\n> - **Keep your hands and fingers away from the machine at ALL times when it is powered on.**\n> - **Treat it like any industrial press — it can and will cause serious injury if misused.**\n>\n> The stall detection and jam protection features are designed to detect brass getting stuck in the machine — nothing more. They will **not** detect or protect your fingers and hands. They were never designed for that. And even for brass jams, they can fail, be misconfigured, or react too slowly. **Do not rely on software to protect your body.**", "> [!CAUTION]\n> **⚡ MAINS VOLTAGE WARNING — 36 V VERSION**\n>\n> **The 36 V version uses an open-frame power supply with exposed screw terminals for 230 V AC mains. Mains voltage can kill you. Mistakes in this wiring can cause electric shock, fire, and death.**\n>\n> - **Only do the mains wiring if you know exactly what you are doing.** If you are in any doubt, have a qualified electrician do it.\n> - **Follow all local laws and regulations** for mains wiring where you live.\n> - **Never work on the PSU while it is plugged in.** Unplug it and wait before touching anything — open-frame supplies can hold a dangerous charge in their capacitors after being disconnected.\n> - **Always connect protective earth** to the PSU's earth (⏚) terminal.\n> - **Never power the PSU unless it is fully closed inside its printed casing.** Never run it open on the bench.\n> - Use strain relief on the mains cable. Crimp ferrules on clamp terminals, insulated fork or ring terminals on screw terminals, and fully insulated female spade connectors on the C14 inlet tabs — no bare, tinned or loose strands.\n> - **Set the PSU's input voltage selector to match your mains before first power-on** — 230 V in Europe, 110 V in the US. Set to 110 V and plugged into 230 V, the PSU will be destroyed.\n> - Double-check every connection before plugging in for the first time."], "title": "Read the warnings"}, {"num": "0.2", "stage": "3d", "whole": true, "view": {"az": -58, "el": 14}, "text": [{"t": "Two choices change what you print. Pick them here: the drawing, the parts list and the later steps follow what you choose.", "on": "web"}], "decisions": [{"key": "screw", "q": "Ball screw kit: which length?", "options": [{"value": "250", "label": "250 mm (BOM)", "result": "Print as is."}, {"value": "300", "label": "300 mm, uncut", "result": "Reprint Frame-Top v2 (Δ = 50 mm)."}], "ref": ["ballscrew-300mm.md", "docs/mechanical/ballscrew-300mm.md"]}, {"key": "printer", "q": "Which printer?", "options": [{"value": "h2s", "label": "Bambu H2S, the file's printer", "result": "Print as saved."}, {"value": "x2d", "label": "Bambu X2D", "result": "Three fixes first: re-centre plate 9, move the prime towers on plates 6 and 9, and put the red parts on the auxiliary nozzle."}], "ref": ["x2d-print-fit.md: Recommendations", "docs/mechanical/x2d-print-fit.md#recommendations"]}], "notes": [{"k": "note", "t": "The 250 mm kit is hard to buy, and a 300 mm kit needs one reprinted part"}], "md": ["```mermaid\nflowchart TB\n  D2{\"Ball screw kit:<br/>length?\"}\n  D2 -->|\"250 mm (BOM)\"| B1[\"✓ Print as is\"]\n  D2 -->|\"300 mm, uncut\"| B2[\"Reprint Frame-Top v2<br/>(Δ = 50 mm)\"]\n  D3{\"Printer?\"}\n  D3 -->|\"Bambu H2S<br/>the file's printer\"| C1[\"✓ Print as saved\"]\n  D3 -->|\"Bambu X2D\"| C2[\"Three fixes first\"]\n\n  classDef good fill:#d3f9d8,stroke:#2f9e44,color:#0b3d17\n  class B1,C1 good\n```"], "title": "Make the two decisions"}, {"num": "0.3", "stage": "card", "text": ["Check two things on the switch and E-stop before you buy: their <b>DC<\/b> rating, because AC-rated contacts break far less current on DC, and their terminal type, because it sets the terminals you crimp (<a href=\"docs/components/power-entry.md#rules\">power-entry.md: Rules<\/a>).", "Order everything in the <a href=\"BOM.md\">BOM<\/a>: the common parts, the <b>36 V additional parts<\/b> and the fasteners and heat inserts. Then add the parts the BOM doesn't list:"], "checklist": ["<b>Twin ferrules, 2 × 1.0 mm²<\/b>, at least 2 plus spares for the HVIN terminals (<a href=\"docs/wiring/terminations.md#not-in-the-bom\">terminations.md<\/a>).", "<b>12-way 1.5 mm-pitch housing<\/b> (JST ZHR-12 or a compatible \"ZH1.5\"), two of them, and <b>12 pre-crimped 26 AWG leads, 300 mm<\/b>, plus spares (<a href=\"docs/wiring/logic-harness.md#parts\">logic-harness.md: Parts<\/a>). Before buying, check the pitch with calipers: the outer pin centres of the driver's 12-pin connector are 16.5 mm apart at 1.5 mm pitch.", "<b>Solder, flux and heat-shrink<\/b> for the XT60 cups and the converter pads.", "<b>Fork terminals<\/b> sized to the screws on your switch, E-stop and PSU (BOM item 12b).", "<b>Wire:<\/b> 18 AWG red and black, 24 AWG red, black and orange. Lengths are in the <a href=\"docs/wiring/cable-schedule.md#shopping-totals-with-spare\">shopping totals<\/a>."], "notes": [{"k": "note", "t": "BOM item 17 (Buck A) is an LM2596HVS module: a 35 V LM2596S is out of rating (<a href=\"docs/components/power-conversion.md#input-rating-lm2596hvs-53-v-maximum\">power-conversion.md<\/a>). BOM item 18 (Buck B) is an LM2596S module; a Pololu #5267 also works (<a href=\"docs/components/power-conversion.md#alternatives-considered-for-buck-b\">power-conversion.md<\/a>); the Pololu has a fixed 5 V output, so <a href=\"#step-56-trim-buck-b-to-50-v\">Step 5.6<\/a> becomes a measurement only."}], "refs": [["BOM", "BOM.md"], ["cable-schedule.md: Shopping totals", "docs/wiring/cable-schedule.md#shopping-totals-with-spare"]], "title": "Order the parts"}, {"num": "0.4", "stage": "card", "table": {"head": ["Tool", "Used in"], "rows": [["Multimeter with continuity beep, DC volts and ohms", "Phases 2 and 4–7"], ["Soldering iron, solder, flux, heat-shrink, heat gun", "XT60 cups, converter pads (Phases 5, 6)"], ["Ferrule crimper (BOM item 12)", "HVIN and MOTOR terminals (Steps 5.3, 6.1)"], ["Dupont crimper (BOM item 11); its smallest die has to grip 26 AWG", "Harness, P9/G7 (Steps 2.5, 6.2, 6.5)"], ["Heat-insert tip for the soldering iron", "Step 3.1"], ["Calipers", "Pitch check (Step 0.3)"], ["Small insulated screwdriver", "Buck trim pots (Steps 5.1, 5.6)"], ["Hex keys and screwdrivers for M2–M5", "Phase 3"], ["USB-C data cable, Chrome or Edge", "Flashing (Step 2.1)"], ["Hot glue or cable ties", "Strain relief (Steps 5.4, 6.5, 8.1)"], ["USB power meter (optional)", "ESP current check (<a href=\"docs/components/esp32-c6.md#rules\">esp32-c6.md<\/a>)"]]}, "gate": {"title": "Gate, Phase 0", "text": "every part from both lists is on the bench, and Buck A is the LM2596HVS."}, "title": "Gather the tools"}, {"num": "1.1", "stage": "card", "text": ["Open <code>model/AutoLeeConcept-v1.32-36v.3mf<\/code> (or the MakerWorld download). It was saved for a Bambu Lab H2S."], "list": [{"t": "<b>On an H2S:<\/b> print as saved.", "if": "printer=h2s"}, {"t": "<b>On an X2D:<\/b> before printing, re-centre plate 9 (the backplane), move the prime towers on plates 6 and 9, and put the red parts on the auxiliary nozzle. The full list is in <a href=\"docs/mechanical/x2d-print-fit.md#recommendations\">x2d-print-fit.md: Recommendations<\/a>.", "if": "printer=x2d"}, {"t": "<b>With a 300 mm screw:<\/b> Frame-Top v2 replaces plate 2. It is sized from the kit drawing (Δ = 50 mm), so it can be printed with the other plates (<a href=\"docs/mechanical/ballscrew-300mm.md#step-0-extra-length-from-the-kit-drawing\">ballscrew-300mm.md<\/a>).", "if": "screw=300"}], "refs": [["x2d-print-fit.md", "docs/mechanical/x2d-print-fit.md"], ["3d-model-parts.md", "docs/mechanical/3d-model-parts.md"], ["MakerWorld listing", "https://makerworld.com/en/models/2529369-autolee-conversion-kit"]], "title": "Set up the project file"}, {"num": "1.2", "stage": "3d", "explode": 1.0, "only": ["printed", "accent", "changed"], "view": {"az": -50, "el": 18}, "text": [{"t": "Tick each one off as it comes off the printer; the ticks stay in this browser.", "on": "web"}, "Plate numbers as in the project file:"], "checklist": ["1 · Frame – Bottom", "2 · Frame – Top (or Frame-Top v2)", "3 · Motor mount", "4 · Controlpanel mount", "5 · Sled (2 parts)", "6 · E-STOP Housing (two colours)", "7 · DriverHousing 36v", "8 · DriverHousingLid 36v", "9 · Frame – Backplane 36v (two colours; fits the X2D only diagonally)", "10 · 36v PSU Enclosure (230 mm tall, the most likely to wobble)", "11 · 36v PSU Enclosure Lid"], "notes": [{"k": "note", "t": "The E-STOP housing sits on top of the motor. The PSU enclosure is a separate box: the assembly does not fix where it sits, so the drawing shows it beside the press.", "on": "web"}, {"k": "important", "t": "For plate 7, print the redesigned driver housing in <a href=\"model/freecad/AutoLee-DriverHousing-BuckB.FCStd\">AutoLee-DriverHousing-BuckB.FCStd<\/a> instead (export it to STL or 3MF first): it adds the two bosses for Buck B's inserts. Everything else on it is unchanged."}], "gate": {"text": "every plate was sliced on your printer's preset with no \"outside printable area\" or prime-tower warnings, and all 11 are printed.", "fromChecklist": true, "title": "Gate, Phase 1"}, "refs": [["x2d-print-fit.md", "docs/mechanical/x2d-print-fit.md"], ["3d-model-parts.md", "docs/mechanical/3d-model-parts.md"]], "title": "Print and tick off the plates"}, {"num": "2.1", "state": "usb", "stage": "card", "text": ["Flash the board now, while nothing else is connected to it. Two risks disappear this way: 5 V from USB can't back-feed into Buck B (<a href=\"docs/risks.md\">risks.md<\/a> #9), and housing B isn't yet on GPIO8, a boot pin (<a href=\"docs/risks.md\">risks.md<\/a> #20).", "If the board doesn't show up as a port, use the README's BOOT-button tip and CH343 driver note."], "table": {"head": ["Route", "When to use it", "Follow"], "rows": [["<b>Pre-built binary<\/b> in the browser", "You don't want a toolchain", "<a href=\"README.md#flash-pre-compiled-binary-no-arduino-ide-required\">README: Flash Pre-Compiled Binary<\/a> (merged <code>.bin<\/code> at <code>0x0<\/code>, <code>dio<\/code>, <code>4MB<\/code>, Chrome or Edge)"], ["<b>Build from source<\/b>", "You want to change <code>config.h<\/code>", "<a href=\"README.md#software-setup\">README: Software Setup<\/a> (offline touch driver, <code>lv_conf.h<\/code>, <i>Minimal SPIFFS<\/i> partition scheme)"]]}, "gate": {"text": "after pressing <b>RST<\/b>, the display boots to the main screen. <b>NOT CALIBRATED<\/b> is normal: there is no driver yet."}, "refs": [["README: Flash Pre-Compiled Binary", "README.md#flash-pre-compiled-binary-no-arduino-ide-required"], ["README: Build & Flash", "README.md#build--flash"]], "title": "Flash the ESP32-C6"}, {"num": "2.2", "state": "unplugged", "stage": "flow", "flowNode": "J", "table": {"head": ["Header on the driver", "Jumper caps", "Result"], "rows": [["2×2 <b>MODE<\/b>", "<b>none<\/b>", "SPI ✓ (one cap = Standalone, two = UART)"], ["<b>CFG microstep<\/b>", "<b>none<\/b>", "In SPI mode these pins carry CS, SCK, SDI and SDO; a cap would short one"]]}, "refs": [["tmc5160t-plus.md: SPI mode selection", "docs/components/tmc5160t-plus.md#spi-mode-selection"]], "title": "Set the driver to SPI mode"}, {"num": "2.3", "state": "unplugged", "stage": "flow", "flowNode": "M", "text": ["Measure resistance between the four motor leads. The two leads of one coil read about 1 Ω or less, and there is no continuity between the two coils. Tape each pair together. Trust the meter over the colours, since colour codes vary between makers."], "refs": [["motor-coils.md: Verify the coil pairs", "docs/wiring/motor-coils.md#verify-the-coil-pairs"]], "title": "Find the motor's coil pairs"}, {"num": "2.4", "state": "unplugged", "stage": "card", "mermaid": "flowchart LR\n  F{\"Current on the<br/>fan's label?\"} -->|\"about 0.2 A or less,<br/>plug fits the header\"| H[\"Driver FAN header<br/>Step 6.4\"]\n  F -->|\"much more than 0.2 A,<br/>or leads too short\"| S[\"Fallback: solder to<br/>Buck A OUT±, Step 5.4\"]", "decisions": [{"key": "fan", "q": "Current on the fan's label?", "options": [{"value": "header", "label": "about 0.2 A or less, plug fits the header", "result": "Driver FAN header, Step 6.4"}, {"value": "bucka", "label": "much more than 0.2 A, or leads too short", "result": "Fallback: solder to Buck A OUT±, Step 5.4"}]}], "refs": [["fan.md: Current check", "docs/components/fan.md#current-check"]], "md": ["```mermaid\nflowchart LR\n  F{\"Current on the<br/>fan's label?\"} -->|\"about 0.2 A or less,<br/>plug fits the header\"| H[\"Driver FAN header<br/>Step 6.4\"]\n  F -->|\"much more than 0.2 A,<br/>or leads too short\"| S[\"Fallback: solder to<br/>Buck A OUT±, Step 5.4\"]\n```"], "title": "Decide where the fan connects"}, {"num": "2.5", "state": "unplugged", "stage": "flow", "flowNode": "C", "list": ["<b>Dupont on 26 AWG:<\/b> crimp a contact on a spare harness lead and tug it. The BOM crimper is listed down to 0.25 mm², and 26 AWG is only about 0.13 mm².", "<b>Twin ferrule:<\/b> crimp two offcuts of 18 AWG silicone wire into one 2 × 1.0 mm² ferrule. Check that the thick insulation fits the collar, then tug.", "<b>Single ferrule:<\/b> try one on a motor lead to confirm the size."], "refs": [["terminations.md: Sizes", "docs/wiring/terminations.md#sizes"], ["terminations.md: Rules", "docs/wiring/terminations.md#rules"]], "title": "Test-crimp before the real thing"}, {"num": "2.6", "state": "unplugged", "stage": "svg", "svg": "build-buck-trim", "list": ["Beep <b>IN− to OUT−<\/b> on each module. The ground path runs through both boards, so they must be non-isolated.", "Read the pad names on the silkscreen. The docs assume IN+, IN−, OUT+, OUT−."], "gate": {"title": "Gate, Phase 2", "text": "", "head": ["Check", "Pass"], "rows": [["ESP", "Boots to the main screen on USB"], ["Driver headers", "MODE and CFG both empty"], ["Motor", "Two pairs found, each about 1 Ω or less, open between pairs"], ["Fan", "Route chosen: FAN header or Buck A"], ["Crimps", "26 AWG Dupont and twin ferrule both survive a tug"], ["Bucks", "IN− to OUT− beeps on both"]]}, "refs": [["terminations.md: Nets J1, J2, J3", "docs/wiring/terminations.md#nets-j1-j2-j3"], ["power-conversion.md", "docs/components/power-conversion.md"]], "title": "Check the converter modules"}, {"num": "3.1", "stage": "3d", "bench": ["frame-top", "frame-bottom", "motor-mount", "backplane", "lettering", "driver-housing", "frame-top-new"], "view": {"az": -48, "el": 24}, "movers": [{"ids": "insert-frame-top-*", "dir": 16, "delay": 0, "stagger": 0.06}, {"ids": "insert-frame-bottom-*", "dir": 16, "delay": 0.5, "stagger": 0.06}, {"ids": "insert-motor-mount-*", "dir": 16, "delay": 0.9, "stagger": 0.06}, {"ids": "insert-backplane-*", "dir": 16, "delay": 1.2}, {"ids": "insert-driver-housing-*", "dir": 16, "delay": 1.3, "stagger": 0.06}], "text": ["Press the inserts in with a soldering-iron insert tip before any assembly. Counts from the <a href=\"BOM.md#hardware-fasteners--inserts\">BOM<\/a>:"], "table": {"head": ["Insert", "Qty", "Goes into (BOM \"Used for\")"], "rows": [["M4", "16", "Motor, motor mount, backplane upper and lower, display mount"], ["M5", "8", "Ball screw mounts (BK12 and BF12)"], ["M3", "5", "Driver (TMC5160T) mount, driver housing to backplane"], ["M3", "2", "36 → 24 V step-down (Buck A); 36 V version only"], ["M3", "2", "24 → 5 V step-down (Buck B); 36 V version only"]]}, "callouts": [{"text": "Frame – Top: 8 × M4, 4 × M5", "part": "frame-top", "at": [-32, -30, 20], "atIf": {"screw=300": [-32, -30, 70]}}, {"text": "Frame – Bottom: 4 × M4, 4 × M5", "part": "frame-bottom", "at": [-32, 0, -190]}, {"text": "Motor mount: 4 × M4", "part": "motor-mount", "at": [-32, -12, 90], "atIf": {"screw=300": [-32, -12, 140]}}, {"text": "Driver housing: 8 × M3", "part": "driver-housing", "at": [30, 100, -40]}], "refs": [["BOM: Hardware", "BOM.md#hardware-fasteners--inserts"]], "title": "Fit the heat inserts"}, {"num": "3.2", "stage": "3d", "view": {"az": -38, "el": 16}, "movers": [{"ids": "backplane", "vec": [0, 110, 0], "delay": 0}, {"ids": "frame-top", "vec": [0, 0, 80], "delay": 0.35}, {"ids": "frame-bottom", "vec": [0, 0, -80], "delay": 0.35}, {"ids": "bolt-backplane-*", "dir": 34, "delay": 1.1, "stagger": 0.07}], "text": ["Fit the backplane, Frame-Top and Frame-Bottom to the Lee APP. Frame-Top's post clamp sits on the tops of the press's guide posts, and the tongue on its back strip slots into the backplane's channel.", "Fasteners: M4×16 (\"Backplane upper\" and \"Backplane lower\")."], "callouts": [{"text": "Post clamp sits on the guide posts", "part": "frame-top", "at": [11, -39.5, -59]}], "refs": [["ballscrew-300mm.md: Frame-Top", "docs/mechanical/ballscrew-300mm.md#why-frame-top-and-not-a-longer-backplane"]], "title": "Mount the frame on the press"}, {"num": "3.3", "stage": "3d", "view": {"az": -62, "el": 10}, "movers": [{"ids": "bk12", "vec": [0, -90, 0], "delay": 0}, {"ids": "ballscrew", "vec": [0, -90, 0], "delay": 0}, {"ids": "bf12", "vec": [0, -90, 0], "delay": 0}, {"ids": "ballnut|nut-bracket", "vec": [0, -90, 0], "delay": 0}, {"ids": "sled-top", "vec": [0, -80, 0], "delay": 0.9}, {"ids": "sled-bottom", "vec": [0, -80, 0], "delay": 1.05}], "list": ["BK12 (the fixed support) into Frame-Top's pocket, BF12 into Frame-Bottom's pocket: 8 × M5×40 into the M5 inserts.", "Sled onto the ball nut: 4 × M5×25 (\"Sled mount\").", "Sled clamp: 3 × M5×40 with M5 lock nuts."], "extras": [{"name": "M5 × 40 bolt", "qty": 11}, {"name": "M5 × 25 bolt", "qty": 4}, {"name": "M5 lock nut", "qty": 3}], "gate": {"text": "turn the screw by hand through the full travel. It must run smoothly, with no tight spots.", "fail": "A tight spot means the supports are out of line. It would show up later as binding and false jam detections."}, "refs": [["BOM: Hardware", "BOM.md#hardware-fasteners--inserts"], ["ballscrew-300mm.md", "docs/mechanical/ballscrew-300mm.md#build-and-verification-sequence"]], "notes": [{"k": "variant", "title": "300 mm screw", "t": "With a 300 mm screw, Frame-Top v2 (Δ = 50 mm) replaces Frame-Top. With the BK12 clamped in its pocket, check that the BF12 bearing sits fully inside its housing (<a href=\"docs/mechanical/ballscrew-300mm.md#step-0-extra-length-from-the-kit-drawing\">ballscrew-300mm.md: Step 0<\/a>). Washers under the BF12 are needed only if the bearing rides out at the top.", "if": "screw=300"}], "title": "Fit the ball screw and sled"}, {"num": "3.4", "stage": "3d", "view": {"az": -55, "el": 22}, "movers": [{"ids": "coupler", "vec": [0, 0, 50], "delay": 0}, {"ids": "motor-mount", "vec": [0, 0, 70], "delay": 0.3}, {"ids": "motor", "vec": [0, 0, 110], "delay": 0.65}], "list": ["Motor mount onto Frame-Top's arm, motor onto the mount: M4×16.", "8 → 10 mm coupler between the motor shaft and the screw. Tighten its screws through the Ø10 side hole in Frame-Top.", "Lead the motor wires down the groove in Frame-Top's top face, into the backplane's top notch and on towards the driver housing."], "extras": [{"name": "M4 × 16 bolt", "qty": 7}], "notes": [{"k": "note", "t": "Turn the screw by hand once more. Feeling the motor's detents is normal; new tight spots point at the coupler."}], "title": "Fit the motor"}, {"num": "3.5", "stage": "3d", "view": {"az": 52, "el": 20}, "focus": ["driver-housing", "tmc", "buck-a", "buck-b", "fan"], "movers": [{"ids": "driver-housing", "vec": [0, 90, 0], "delay": 0}, {"ids": "bolt-housing", "dir": 26, "delay": 0.55}, {"ids": "tmc", "vec": [0, 70, 0], "delay": 0.9}, {"ids": "buck-a", "vec": [0, 70, 0], "delay": 1.15}, {"ids": "buck-b", "vec": [0, 70, 0], "delay": 1.4}, {"ids": "fan", "vec": [0, 70, 0], "delay": 1.65}], "list": ["Driver housing to the backplane: 1 × M3×10 into an M3 insert.", "TMC5160T Plus into the housing: 4 × M3×5. Keep the screw terminals and the 12-pin connector reachable.", "Buck A into the housing: 2 × M3×8 into the 2 M3 inserts. The docs infer that it sits here; the BOM gives the screws.", "Buck B into the housing directly above Buck A, the same way round: 2 × M3×8 into 2 M3 inserts. Keep it away from the motor leads.", "Fan inside the housing, on the floor over its fan opening: 4 × M3×30 with M3 lock nuts."], "notes": [{"k": "note", "t": "Leave the lid off until <a href=\"#phase-8-close-up\">Phase 8<\/a>."}, {"k": "note", "t": "Buck B's two inserts go into the bosses of the redesigned housing (<a href=\"model/freecad/AutoLee-DriverHousing-BuckB.FCStd\">AutoLee-DriverHousing-BuckB.FCStd<\/a>); the 3MF's DriverHousing 36v has none. Buck B sits partly in front of the access holes for the backplane's upper M4 screws: take it off to reach them."}, {"k": "tip", "t": "The fan's outer edges meet the lid's inner side and front walls. Check that the lid still slides on once the fan is in (<a href=\"docs/components/fan.md#specification\">fan.md<\/a>)."}, {"k": "note", "title": "Drawing", "t": "The TMC5160T Plus, Buck A, Buck B and the fan are simple boxes placed on their mounting holes.", "on": "web"}], "extras": [{"name": "M3 × 5 bolt", "qty": 4}, {"name": "M3 × 8 bolt", "qty": 4}, {"name": "M3 × 30 bolt", "qty": 4}, {"name": "M3 lock nut", "qty": 4}], "refs": [["3d-model-parts.md: 36 V parts", "docs/mechanical/3d-model-parts.md#36-v-specific-parts"], ["power-conversion.md", "docs/components/power-conversion.md"]], "title": "Fit the driver housing"}, {"num": "3.6", "stage": "3d", "movers": [{"ids": "display-mount", "vec": [0, -70, 0], "delay": 0}, {"ids": "estop-housing", "vec": [0, 0, 70], "delay": 0.6}], "list": ["ESP board into the control-panel mount (4 × M2×5), and the mount onto Frame-Top (1 × M4×20 into the display-mount insert).", "ON/OFF switch, E-stop and the <b>male<\/b> panel XT60 into their printed housing. On the 36 V version the XT60 mount replaces the DC jack mount.", "Slide the E-STOP housing down over the motor until it sits on the motor mount: E-stop face to the front, cable duct towards the driver housing."], "notes": [{"k": "tip", "t": "P1 and G1 solder into the XT60's cups in <a href=\"#step-52-wire-the-power-entry\">Step 5.2<\/a>. If the mount makes the cups hard to reach, solder them before you mount the XT60."}], "extras": [{"name": "ESP32-C6-Touch-LCD-1.47", "qty": 1}, {"name": "M2 × 5 screw", "qty": 4}, {"name": "M4 × 20 bolt", "qty": 1}, {"name": "ON/OFF switch", "qty": 1}, {"name": "E-stop", "qty": 1}, {"name": "XT60 panel connector, male", "qty": 1}], "title": "Fit the control panel"}, {"num": "3.7", "stage": "3d", "whole": true, "view": {"az": -58, "el": 14}, "text": ["The lengths in the cable schedule are estimates for an assumed layout. Now that the parts are mounted, run a piece of string along each real route and measure:"], "list": ["motor connector to the driver terminals", "driver housing to the display", "driver housing to the XT60", "E-stop to the driver", "fan to the driver (does the fan's lead reach the FAN header?)"], "gate": {"text": "the display harness route is <b>300 mm or less<\/b>, the limit for the 4 MHz SPI harness (<a href=\"docs/risks.md\">risks.md<\/a> #8). If it's longer, see the fallbacks in <a href=\"docs/mechanical/ballscrew-300mm.md#risks-and-open-checks\">ballscrew-300mm.md: Risks<\/a>: 350 mm leads bundled with their ground wire, then 2 MHz SPI."}, "refs": [["cable-schedule.md", "docs/wiring/cable-schedule.md#schedule"], ["open-questions.md: Wire lengths", "docs/open-questions.md#wire-lengths"]], "title": "Route and measure the cable paths"}, {"num": "4.1", "stage": "card", "state": "wall", "text": ["The short version of the README rules: protective earth always connected, strain relief on the mains cable, fully insulated female spades on the C14 tabs, insulated forks (or ferrules) on the PSU screws, mains-rated wire, and <b>never<\/b> power the PSU outside its closed casing."], "notes": [{"k": "caution", "t": "<b>Mains voltage can kill you.<\/b> Do Steps 4.1 and 4.2 only if you are qualified; otherwise have an electrician do them. The README's mains voltage warning governs every detail here. These steps only show where the work fits in the build.", "on": "web", "first": true}, {"k": "caution", "title": "MAINS VOLTAGE WARNING — 36 V VERSION", "t": "<p><b>The 36 V version uses an open-frame power supply with exposed screw terminals for 230 V AC mains. Mains voltage can kill you. Mistakes in this wiring can cause electric shock, fire, and death.<\/b><\/p><ul><li><b>Only do the mains wiring if you know exactly what you are doing.<\/b> If you are in any doubt, have a qualified electrician do it.<\/li><li><b>Follow all local laws and regulations<\/b> for mains wiring where you live.<\/li><li><b>Never work on the PSU while it is plugged in.<\/b> Unplug it and wait before touching anything — open-frame supplies can hold a dangerous charge in their capacitors after being disconnected.<\/li><li><b>Always connect protective earth<\/b> to the PSU's earth (⏚) terminal.<\/li><li><b>Never power the PSU unless it is fully closed inside its printed casing.<\/b> Never run it open on the bench.<\/li><li>Use strain relief on the mains cable. Crimp ferrules on clamp terminals, insulated fork or ring terminals on screw terminals, and fully insulated female spade connectors on the C14 inlet tabs — no bare, tinned or loose strands.<\/li><li><b>Set the PSU's input voltage selector to match your mains before first power-on<\/b> — 230 V in Europe, 110 V in the US. Set to 110 V and plugged into 230 V, the PSU will be destroyed.<\/li><li>Double-check every connection before plugging in for the first time.<\/li><\/ul>", "on": "web"}], "refs": [["README mains voltage warning", "README.md#-mains-voltage-warning--36-v-version"], ["BOM items 13–15 and 19", "BOM.md#36-v-version--additional-parts-recommended"]], "title": "Mains wiring inside the PSU casing"}, {"num": "4.2", "stage": "card", "state": "wall", "text": ["Set it to your mains voltage, 230 V in Europe or 110 V in the US. A PSU set to 110 V and plugged into 230 V is destroyed."], "refs": [["README mains voltage warning", "README.md#-mains-voltage-warning--36-v-version"]], "notes": [{"k": "caution", "t": "<b>Mains voltage can kill you.<\/b> Do Steps 4.1 and 4.2 only if you are qualified; otherwise have an electrician do them. The README's mains voltage warning governs every detail here. These steps only show where the work fits in the build.", "on": "web", "first": true}], "title": "Set the input voltage selector"}, {"num": "4.3", "stage": "card", "state": "unplugged", "list": ["18 AWG red and black, fork terminals on the PSU's V+ and V− screws.", "<b>Female<\/b> XT60 on the PSU end, soldered, with heat-shrink over the cups. The female side is the live side, so no live pins are ever exposed.", "Length: whatever your bench needs; 0.5–1.0 m is typical (<a href=\"docs/mechanical/3d-model-parts.md#implications-for-wiring\">3d-model-parts.md<\/a>)."], "refs": [["power-entry.md", "docs/components/power-entry.md"], ["terminations.md: Per connection (last row)", "docs/wiring/terminations.md#per-connection"]], "title": "Build the 36 V lead"}, {"num": "4.4", "stage": "3d", "state": "live-psu", "bench": ["psu-enclosure", "psu-lid"], "view": {"az": -40, "el": 20}, "movers": [{"ids": "psu-enclosure", "vec": [0, 0, -40], "delay": 0}, {"ids": "psu-lid", "vec": [0, 0, 80], "delay": 0.9}], "text": ["Close the casing, plug it in and measure the no-load DC voltage at the female XT60. Supplies of this type may read anywhere from about 34 to 38 V. Write the value down.", {"t": "The PSU casing is drawn where the CAD export parks it, beside the press.", "on": "web"}], "gate": {"text": "the measured voltage is about 34–38 V. Never open the casing while it is plugged in."}, "refs": [["power-entry.md: Parts", "docs/components/power-entry.md#parts"]], "title": "Close the casing and measure the output"}, {"num": "5.1", "state": "live-bucka", "wires": ["P5", "G3"], "stage": "svg", "svg": "build-buck-trim", "list": ["Cut P5 (red) and G3 (black) to their start lengths (<a href=\"docs/wiring/cable-schedule.md#schedule\">cable-schedule.md<\/a>) and solder them to Buck A's IN+ and IN− pads.", "With the PSU unplugged from the wall, connect the free ends of P5 and G3 to the PSU's 36 V lead with insulated clip leads: red to P5, black to G3. Don't crimp those free ends yet; they go into twin ferrules in Step 5.3.", "Nothing on Buck A's output. Multimeter on OUT+ and OUT−, set to DC volts.", "Plug the PSU in, turn the trim pot until the meter reads <b>24.0 V<\/b>, unplug."], "notes": [{"k": "warn", "t": "An adjustable buck may not arrive set to 24 V. A mis-set Buck A can put up to 36 V on parts rated for 24 V: the driver's 24V pin must never see more than 24 V (<a href=\"docs/components/tmc5160t-plus.md#24-v-pin-rule\">tmc5160t-plus.md<\/a>)."}], "gate": {"text": "Buck A reads 24.0 V with no load."}, "refs": [["power-conversion.md: Buck A", "docs/components/power-conversion.md#buck-a-36-v--24-v"]], "title": "Set Buck A to 24.0 V on the bench"}, {"num": "5.2", "wires": ["P1", "P2", "P3", "G1"], "stage": "map", "map": {"diagram": "power", "new": ["p1", "p2", "p3", "g1"], "done": ["p5"], "nodes": {"new": ["xt", "sw", "es"], "done": ["ba"]}}, "table": {"head": ["Wire", "From → to", "End A", "End B"], "rows": [["P1", "XT60 + → switch terminal A", "solder cup", "fork"], ["P2", "switch terminal B → E-stop <b>NC<\/b> terminal 1", "fork", "fork"], ["P3", "E-stop NC terminal 2 → HVIN 8-60V", "fork", "leave bare for now"], ["G1", "XT60 − → HVIN GND, routed alongside P1–P3", "solder cup", "leave bare for now"]]}, "text": ["Use the E-stop's <b>normally closed<\/b> contact, so the circuit opens when it's pressed or when a wire falls off. Heat-shrink the XT60 cups."], "gate": {"text": "Continuity, with the XT60 unplugged.", "head": ["Meter between", "Switch", "E-stop", "Expect"], "rows": [["XT60 + pin and P3's free end", "ON", "released", "beep"], ["XT60 + pin and P3's free end", "ON", "pressed", "open"], ["XT60 + pin and P3's free end", "OFF", "released", "open"], ["XT60 − pin and G1's free end", "any", "any", "beep"], ["XT60 + and XT60 −", "ON", "released", "open, no short"]]}, "refs": [["power-entry.md", "docs/components/power-entry.md"], ["terminations.md: Per connection", "docs/wiring/terminations.md#per-connection"]], "state": "unplugged", "title": "Wire the power entry"}, {"num": "5.3", "wires": ["P3 + P5", "G1 + G3"], "stage": "svg", "svg": "driver-terminals", "list": ["Disconnect the clip leads from Step 5.1.", "P3 and P5 together into one twin ferrule, crimped, into <b>HVIN 8-60V<\/b>.", "G1 and G3 together into one twin ferrule into <b>HVIN GND<\/b>.", "Tug-test both. Tighten the screw on the ferrule's barrel, not on the insulation.", "Check the polarity again: red pair on 8-60V, black pair on GND. Reversed HVIN destroys the driver."], "gate": {"text": "Switch ON and E-stop released:", "head": ["Check"], "rows": [["XT60 + beeps to HVIN 8-60V."], ["XT60 − beeps to HVIN GND."], ["Between HVIN 8-60V and GND there is no dead short. The reading may start low and climb as the driver's capacitors charge; that's normal."]]}, "refs": [["terminations.md: Rules", "docs/wiring/terminations.md#rules"], ["power-tree.md", "docs/wiring/power-tree.md"]], "state": "unplugged", "title": "Fit the HVIN twin ferrules"}, {"num": "5.4", "state": "unplugged", "wires": ["P8", "G6"], "stage": "map", "map": {"diagram": "power", "new": ["p8", "fanba"], "done": ["p1", "p2", "p3", "g1", "p5"], "nodes": {"new": ["bb"], "done": ["xt", "sw", "es", "hv", "ba"]}}, "list": ["P8 (red): Buck A OUT+ → Buck B IN+, soldered at both ends.", "G6 (black): Buck A OUT− → Buck B IN−, soldered at both ends.", "<b>Nothing on Buck B's output.<\/b> S11 joins Buck B IN+ later, in Step 6.3.", {"t": "Fan fallback only (Step 2.4): fan + to Buck A OUT+, fan − to Buck A OUT− (<a href=\"docs/components/fan.md#fallback-solder-to-buck-a\">fan.md<\/a>).", "if": "fan=bucka"}, "A drop of hot glue or a cable tie next to each pad joint for strain relief. At most two wires per pad."], "refs": [["power-tree.md", "docs/wiring/power-tree.md"], ["power-conversion.md: Buck B", "docs/components/power-conversion.md#buck-b-24-v--5-v-lm2596s-module"]], "title": "Build the +24 V net"}, {"num": "5.5", "stage": "map", "map": {"diagram": "power", "done": ["p1", "p2", "p3", "g1", "p5", "p8", "fanba"], "nodes": {"done": ["xt", "sw", "es", "hv", "ba", "bb"]}, "measure": {"node": "ba", "text": "24.0 V ?"}}, "list": ["Switch OFF, then plug in the XT60. Plugging it in with the switch on can ring Buck A's input above 36 V.", "One hand near the E-stop. Switch ON.", "The driver's <b>HV<\/b> LED lights. The <b>24V<\/b> and <b>VIO<\/b> LEDs stay off: S11 and the ESP aren't connected yet.", "Measure Buck A's output (at Buck B's IN pads)."], "gate": {"text": "24.0 V.", "fail": "If not, switch off and go back to <a href=\"#step-51-set-buck-a-to-240-v-on-the-bench\">Step 5.1<\/a>."}, "refs": [["risks.md #10", "docs/risks.md"]], "state": "live", "title": "Power on and re-check Buck A"}, {"num": "5.6", "state": "live", "stage": "3d", "view": {"az": 52, "el": 20}, "text": [{"t": "Buck B sits on the housing's back plate, above Buck A.", "on": "web"}], "list": ["Multimeter on Buck B's OUT+ and OUT−; its output pads stay empty.", "Turn Buck B's trim pot until the meter reads <b>5.0 V<\/b>. With a fixed-output Pololu #5267 there is nothing to trim: just measure.", "Switch OFF and unplug the XT60."], "gate": {"text": "Buck B reads 5.0 V with no load."}, "refs": [["power-conversion.md: Buck B", "docs/components/power-conversion.md#buck-b-24-v--5-v-lm2596s-module"]], "focus": ["buck-b", "buck-a", "tmc"], "title": "Trim Buck B to 5.0 V"}, {"num": "6.1", "state": "unplugged", "wires": ["M1–M4"], "stage": "svg", "svg": "driver-terminals", "text": ["Single ferrules on the four motor leads, into the MOTOR terminal (picture in <a href=\"#step-53-fit-the-hvin-twin-ferrules\">Step 5.3<\/a>):", "What matters is that one pair from <a href=\"#step-23-find-the-motors-coil-pairs\">Step 2.3<\/a> lands on 1B/2B and the other on 1A/2A. Run the motor leads away from where the logic harness will go, and cross it at 90° if they have to meet."], "table": {"head": ["Wire", "Motor lead", "Terminal (silkscreen)"], "rows": [["M1", "green", "1B (B1)"], ["M2", "black", "2B (B2)"], ["M3", "red", "1A (A1)"], ["M4", "blue", "2A (A2)"]]}, "refs": [["motor-coils.md", "docs/wiring/motor-coils.md"]], "notes": [{"k": "important", "t": "The whole phase is done <b>🔌 unplugged<\/b>: XT60 out, USB out. Never connect or disconnect the motor or the driver with power on (BTT).", "on": "web", "first": true}], "title": "Connect the motor"}, {"num": "6.2", "state": "unplugged", "wires": ["S1–S12"], "stage": "svg", "svg": "build-harness-card", "list": ["Click the 12 pre-crimped leads into the 12-way housing, position 1 at the DIAG1 end. The lead in position <i>n<\/i> is S<i>n<\/i>. Mark the position-1 end.", "If colours repeat, label every lead with its S-number at both ends.", "Crimp female Dupont contacts on S1–S10 and S12. Insert them into housings A, B and C in the order on the card; note that housing A takes driver pins 3–8 in reverse. Mark each housing's position-1 end.", "Trim S11 to about 150 mm and leave it bare for soldering."], "gate": {"text": "Beep every 12-way position to its Dupont cavity, per the card or the <a href=\"docs/wiring/logic-harness.md#pin-table\">pin table<\/a>, and check that no two neighbouring positions are shorted at either end."}, "refs": [["logic-harness.md: Pin table", "docs/wiring/logic-harness.md#pin-table"]], "notes": [{"k": "important", "t": "The whole phase is done <b>🔌 unplugged<\/b>: XT60 out, USB out. Never connect or disconnect the motor or the driver with power on (BTT).", "on": "web", "first": true}], "title": "Build the logic harness on the bench"}, {"num": "6.3", "state": "unplugged", "stage": "svg", "svg": "build-esp-header", "list": ["Driver end into the driver's 12-pin connector, position 1 at DIAG1.", "Solder <b>S11 to Buck B IN+<\/b>. That pad now carries P8 and S11, the two-wire limit. S11 never goes to the ESP or to the 36 V net.", "Housing A onto top positions 1–6, housing B onto bottom 1–2.", "Housing C <b>last<\/b>, onto bottom 8–10. Check that it sits on 3V3 · GND · GND.", "Bottom 3 (GPIO9) and bottom 11 (VBAT) stay empty.", "Bundle S2–S5 with the S9 ground wire, keep the bundle away from the motor leads, and tie the harness down close to the driver. The 1.5 mm housing holds by friction only."], "refs": [["logic-harness.md: ESP-end housings", "docs/wiring/logic-harness.md#esp-end-housings"], ["esp32-c6.md: Rules", "docs/components/esp32-c6.md#rules"]], "notes": [{"k": "important", "t": "The whole phase is done <b>🔌 unplugged<\/b>: XT60 out, USB out. Never connect or disconnect the motor or the driver with power on (BTT).", "on": "web", "first": true}], "title": "Fit the harness"}, {"num": "6.4", "state": "unplugged", "stage": "map", "map": {"diagram": "power", "new": ["fanw"], "done": ["p1", "p2", "p3", "g1", "p5", "p8", "fanba", "m", "s11", "s"], "nodes": {"new": ["fan", "fh"], "done": ["xt", "sw", "es", "hv", "ba", "bb", "mot", "tm", "tl", "esp"]}}, "text": ["Fan plug into the driver's FAN header, <b>+ toward the HV / VIO / 24V LEDs<\/b>. Nothing on the board protects a fan plugged in backwards. If the fan sits on a removable lid, leave about 100 mm of loop. (Fallback fans were soldered to Buck A in Step 5.4.)"], "refs": [["fan.md: Wiring", "docs/components/fan.md#wiring"]], "notes": [{"k": "important", "t": "The whole phase is done <b>🔌 unplugged<\/b>: XT60 out, USB out. Never connect or disconnect the motor or the driver with power on (BTT).", "on": "web", "first": true}], "title": "Plug in the fan"}, {"num": "6.5", "state": "unplugged", "wires": ["P9", "G7"], "stage": "map", "map": {"diagram": "power", "new": ["p9"], "done": ["p1", "p2", "p3", "g1", "p5", "p8", "s11", "s", "fanw", "m", "fanba"], "nodes": {"done": ["xt", "sw", "es", "hv", "ba", "bb", "tl", "esp", "mot", "tm", "fan", "fh"]}}, "table": {"head": ["Wire", "From → to", "At Buck B", "At the ESP"], "rows": [["P9 (orange)", "Buck B OUT+ → <b>VBUS<\/b>, top position 11", "solder", "single female Dupont"], ["G7 (black)", "Buck B OUT− → <b>GND<\/b>, top position 10", "solder", "single female Dupont"]]}, "text": ["Strain-relieve both pad joints. VBAT stays empty."], "md": ["**Build map at the end of Phase 6 (complete):**", "```mermaid\nflowchart TB\n  XT[\"XT60 panel\"] -->|\"P1\"| SW[\"ON/OFF\"]\n  SW -->|\"P2\"| ES[\"E-stop NC\"]\n  ES -->|\"P3\"| HV[\"TMC HVIN\"]\n  XT -->|\"G1\"| HV\n  HV -->|\"P5 · G3\"| BA[\"Buck A<br/>24.0 V ✓\"]\n  BA -->|\"P8 · G6\"| BB[\"Buck B<br/>5.0 V ✓\"]\n  BB -->|\"S11\"| TL[\"TMC 12-pin\"]\n  TL -->|\"S1–S10 · S12\"| ESP[\"ESP32-C6\"]\n  BB -->|\"P9 · G7\"| ESP\n  FAN[\"Fan\"] -->|\"plug\"| FH[\"TMC FAN header\"]\n  MOT[\"Motor\"] -->|\"M1–M4\"| TM[\"TMC MOTOR\"]\n\n  classDef done fill:#d3f9d8,stroke:#2f9e44,color:#0b3d17\n  classDef new fill:#ffe8cc,stroke:#e8590c,stroke-width:3px,color:#5c2400\n  classDef todo fill:#f8f9fa,stroke:#adb5bd,stroke-dasharray:4 3,color:#868e96\n  class XT,SW,ES,HV,BA,BB done\n  class TL,ESP,FAN,FH,MOT,TM new\n  linkStyle 0,1,2,3,4,5 stroke:#2f9e44,stroke-width:2px\n  linkStyle 6,7,8,9,10 stroke:#e8590c,stroke-width:3px\n```"], "refs": [["power-tree.md", "docs/wiring/power-tree.md"], ["esp32-c6.md: Connections used", "docs/components/esp32-c6.md#connections-used"]], "notes": [{"k": "important", "t": "The whole phase is done <b>🔌 unplugged<\/b>: XT60 out, USB out. Never connect or disconnect the motor or the driver with power on (BTT).", "on": "web", "first": true}], "title": "Connect the ESP's power last"}, {"num": "6.6", "state": "unplugged", "stage": "card", "gate": {"title": "Gate, Phase 6", "text": "All eleven checks pass.", "head": ["#", "Check", "Meter", "Expect", "If not, go to"], "rows": [["1", "HVIN 8-60V to GND (36 V net)", "Ω", "no dead short (may climb)", "5.2–5.3"], ["2", "Buck B IN+ to GND (24 V net)", "Ω", "no dead short", "5.4, 6.3"], ["3", "ESP VBUS to GND (5 V)", "Ω", "no dead short", "6.5"], ["4", "3V3 to GND at housing C", "Ω", "no short", "6.3: housing C shifted"], ["5", "Each harness lead, driver pin to ESP pin", "beep", "as on the card", "6.2"], ["6", "Neighbouring positions, both ends", "beep", "silent", "6.2"], ["7", "S11", "beep", "Buck B IN+ only; nothing on the ESP", "6.3"], ["8", "Ground path: XT60 − → HVIN GND → Buck A IN−/OUT− → Buck B IN−/OUT− → ESP GND", "beep", "continuous", "5.3–6.5"], ["9", "Bottom positions 3 and 11", "look", "empty", "6.3"], ["10", "MODE and CFG headers", "look", "no caps", "2.2"], ["11", "Every ferrule and pad joint", "tug", "holds", "5.3, 6.1"]]}, "refs": [["logic-harness.md: Before first power-on", "docs/wiring/logic-harness.md#before-first-power-on"], ["power-tree.md", "docs/wiring/power-tree.md#what-changed-from-the-earlier-junction-drawing"]], "notes": [{"k": "important", "t": "The whole phase is done <b>🔌 unplugged<\/b>: XT60 out, USB out. Never connect or disconnect the motor or the driver with power on (BTT).", "on": "web", "first": true}], "title": "Unpowered checks"}, {"num": "7.1", "stage": "map", "state": "live", "map": {"diagram": "power", "done": ["p1", "p2", "p3", "g1", "p5", "p8", "s11", "s", "p9", "fanw", "m", "fanba"], "nodes": {"done": ["xt", "sw", "es", "hv", "ba", "bb", "tl", "esp", "mot", "tm", "fan", "fh"]}}, "refs": [["README: First-Time Setup", "README.md#first-time-setup"], ["power-tree.md: Power-up order", "docs/wiring/power-tree.md#power-up-order"]], "list": ["USB unplugged: flashing or plugging in USB with the machine powered can back-feed 5 V (<a href=\"docs/risks.md\">risks.md<\/a> #9).", "Press empty. Switch OFF, plug in the XT60, one hand on the E-stop.", "Switch ON and watch the power come up in this order:"], "text": ["The first thing that stays dark shows where the power stopped."], "table": {"head": ["Look at", "Expect", "If not, suspect"], "rows": [["Driver <b>HV<\/b> LED", "lit", "Power entry or HVIN (5.2–5.3)"], ["Driver <b>24V<\/b> LED", "lit", "S11 or Buck A (6.3, 5.5)"], ["Fan", "spins", "S11, which also powers the fan; fan polarity (6.4)"], ["Display", "boots, shows <b>NOT CALIBRATED<\/b>", "P9/G7 or Buck B (6.5, 5.6)"], ["Driver <b>VIO<\/b> LED", "lit", "S10 or housing C (6.3)"], ["Smell, heat, smoke", "none", "<b>E-stop now<\/b>"]]}, "md": ["```mermaid\nflowchart LR\n  ON([\"Switch ON\"]) --> HV[\"36 V at HVIN<br/>💡 HV LED\"]\n  HV --> BA[\"Buck A → 24 V\"]\n  BA --> S11[\"S11 → driver pin 11<br/>💡 24V LED · fan spins\"]\n  BA --> BB[\"Buck B → 5 V\"]\n  BB --> ESP[\"ESP boots<br/>display on\"]\n  ESP --> VIO[\"3V3 → S10<br/>💡 VIO LED\"]\n```"], "title": "First power-on"}, {"num": "7.2", "stage": "card", "refs": [["README: First-Time Setup, item 3", "README.md#first-time-setup"]], "text": ["WiFi is off on a new install. Settings → Config → WiFi Info → <b>WiFi On<\/b>; the device reboots into the <code>AutoLee-Setup<\/code> captive portal. It's worth doing now: the web <b>Log<\/b> page shows the calibration result in Step 7.3."], "title": "Turn on WiFi (optional)"}, {"num": "7.3", "stage": "card", "state": "live", "refs": [["logic-harness.md: Before first power-on", "docs/wiring/logic-harness.md#before-first-power-on"], ["motor-coils.md", "docs/wiring/motor-coils.md#if-the-press-moves-the-wrong-way"]], "notes": [{"k": "warn", "t": "The firmware does not test the SPI link at boot, so a miswired harness only shows up now. The first calibration is the end-to-end test of the whole harness. <b>Press empty, hand on the E-stop.<\/b>", "first": true}], "text": ["Settings → <b>Calibrate<\/b>. This is what a good calibration looks like:", {"t": "1. short move DOWN (5,500 steps, about 9 mm)<br>2. search UP until StallGuard detects the top stop<br>3. stall: back off 300 steps, set zero<br>4. search DOWN until the bottom stop<br>5. stall: back off 300 steps<br>6. log <code>CAL: up=0 dn=… travel=…<\/code><br>7. park at the UP endpoint", "on": "web"}, "<b>The long first search must go UP.<\/b> If something else happens:", "Don't fix the direction in firmware: swap the wires of one coil.", "Calibration is not saved. Run it after <b>every<\/b> power-up, including after an E-stop."], "mermaid": "flowchart TD\n  S{\"What do you see?\"}\n  S -->|\"motor never holds,<br/>nothing moves\"| A[\"SPI writes not arriving<br/>check S2 CS · S3 SCK · S4 SDI · S6 EN\"]\n  S -->|\"drives into a stop and pushes;<br/>log: CAL: UP search failed\"| B[\"⛔ E-stop<br/>SDO (S5) broken: StallGuard reads flat\"]\n  S -->|\"long first search goes DOWN;<br/>parks at the bottom\"| C[\"Motor direction reversed<br/>🔌 swap one coil pair: 1A ↔ 2A\"]\n  S -->|\"log: CAL: travel too short\"| D[\"Stalled early<br/>binding: repeat the hand-turn test, Step 3.3\"]\n  S -->|\"UP, then DOWN,<br/>parks at the top\"| OK[\"✓ Harness and motor OK<br/>go on to Step 7.4\"]\n  classDef bad fill:#ffe3e3,stroke:#c92a2a,color:#5c0000\n  classDef good fill:#d3f9d8,stroke:#2f9e44,color:#0b3d17\n  class B bad\n  class OK good", "md": ["```mermaid\nsequenceDiagram\n  autonumber\n  participant You\n  participant ESP as ESP32-C6 + driver\n  participant Ram as Press ram\n  You->>ESP: Settings → Calibrate\n  ESP->>Ram: short move DOWN (5,500 steps, about 9 mm)\n  ESP->>Ram: search UP until StallGuard detects the top stop\n  Ram-->>ESP: stall: back off 300 steps, set zero\n  ESP->>Ram: search DOWN until the bottom stop\n  Ram-->>ESP: stall: back off 300 steps\n  ESP-->>You: log \"CAL: up=0 dn=… travel=…\"\n  ESP->>Ram: park at the UP endpoint\n```", "```mermaid\nflowchart TD\n  S{\"What do you see?\"}\n  S -->|\"motor never holds,<br/>nothing moves\"| A[\"SPI writes not arriving<br/>check S2 CS · S3 SCK · S4 SDI · S6 EN\"]\n  S -->|\"drives into a stop and pushes;<br/>log: CAL: UP search failed\"| B[\"⛔ E-stop<br/>SDO (S5) broken: StallGuard reads flat\"]\n  S -->|\"long first search goes DOWN;<br/>parks at the bottom\"| C[\"Motor direction reversed<br/>🔌 swap one coil pair: 1A ↔ 2A\"]\n  S -->|\"log: CAL: travel too short\"| D[\"Stalled early<br/>binding: repeat the hand-turn test, Step 3.3\"]\n  S -->|\"UP, then DOWN,<br/>parks at the top\"| OK[\"✓ Harness and motor OK<br/>go on to Step 7.4\"]\n  classDef bad fill:#ffe3e3,stroke:#c92a2a,color:#5c0000\n  classDef good fill:#d3f9d8,stroke:#2f9e44,color:#0b3d17\n  class B bad\n  class OK good\n```"], "title": "First calibration"}, {"num": "7.4", "stage": "card", "state": "live", "refs": [["README: Auto SG", "README.md#auto-sg-jam-detection-setup"], ["README: First-Time Setup, item 5", "README.md#first-time-setup"]], "text": ["<b>Empty the press first:<\/b> nothing detects jams while Auto SG measures. Settings → <b>Auto SG<\/b>, or the web Configuration page. It takes about a minute.", "Re-run Auto SG whenever the supply voltage, run current, work zone or mechanics change."], "gate": {"text": "all three trips are set and the main screen no longer shows <b>RUN AUTO SG<\/b>. A profile flagged <b>JAM DETECT LIMITED<\/b> only read SG at the floor, so jam detection on that profile is limited."}, "mermaid": "flowchart LR\n  A([\"Auto SG\"]) --> S[\"Slow<br/>12 strokes\"]\n  A --> N[\"Normal<br/>12 strokes\"]\n  A --> F[\"Fast<br/>12 strokes\"]\n  S & N & F --> T[\"Each profile's trip =<br/>highest SG reading + 1\"]\n  T --> U([\"Press unlocked\"])", "md": ["```mermaid\nflowchart LR\n  A([\"Auto SG\"]) --> S[\"Slow<br/>12 strokes\"]\n  A --> N[\"Normal<br/>12 strokes\"]\n  A --> F[\"Fast<br/>12 strokes\"]\n  S & N & F --> T[\"Each profile's trip =<br/>highest SG reading + 1\"]\n  T --> U([\"Press unlocked\"])\n```"], "title": "Run Auto SG"}, {"num": "7.5", "stage": "card", "state": "live", "refs": [["README: Features", "README.md#features"]], "list": ["Empty press, <b>Slow<\/b> profile, a few strokes. Then <b>Normal<\/b> and <b>Fast<\/b>.", "On the web Configuration page, check the last stroke's minimum and maximum SG against each trip.", "Then with brass, and a short batch run. Hands away from the machine the whole time."], "title": "Test run"}, {"num": "8.1", "stage": "3d", "whole": true, "view": {"az": 48, "el": 22}, "focus": ["driver-housing", "housing-lid"], "movers": [{"ids": "housing-lid", "vec": [0, 70, 0], "delay": 0}, {"ids": "bolt-lid-*", "dir": 20, "delay": 0.7, "stagger": 0.1}], "checklist": ["Harness tied down close to the driver; S2–S5 bundled with S9.", "Strain relief on every converter pad joint.", "Motor leads away from the harness, crossing at 90° where they meet.", "Driver housing lid on: 2 × M3×10 through the holes in its sides."], "refs": [["risks.md #8, #15, #19", "docs/risks.md"]], "state": "unplugged", "title": "Tidy and close"}, {"num": "8.2", "finale": true, "stage": "3d", "whole": true, "view": {"az": -50, "el": 16}, "checklist": ["With the machine idle, press the E-stop: everything goes dark, display included. Release it and calibrate again.", "Calibrate after every power-up.", "Re-run Auto SG after a change of supply voltage, run current, work zone or mechanics, and after any firmware update whose release notes say so.", "USB only with the machine off. Later updates go through the web <b>Firmware<\/b> page with the <code>_update.bin<\/code> file (<a href=\"README.md#updating-firmware-later\">README<\/a>).", "Never run it unattended. Hands away whenever it's powered."], "title": "Final checklist"}], "states": {"live": {"label": "Live, 36 V", "tone": "warn", "md": "⚡"}, "live-psu": {"label": "Live, 36 V (PSU only)", "tone": "warn", "md": "⚡"}, "live-bucka": {"label": "Live, 36 V (PSU to Buck A only)", "tone": "warn", "md": "⚡"}, "wall": {"label": "Unplugged from the wall", "tone": "danger", "md": "🔌"}}, "svgPaths": {"driver-terminals": "docs/wiring/img/build-driver-terminals.svg", "build-buck-trim": "docs/wiring/img/build-buck-trim.svg", "build-harness-card": "docs/wiring/img/build-harness-card.svg", "build-esp-header": "docs/wiring/img/build-esp-header.svg"}}</script>
+<script src="model.js"></script>
+<script type="importmap">{"imports": {"three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {LineSegments2} from 'three/addons/lines/LineSegments2.js';
+import {LineSegmentsGeometry} from 'three/addons/lines/LineSegmentsGeometry.js';
+import {LineMaterial} from 'three/addons/lines/LineMaterial.js';
+
+const MERMAID = 'https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.esm.min.mjs';
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const DATA = JSON.parse($('manual-data').textContent);
+const META = window.MANUAL_MODEL.meta;
+const M = DATA.meta;
+const MOVE = 0.9;
+const LW = {fine: [0.9, 1.3], technical: [1.25, 1.8], bold: [1.7, 2.5]};
+const KINDS = {
+  printed: {label: 'Printed parts', ink: 'ink', fill: '#8a9298'},
+  accent: {label: 'Printed parts', ink: 'ink', fill: '#d7372b'},
+  changed: {label: 'Printed parts', ink: 'change', fill: '#c2255c', fade: false},
+  insert: {label: 'Heat inserts', ink: 'brass', fill: 'brass'},
+  bolt: {label: 'Bolts', ink: 'steel', fill: 'steel'},
+  hardware: {label: 'Bought hardware', ink: 'steel', fill: 'steel'},
+  electronics: {label: 'Electronics', ink: 'pcb', fill: 'pcb'},
+  context: {label: 'Context', ink: 'ghost', fade: false, thin: true},
+  ...(DATA.kinds || {})
+};
+const STATES = {
+  unplugged: {label: 'Unplugged', tone: 'info'}, live: {label: 'Live', tone: 'warn'},
+  usb: {label: 'USB only', tone: 'alt'}, mains: {label: 'Mains', tone: 'danger'}, ...(DATA.states || {})
+};
+
+// ---------- preferences, options and ticks (this browser only) ----------
+const KEY = M.storageKey || 'interactive-manual';
+const optDefaults = Object.fromEntries((DATA.options || []).map(o => [o.key, o.default ?? o.values[0][0]]));
+const defaults = {lw: 'technical', fill: true, fade: true, trails: true, labels: true, follow: true, checks: {}, opt: optDefaults};
+let prefs = structuredClone(defaults);
+try { const s = JSON.parse(localStorage.getItem(KEY) || '{}'); prefs = {...prefs, ...s, opt: {...optDefaults, ...(s.opt || {})}}; } catch {}
+// A shared link can set options: ?screw=300 (only declared keys and values are accepted).
+for (const o of DATA.options || []) { const v = new URLSearchParams(location.search).get(o.key); if (v !== null && o.values.some(([x]) => x === v)) prefs.opt[o.key] = v; }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(prefs)); } catch {} };
+// Conditions: "key=value", "key!=value", joined with "&".
+const cond = c => !c || c.split('&').every(t => { const neg = t.includes('!='); const [k, v] = t.split(neg ? '!=' : '='); return (String(prefs.opt[k.trim()]) === v.trim()) !== neg; });
+// Content items: a string, or {t, if?, on?}; on: 'md' items belong to the markdown twin only.
+const keep = x => typeof x !== 'object' || x === null || Array.isArray(x) || (x.on !== 'md' && cond(x.if));
+const on = list => (list || []).filter(keep);
+const txt = x => typeof x === 'string' ? x : x.t;
+
+// ---------- steps ----------
+const slug = t => t.toLowerCase().trim().replace(/[^a-z0-9 -]/g, '').replace(/ /g, '-');   // GitHub heading anchors
+const anchor = (num, title) => `step-${num.replace(/\./g, '')}-${slug(title)}`;
+const outline = [];
+for (const ph of DATA.phases) for (const [num, title] of ph.steps) outline.push({num, title, phase: ph.n, phaseTitle: ph.title, id: anchor(num, title), ph});
+const byNum = new Map(outline.map(o => [o.num, o]));
+const steps = DATA.steps.map(s => ({...byNum.get(s.num), ...s, movers: s.movers || []}));
+const stepById = new Map(steps.map((s, i) => [s.id, i]));
+
+// ---------- tokens ----------
+let T = {};
+function readTokens() {
+  const cs = getComputedStyle(document.documentElement);
+  for (const k of ['paper', 'ink', 'ink-soft', 'rule', 'accent', 'brass', 'steel', 'pcb', 'change', 'ghost']) T[k] = new THREE.Color(cs.getPropertyValue('--' + k).trim() || '#000');
+  T.dark = T.paper.r + T.paper.g + T.paper.b < 1.2;
+}
+const color = v => !v ? null : v.startsWith('#') ? new THREE.Color(v) : (T[v] || T.ink).clone();
+
+// ---------- renderer ----------
+const canvas = $('view');
+const renderer = new THREE.WebGLRenderer({canvas, antialias: true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const scene = new THREE.Scene();
+const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, -20000, 20000);
+const UP = M.up || [0, 0, 1];
+camera.up.set(...UP);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true; controls.dampingFactor = 0.12; controls.screenSpacePanning = true;
+controls.minZoom = 0.02; controls.maxZoom = 80;
+const resolution = new THREE.Vector2(1, 1);
+const lineMats = new Map();
+function lineMat(c, width) {
+  const key = c.getHexString() + width;
+  let m = lineMats.get(key);
+  if (!m) { m = new LineMaterial({color: c, linewidth: width, resolution}); lineMats.set(key, m); }
+  return m;
+}
+async function unpack() {
+  const raw = atob(window.MANUAL_MODEL.bin), bytes = new Uint8Array(raw.length);
+  for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+  return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+}
+function buildPart(p, buf) {
+  const pos = new Float32Array(buf, p.pos[0], p.pos[1]);
+  const idx = new Uint32Array(buf, p.idx[0], p.idx[1]);
+  const seg = new Float32Array(buf, p.seg[0], p.seg[1]);
+  const geom = new THREE.BufferGeometry();
+  geom.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geom.setIndex(new THREE.BufferAttribute(idx, 1));
+  geom.computeBoundingSphere();
+  const group = new THREE.Group(); group.visible = false;
+  const face = new THREE.MeshBasicMaterial({color: 0xffffff, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1});
+  const mesh = new THREE.Mesh(geom, face); mesh.userData.id = p.id; group.add(mesh);
+  const eg = new LineSegmentsGeometry(); eg.setPositions(seg.length ? seg : new Float32Array(6));
+  const edges = new LineSegments2(eg, lineMat(new THREE.Color(0), 1)); edges.frustumCulled = false; group.add(edges);
+  // Outline candidates: edges shared by two smoothly joined triangles. One is drawn when one
+  // triangle faces the camera and the other faces away (orthographic view: direction only).
+  const nt = idx.length / 3, n = new Float32Array(nt * 3);
+  for (let t = 0; t < nt; t++) {
+    const a = idx[3 * t] * 3, b = idx[3 * t + 1] * 3, c = idx[3 * t + 2] * 3;
+    const ux = pos[b] - pos[a], uy = pos[b + 1] - pos[a + 1], uz = pos[b + 2] - pos[a + 2];
+    const wx = pos[c] - pos[a], wy = pos[c + 1] - pos[a + 1], wz = pos[c + 2] - pos[a + 2];
+    const x = uy * wz - uz * wy, y = uz * wx - ux * wz, z = ux * wy - uy * wx, l = Math.hypot(x, y, z) || 1;
+    n[3 * t] = x / l; n[3 * t + 1] = y / l; n[3 * t + 2] = z / l;
+  }
+  const nv = pos.length / 3, seen = new Map(), cand = [];
+  for (let t = 0; t < nt; t++) for (let j = 0; j < 3; j++) {
+    const a = idx[3 * t + j], b = idx[3 * t + (j + 1) % 3], k = Math.min(a, b) * nv + Math.max(a, b);
+    const f = seen.get(k);
+    if (f === undefined) seen.set(k, t);
+    else if (f >= 0) {
+      if (n[3 * f] * n[3 * t] + n[3 * f + 1] * n[3 * t + 1] + n[3 * f + 2] * n[3 * t + 2] > 0.85) cand.push(a, b, f, t);
+      seen.set(k, -1);
+    }
+  }
+  const nc = cand.length / 4, cP = new Float32Array(nc * 6), cN = new Float32Array(nc * 6);
+  for (let i = 0; i < nc; i++) {
+    const a = cand[4 * i] * 3, b = cand[4 * i + 1] * 3, f = cand[4 * i + 2] * 3, t = cand[4 * i + 3] * 3;
+    cP.set([pos[a], pos[a + 1], pos[a + 2], pos[b], pos[b + 1], pos[b + 2]], 6 * i);
+    cN.set([n[f], n[f + 1], n[f + 2], n[t], n[t + 1], n[t + 2]], 6 * i);
+  }
+  const sg = new LineSegmentsGeometry(); sg.setPositions(new Float32Array(Math.max(1, nc) * 6)); sg.instanceCount = 0;
+  const sil = new LineSegments2(sg, lineMat(new THREE.Color(0), 1)); sil.frustumCulled = false; group.add(sil);
+  scene.add(group);
+  const box = new THREE.Box3(new THREE.Vector3(...p.box[0]), new THREE.Vector3(...p.box[1]));
+  return {...p, base: p.variantOf || p.id, group, mesh, face, edges, sil, sg, cP, cN, nc, box, offset: new THREE.Vector3(), visible: false, silDir: null};
+}
+let parts = [], byId = new Map(), variants = new Map();
+let lastDir = new THREE.Vector3();
+function updateOutlines(force) {
+  const d = new THREE.Vector3().subVectors(camera.position, controls.target).normalize();
+  const moved = force || d.dot(lastDir) < 0.999995;
+  if (moved) lastDir.copy(d);
+  for (const p of parts) {
+    if (!p.visible || (!moved && p.silDir)) continue;
+    const buf = p.sg.attributes.instanceStart.data, arr = buf.array, P = p.cP, N = p.cN;
+    let k = 0;
+    for (let i = 0, o = 0; i < p.nc; i++, o += 6) {
+      const s1 = N[o] * d.x + N[o + 1] * d.y + N[o + 2] * d.z, s2 = N[o + 3] * d.x + N[o + 4] * d.y + N[o + 5] * d.z;
+      if ((s1 > 0) !== (s2 > 0)) { arr.set(P.subarray(o, o + 6), k * 6); k++; }
+    }
+    p.sg.instanceCount = k; buf.needsUpdate = true; p.silDir = true;
+  }
+}
+
+// ---------- variants ----------
+const enabled = p => cond(p.when);
+// The enabled member of a part's variant family (base id or any id of the family).
+function resolve(id) {
+  const p = byId.get(id); if (!p) return id;
+  const fam = variants.get(p.base) || [p.base];
+  return fam.find(x => enabled(byId.get(x))) || id;
+}
+const parentOf = p => p.parent ? resolve(p.parent) : null;
+function installOf(p) {
+  const at = installAt.get(p.base), par = parentOf(p);
+  const host = par && byId.has(par) ? installOf(byId.get(par)) : undefined;
+  if (at === undefined) return host;
+  return p.kind === 'insert' && host !== undefined ? Math.max(at, host) : at;   // inserts appear once their host is fitted
+}
+
+// ---------- timeline ----------
+let installAt = new Map(), stepMovers = [];
+function expandMovers() {
+  // Patterns match base ids ("*" = any run without "@", "|" = or); variants move with their base.
+  stepMovers = steps.map(s => {
+    const out = [];
+    for (const m of s.movers) {
+      const pats = m.ids.split('|').map(x => new RegExp('^' + x.replace(/[.@+?^${}()[\]\\]/g, '\\$&').replace(/\*/g, '[^@]*') + '$'));
+      const order = new Map();
+      for (const p of parts) {
+        if (!pats.some(r => r.test(p.base))) continue;
+        if (!order.has(p.base)) order.set(p.base, order.size);
+        const vec = m.vec ? m.vec : (p.dir || [0, 0, 1]).map(x => x * m.dir);
+        out.push({id: p.id, base: p.base, vec, delay: (m.delay || 0) + (m.stagger || 0) * order.get(p.base)});
+      }
+    }
+    return out;
+  });
+  installAt = new Map();
+  stepMovers.forEach((ms, i) => { for (const m of ms) if (!installAt.has(m.base)) installAt.set(m.base, i); });
+}
+const activeMovers = i => stepMovers[i].filter(m => enabled(byId.get(m.id)));
+const duration = i => { const ms = activeMovers(i); return ms.length ? Math.max(...ms.map(m => m.delay)) + MOVE : 0; };
+const ease = u => u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+
+let mode = 'explore', stepIndex = 0, time = 0, playing = false, explode = 0.8, selected = null, spin = false;
+function visibleSet() {
+  const out = new Set(), s = steps[stepIndex];
+  for (const p of parts) {
+    if (!enabled(p)) continue;
+    if (mode === 'explore') { out.add(p.id); continue; }
+    if (s.only) { if (s.only.includes(p.kind)) out.add(p.id); continue; }
+    if (s.whole) { out.add(p.id); continue; }
+    if (s.bench) {
+      const host = p.kind === 'insert' ? byId.get(parentOf(p))?.base : p.base;
+      if (s.bench.includes(host) || s.bench.includes(p.base)) out.add(p.id);
+      continue;
+    }
+    if (p.kind === 'context') { out.add(p.id); continue; }
+    const at = installOf(p);
+    if (at !== undefined && at <= stepIndex) out.add(p.id);
+  }
+  return out;
+}
+// Explode: each part moves out along its own assembly path; the parts fitted last move first.
+function exploreOffsets(amount) {
+  const own = new Map(), N = Math.max(2, steps.length);
+  for (const [i, ms] of stepMovers.entries()) for (const m of ms) {
+    if (own.has(m.id)) continue;
+    const lag = 0.4 * (1 - i / (N - 1));
+    const k = 1.4 * Math.min(1, Math.max(0, (amount / 1.5 - lag) / (1 - lag)));
+    own.set(m.id, m.vec.map(x => x * k * 1.6));
+  }
+  return own;
+}
+function ownOffsets() {
+  if (mode === 'explore') return exploreOffsets(explode);
+  const s = steps[stepIndex];
+  if (s.explode) return exploreOffsets(s.explode * 1.5);
+  const own = new Map();
+  for (const m of activeMovers(stepIndex)) {
+    const k = 1 - ease(Math.min(1, Math.max(0, (time - m.delay) / MOVE)));
+    if (k > 0) own.set(m.id, m.vec.map(x => x * k));
+  }
+  return own;
+}
+function total(id, own, depth = 0) {
+  const p = byId.get(id), o = own.get(id) || [0, 0, 0], par = parentOf(p);
+  if (!par || !byId.has(par) || depth > 8) return o;
+  const q = total(par, own, depth + 1);
+  return [o[0] + q[0], o[1] + q[1], o[2] + q[2]];
+}
+let dirty = true;
+function applyPose() {
+  const vis = visibleSet(), own = ownOffsets();
+  let changed = false;
+  for (const p of parts) {
+    const v = vis.has(p.id);
+    if (v !== p.visible) { changed = true; p.visible = v; p.group.visible = v; p.silDir = null; }
+    if (v) { p.offset.set(...total(p.id, own)); p.group.position.copy(p.offset); }
+  }
+  if (changed) restyle();
+  updateTrails(own);
+  dirty = true;
+}
+
+// ---------- styling ----------
+const mix = (c, amount) => c.clone().lerp(T.paper, amount);
+function restyle() {
+  const [edgeW, silW] = LW[prefs.lw];
+  const current = new Set(mode === 'steps' ? activeMovers(stepIndex).map(m => m.id) : []);
+  const s = steps[stepIndex];
+  const fadeOn = mode === 'steps' && !s.whole && !s.only && !s.bench && prefs.fade;
+  for (const p of parts) {
+    if (!p.visible) continue;
+    const k = KINDS[p.kind] || KINDS.printed;
+    let ink = color(k.ink) || T.ink;
+    let fill = T.paper;
+    if (k.fill && (prefs.fill || !k.fill.startsWith('#'))) fill = mix(color(k.fill), k.fill.startsWith('#') ? (T.dark ? 0.55 : 0.72) : 0.8);
+    if (fadeOn && k.fade !== false && !current.has(p.id)) { ink = mix(ink, 0.55); fill = mix(fill, 0.5); }
+    if (current.has(p.id) && !['insert', 'bolt'].includes(p.kind)) ink = T.accent;
+    if (selected && selected.has(p.id)) { ink = T.accent; fill = mix(T.accent, 0.75); }
+    p.face.color.copy(fill);
+    const w = k.thin ? 0.8 : 1;
+    p.edges.material = lineMat(ink, edgeW * w);
+    p.sil.material = lineMat(ink, silW * w);
+  }
+  scene.background = T.paper;
+  dirty = true;
+}
+
+// ---------- assembly paths ----------
+const trailGeom = new THREE.BufferGeometry(), trailArr = new Float32Array(1000 * 6);
+trailGeom.setAttribute('position', new THREE.BufferAttribute(trailArr, 3));
+const trailMat = new THREE.LineDashedMaterial({color: 0xd9480f, dashSize: 3, gapSize: 2.2});
+const trails = new THREE.LineSegments(trailGeom, trailMat); trails.frustumCulled = false; scene.add(trails);
+function updateTrails(own) {
+  let n = 0;
+  if (mode === 'steps' && prefs.trails && !steps[stepIndex].explode) {
+    for (const m of activeMovers(stepIndex)) {
+      const p = byId.get(m.id), o = own.get(m.id);
+      if (!p.visible || !o || n >= 1000) continue;
+      const c = p.box.getCenter(new THREE.Vector3()).add(p.offset), end = c.clone().sub(new THREE.Vector3(...o));
+      trailArr.set([c.x, c.y, c.z, end.x, end.y, end.z], n * 6); n++;
+    }
+  }
+  trailGeom.setDrawRange(0, n * 2); trailGeom.attributes.position.needsUpdate = true;
+  trails.computeLineDistances(); if (T.accent) trailMat.color.copy(T.accent);
+  trails.visible = n > 0;
+}
+
+// ---------- camera ----------
+// az/el in degrees around the up axis (Z up: az from +X towards +Y). Y-up models set meta.up = [0,1,0].
+function vectors(az, el) {
+  const a = az * Math.PI / 180, e = el * Math.PI / 180;
+  const zUp = UP[2] === 1;
+  const dir = zUp ? new THREE.Vector3(Math.cos(e) * Math.cos(a), Math.cos(e) * Math.sin(a), Math.sin(e))
+                  : new THREE.Vector3(Math.cos(e) * Math.cos(a), Math.sin(e), -Math.cos(e) * Math.sin(a));
+  const right = new THREE.Vector3().crossVectors(new THREE.Vector3(...UP), dir).normalize();
+  return {dir, right, up: new THREE.Vector3().crossVectors(dir, right)};
+}
+function angles() {
+  const d = new THREE.Vector3().subVectors(camera.position, controls.target).normalize();
+  if (UP[2] === 1) return {az: Math.atan2(d.y, d.x) * 180 / Math.PI, el: Math.asin(Math.max(-1, Math.min(1, d.z))) * 180 / Math.PI};
+  return {az: Math.atan2(-d.z, d.x) * 180 / Math.PI, el: Math.asin(Math.max(-1, Math.min(1, d.y))) * 180 / Math.PI};
+}
+function freeRect() {
+  const W = innerWidth, dock = $('dock').getBoundingClientRect(), rail = $('rail').getBoundingClientRect();
+  const r = {x0: 12, y0: 60, x1: W - 12, y1: rail.top - 8};
+  if (W > 860) r.x0 = dock.right + 12; else r.y1 = dock.top - 8;
+  return r;
+}
+function frame(boxes, az, el) {
+  const {right, up} = vectors(az, el);
+  const box = new THREE.Box3(); for (const b of boxes) box.union(b);
+  if (box.isEmpty()) return null;
+  const c = box.getCenter(new THREE.Vector3());
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  for (let i = 0; i < 8; i++) {
+    const v = new THREE.Vector3(i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z).sub(c);
+    const x = v.dot(right), y = v.dot(up);
+    x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+  }
+  const R = freeRect(), W = innerWidth, H = innerHeight;
+  const zoom = Math.min((R.x1 - R.x0) / Math.max(1e-3, x1 - x0), (R.y1 - R.y0) / Math.max(1e-3, y1 - y0)) * 0.86;
+  const sx = ((R.x0 + R.x1) / 2 - W / 2) / zoom, sy = (H / 2 - (R.y0 + R.y1) / 2) / zoom;
+  const mid = c.clone().add(right.clone().multiplyScalar((x0 + x1) / 2 - sx)).add(up.clone().multiplyScalar((y0 + y1) / 2 - sy));
+  return {target: mid, az, el, zoom};
+}
+let tween = null;
+function moveCamera(goal, instant) {
+  if (!goal) return;
+  if (instant || matchMedia('(prefers-reduced-motion: reduce)').matches) { place(goal); return; }
+  const a = angles();
+  const daz = ((goal.az - a.az + 540) % 360) - 180;
+  tween = {t0: performance.now(), from: {target: controls.target.clone(), az: a.az, el: a.el, zoom: camera.zoom}, to: {...goal, az: a.az + daz}};
+}
+function place({target, az, el, zoom}) {
+  controls.target.copy(target);
+  camera.position.copy(target).addScaledVector(vectors(az, el).dir, 5000);
+  camera.zoom = zoom; camera.updateProjectionMatrix(); controls.update();
+  dirty = true;
+}
+function frameCurrent(instant) {
+  const s = steps[stepIndex];
+  const view = mode === 'explore' ? (M.view || {az: -52, el: 18}) : (s.view || M.view || angles());
+  const vis = parts.filter(p => p.visible);
+  const pick = mode === 'steps' && s.focus ? vis.filter(p => s.focus.includes(p.base)) : vis;
+  const boxes = pick.map(p => p.box.clone().translate(p.offset));
+  // Include where moving parts start, but only up to 60% of the drawing's own size, so a long
+  // travel path cannot shrink the drawing.
+  if (mode === 'steps' && !s.explode && boxes.length) {
+    const core = new THREE.Box3(); for (const b of boxes) core.union(b);
+    const lim = core.getSize(new THREE.Vector3()).length() * 0.6;
+    for (const m of activeMovers(stepIndex)) {
+      const p = byId.get(m.id); if (!p.visible || !pick.includes(p)) continue;
+      const v = new THREE.Vector3(...m.vec); if (v.length() > lim) v.setLength(lim);
+      boxes.push(p.box.clone().translate(v));
+    }
+  }
+  moveCamera(frame(boxes, view.az, view.el), instant);
+}
+
+// ---------- labels ----------
+function project(v) { const p = v.clone().project(camera); return [(p.x + 1) / 2 * innerWidth, (1 - p.y) / 2 * innerHeight]; }
+function drawLabels() {
+  const svg = $('labels'), s = steps[stepIndex];
+  if (mode !== 'steps' || !prefs.labels || !s.callouts || s.stage !== '3d') { svg.innerHTML = ''; return; }
+  const R = freeRect(), placed = [];
+  let out = '';
+  for (const c of on(s.callouts)) {
+    const p = byId.get(resolve(c.part)); if (!p || !p.visible) continue;
+    let at = c.at;
+    for (const [k, v] of Object.entries(c.atIf || {})) if (cond(k)) at = v;
+    const [x, y] = project(new THREE.Vector3(...at).add(p.offset));
+    const left = x > (R.x0 + R.x1) / 2;
+    let lx = left ? x - 70 : x + 70, ly = y - 44;
+    while (placed.some(q => Math.abs(q[0] - lx) < 160 && Math.abs(q[1] - ly) < 22)) ly -= 24;   // avoid stacking
+    placed.push([lx, ly]);
+    out += `<circle cx="${x}" cy="${y}" r="3" fill="none" stroke-width="1.5"/><line x1="${x}" y1="${y}" x2="${lx}" y2="${ly}" stroke-width="1.2"/><text class="halo" x="${lx + (left ? -5 : 5)}" y="${ly - 4}" text-anchor="${left ? 'end' : 'start'}">${esc(c.text)}</text>`;
+  }
+  svg.innerHTML = out;
+}
+
+// ---------- 2D stages ----------
+function renderMap(s) {
+  const D = DATA.diagrams[s.map.diagram], m = s.map;
+  const [nw, nh] = D.node || [150, 44];
+  const ns = id => (m.nodes?.new || []).includes(id) ? 'new' : (m.nodes?.done || []).includes(id) ? 'done' : 'todo';
+  const es = id => (m.new || []).includes(id) ? 'new' : (m.done || []).includes(id) ? 'done' : 'todo';
+  let g = '';
+  for (const [id, label, d, tx, ty, anchorPos, , , when] of D.edges) if (cond(when)) g += `<g class="edge ${es(id)}"><path d="${d}"/><text x="${tx}" y="${ty}" text-anchor="${anchorPos || 'middle'}">${esc(label)}</text></g>`;
+  for (const [id, [label, x, y]] of Object.entries(D.nodes)) g += `<g class="node ${ns(id)}"><rect x="${x - nw / 2}" y="${y - nh / 2}" width="${nw}" height="${nh}" rx="8"/><text x="${x}" y="${y + 5}">${esc(label)}</text></g>`;
+  if (m.measure) { const [, x, y] = D.nodes[m.measure.node]; g += `<g class="meter"><rect x="${x + nw / 2 + 10}" y="${y - 18}" width="92" height="36" rx="6"/><text x="${x + nw / 2 + 56}" y="${y + 5}" text-anchor="middle">${esc(m.measure.text)}</text></g>`; }
+  const warn = STATES[s.state]?.tone === 'warn' || STATES[s.state]?.tone === 'danger';
+  const [w, h] = D.viewBox;
+  return `<div class="sheet"><svg class="map${warn ? ' warn' : ''}" viewBox="0 0 ${w} ${h}" width="${w}" role="img" aria-label="${esc(D.title || 'Wiring map')} for step ${esc(s.num)}">${g}</svg>
+  <div class="legend"><span><i style="border-color:var(--accent)"></i>Added in this step</span><span><i style="border-color:${warn ? 'var(--tone-warn)' : 'var(--ok)'}"></i>${warn ? 'Powered in this step' : 'Done earlier'}</span><span><i style="border-color:var(--ghost);border-top-style:dashed"></i>Not yet</span></div>
+  ${D.caption ? `<div class="cap">${D.caption}</div>` : ''}</div>`;
+}
+let mermaidLib = null, flowSeq = 0;
+async function renderFlow(src, node, host) {
+  try {
+    if (!mermaidLib) { mermaidLib = (await import(MERMAID)).default; }
+    mermaidLib.initialize({startOnLoad: false, securityLevel: 'strict', theme: T.dark ? 'dark' : 'neutral', fontFamily: 'Barlow, Arial, sans-serif'});
+    const {svg} = await mermaidLib.render('flow' + (++flowSeq), src);
+    host.innerHTML = svg;
+    if (node) host.querySelector(`[id^="flowchart-${CSS.escape(node)}-"]`)?.classList.add('hl');
+  } catch (e) { host.innerHTML = `<pre class="muted">${esc(src)}</pre>`; }
+}
+function renderStage() {
+  const s = steps[stepIndex], st = $('stage2d');
+  const flat = mode === 'steps' && s.stage !== '3d';
+  st.hidden = !flat; canvas.style.visibility = flat ? 'hidden' : 'visible';
+  if (!flat) { st.innerHTML = ''; return; }
+  if (s.stage === 'map') st.innerHTML = renderMap(s);
+  else if (s.stage === 'svg') st.innerHTML = `<div class="sheet">${DATA.svgs[s.svg]}${DATA.svgPaths?.[s.svg] ? `<div class="cap">From <a href="${M.repo || ''}${esc(DATA.svgPaths[s.svg])}">${esc(DATA.svgPaths[s.svg])}</a></div>` : ''}</div>`;
+  else {
+    const src = s.mermaid || s.ph.mermaid;
+    if (src && s.stage !== 'card-plain') {
+      st.innerHTML = `<div class="sheet flow"><div class="cap">Phase ${s.phase} at a glance${s.flowNode ? ': this step is outlined' : ''}</div><div id="flow-host"></div></div>`;
+      renderFlow(src, s.flowNode, $('flow-host'));
+    } else {
+      st.innerHTML = `<div class="sheet card"><h3>Phase ${s.phase}</h3><div class="big">${esc(s.phaseTitle)}</div>${s.ph.steps.map(([n, t]) => `<div${n === s.num ? ' style="color:var(--accent);font-weight:600"' : ''}>${esc(n)} · ${esc(t)}</div>`).join('')}</div>`;
+    }
+  }
+}
+
+// ---------- step card ----------
+const ICON = {
+  info: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M5 2v3M11 2v3M3.5 5h9v2.5a4.5 4.5 0 0 1-9 0zM8 12v2.5M2 2l12 12"/></svg>',
+  warn: '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M9.2 1 3 9h4l-1 6 6.5-8.5H8.3z"/></svg>',
+  alt: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="2" width="8" height="7" rx="1"/><path d="M8 9v5M6 4.5h1M9 4.5h1"/></svg>',
+  danger: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 1.5 15 14H1z"/><path d="M8 6v4M8 11.8v.4"/></svg>'
+};
+const ref = ([label, path]) => `<a href="${/^https?:/.test(path) ? '' : (M.repo || '')}${esc(path)}" target="_blank" rel="noopener">${esc(label)}</a>`;
+function checks(id) { return prefs.checks[id] || (prefs.checks[id] = {}); }
+function checkbox(stepId, key, label) {
+  const done = !!checks(stepId)[key];
+  return `<label class="check${done ? ' done' : ''}"><input type="checkbox" data-check="${esc(stepId)}|${esc(key)}"${done ? ' checked' : ''}>${label === null ? '' : `<span>${label}</span>`}</label>`;
+}
+function stepLink(num) { const i = steps.findIndex(s => s.num === num); return i >= 0 ? `<a href="#${steps[i].id}">Step ${num}</a>` : `Step ${num}`; }
+const NOTE = {warn: 'Careful', caution: 'Caution', important: 'Important', tip: 'Tip', note: 'Note', variant: 'Your build'};
+const kindColor = k => { const c = (KINDS[k] || {}).ink; return !c || c === 'ink' ? 'var(--accent)' : c.startsWith('#') ? c : `var(--${c})`; };
+
+function renderCard() {
+  const s = steps[stepIndex], body = $('step-body');
+  let h = `<div class="eyebrow"><span><b>Phase ${s.phase}</b> · ${esc(s.phaseTitle)}</span><span>${outline.findIndex(o => o.num === s.num) + 1} / ${outline.length}</span></div>`;
+  h += `<h2>${esc(s.num)} · ${esc(s.title)}</h2>`;
+  const chips = [];
+  if (s.state && STATES[s.state]) { const st = STATES[s.state]; chips.push(`<span class="state ${st.tone}">${ICON[st.tone] || ''}${esc(st.label)}</span>`); }
+  for (const w of s.wires || []) chips.push(`<span class="wire">${esc(w)}</span>`);
+  if (chips.length) h += `<div class="chips">${chips.join('')}</div>`;
+  if (s.finale) h += `<div class="finale"><b>${esc(s.finaleTitle || 'Build complete')}</b><span>${parts.filter(enabled).length} parts in the drawing</span></div>`;
+  const note = n => `<div class="callout ${n.k}"><b>${esc(n.title || NOTE[n.k] || '')}</b><span>${n.t}</span></div>`;
+  for (const n of on(s.notes)) if (n.first) h += note(n);   // a warning that must be read before the action
+  for (const t of on(s.text)) h += `<p>${txt(t)}</p>`;
+  const list = on(s.list);
+  if (list.length) h += `<ol class="do">${list.map(t => `<li><span>${txt(t)}</span></li>`).join('')}</ol>`;
+  if (s.table) h += `<div class="tablewrap"><table><thead><tr>${s.table.head.map(x => `<th>${x}</th>`).join('')}</tr></thead><tbody>${on(s.table.rows).map(r => `<tr>${(Array.isArray(r) ? r : r.cells).map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  for (const d of on(s.decisions)) {
+    const cur = prefs.opt[d.key], res = d.options.find(o => o.value === cur);
+    h += `<div class="decision"><div class="q">${esc(d.q)}</div><div class="opts">${d.options.map(o => `<button type="button" class="opt" data-decide="${esc(d.key)}" data-value="${esc(o.value)}" aria-pressed="${o.value === cur}">${esc(o.label)}</button>`).join('')}</div><div class="res">${res ? esc(res.result) : ''} ${d.ref ? ref(d.ref) : ''}</div></div>`;
+  }
+  const cl = (s.checklist || []).map((t, i) => [t, i]).filter(([t]) => keep(t));
+  if (cl.length) h += `<div style="display:grid;gap:7px">${cl.map(([t, i]) => checkbox(s.id, 'c' + i, txt(t))).join('')}</div>`;
+  for (const n of on(s.notes)) if (!n.first) h += note(n);
+  const counts = new Map();
+  for (const m of activeMovers(stepIndex)) { const p = byId.get(m.id); const e = counts.get(p.name) || {n: 0, p}; e.n++; counts.set(p.name, e); }
+  for (const x of on(s.extras)) counts.set(x.name, {n: x.qty, extra: true});
+  if (counts.size) h += `<div class="items"><h3>In this step</h3><ul>${[...counts].map(([k, e]) => `<li><span class="qty">${e.n}×</span><span class="sw" style="background:${e.p ? kindColor(e.p.kind) : 'transparent'};${e.extra ? 'border:1px dashed var(--ink-soft)' : ''}"></span><span>${esc(k)}${e.p?.approx ? ' ≈' : ''}</span>${e.extra ? '<span class="flag" title="In the parts list, not in the drawing">not drawn</span>' : ''}</li>`).join('')}</ul></div>`;
+  if (s.gate) {
+    const g = s.gate;
+    let rows = '', totalN = 0, done = 0;
+    const gr = (g.rows || []).map((r, i) => [r, i]).filter(([r]) => keep(r));
+    if (gr.length) {
+      totalN = gr.length; done = gr.filter(([, i]) => checks(s.id)['g' + i]).length;
+      rows = `<div class="tablewrap"><table><thead><tr><th></th>${g.head.map(x => `<th>${x}</th>`).join('')}</tr></thead><tbody>${gr.map(([r, i]) => `<tr><td>${checkbox(s.id, 'g' + i, null)}</td>${(Array.isArray(r) ? r : r.cells).map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+    } else if (g.fromChecklist) { totalN = cl.length; done = cl.filter(([, i]) => checks(s.id)['c' + i]).length; }
+    else { totalN = 1; done = checks(s.id).g0 ? 1 : 0; rows = checkbox(s.id, 'g0', 'It passes'); }
+    const pass = totalN && done === totalN;
+    h += `<div class="gate${pass ? ' pass' : ''}"><div class="gate-head"><b>${esc(g.title || 'Gate')}</b><span class="pill">${pass ? 'Passed' : `${done} / ${totalN} checked`}</span></div><p>${g.text}</p>${rows}${g.fail ? `<p class="fail">If it fails: ${g.fail}</p>` : ''}${g.back ? `<p class="fail">If it fails: go back to ${stepLink(g.back)}.</p>` : ''}</div>`;
+  }
+  if (s.refs) h += `<div class="refs"><span>Details</span>${s.refs.map(ref).join('')}</div>`;
+  body.innerHTML = h;
+  // Inline links in step text are repo-relative (like refs) or step anchors.
+  for (const a of body.querySelectorAll('a[href]')) {
+    const href = a.getAttribute('href');
+    if (!/^(#|https?:|mailto:)/.test(href)) { a.href = (M.repo || '') + href; a.target = '_blank'; a.rel = 'noopener'; }
+  }
+  $('count').textContent = `${s.num} · ${stepIndex + 1} of ${steps.length}`;
+  $('prev').disabled = stepIndex === 0; $('next').disabled = stepIndex === steps.length - 1;
+  renderRail();
+}
+function renderRail() {
+  const cur = mode === 'steps' ? steps[stepIndex].num : null, curOl = cur ? outline.findIndex(o => o.num === cur) : -1;
+  $('phases').innerHTML = DATA.phases.map(ph => `<div class="phase"><div class="phase-name"><b>${ph.n}</b> ${esc(ph.short || ph.title.split(':')[0])}</div><div class="ticks">${ph.steps.map(([num, title]) => {
+    const i = steps.findIndex(s => s.num === num), olI = outline.findIndex(o => o.num === num);
+    const tone = i >= 0 ? STATES[steps[i].state]?.tone : '';
+    const cls = ['tick', num === cur ? 'on' : '', olI < curOl && i >= 0 ? 'done' : '', tone === 'warn' || tone === 'danger' ? tone : ''].join(' ');
+    return `<button type="button" class="${cls}" ${i >= 0 ? `data-step="${i}"` : 'disabled'} title="${esc(num + ' ' + title)}${i >= 0 ? '' : ' (not written yet)'}">${num}</button>`;
+  }).join('')}</div></div>`).join('');
+  $('phases').querySelector('.on')?.scrollIntoView({block: 'nearest', inline: 'center'});
+}
+function updateScrub() {
+  const d = duration(stepIndex);
+  $('scrub').value = d ? Math.round(Math.min(1, time / d) * 1000) : 1000;
+  $('scrub').disabled = !d || mode !== 'steps';
+  $('play').classList.toggle('playing', playing); $('play').setAttribute('aria-label', playing ? 'Pause' : 'Play');
+}
+function goStep(i, opts = {}) {
+  mode = 'steps'; document.body.dataset.mode = 'steps';
+  stepIndex = Math.max(0, Math.min(steps.length - 1, i)); selected = null;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  time = reduce ? 1e9 : 0; playing = !reduce && duration(stepIndex) > 0;
+  spin = !!steps[stepIndex].finale && !reduce;
+  applyPose(); restyle(); renderCard(); renderStage(); renderParts();
+  if (prefs.follow || opts.frame) frameCurrent(opts.instant);
+  if (location.hash.slice(1) !== steps[stepIndex].id) history.replaceState(null, '', '#' + steps[stepIndex].id);
+  updateScrub();
+}
+function goExplore(instant) {
+  mode = 'explore'; document.body.dataset.mode = 'explore'; selected = null; spin = false; playing = false;
+  applyPose(); restyle(); renderStage(); renderRail(); renderParts();
+  $('count').textContent = 'Overview';
+  frameCurrent(instant);
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+  updateScrub();
+}
+
+// ---------- parts panel ----------
+function renderParts() {
+  const groups = new Map();
+  for (const p of parts) {
+    if (!enabled(p)) continue;
+    const g = (KINDS[p.kind] || KINDS.printed).label;
+    if (!groups.has(g)) groups.set(g, new Map());
+    const m = groups.get(g), e = m.get(p.name) || {ids: [], approx: p.approx}; e.ids.push(p.id); m.set(p.name, e);
+  }
+  $('plist').innerHTML = [...groups].map(([g, m]) => `<div><h3>${esc(g)}</h3>${[...m].map(([name, e]) => `<button type="button" data-ids="${e.ids.join(',')}" aria-pressed="${!!selected && e.ids.every(id => selected.has(id))}"><span>${esc(name)}${e.approx ? ' ≈' : ''}</span><span class="n">${e.ids.length}×</span></button>`).join('')}</div>`).join('');
+}
+function select(ids) {
+  selected = ids ? new Set(ids) : null;
+  const d = $('pick-detail');
+  if (selected) {
+    const p = byId.get(ids[0]), at = installAt.get(p.base);
+    d.hidden = false;
+    d.innerHTML = `<div class="callout note"><b>${esc((KINDS[p.kind] || KINDS.printed).label)}</b><span>${esc(p.name)}${p.approx ? ' · stand-in shape' : ''}</span>${at !== undefined ? `<span>Fitted in <a href="#${steps[at].id}">Step ${steps[at].num}</a></span>` : ''}</div>`;
+  } else d.hidden = true;
+  restyle(); renderParts();
+}
+
+// ---------- events ----------
+function togglePanel(name) {
+  for (const el of document.querySelectorAll('.panel')) {
+    const open = el.id === 'panel-' + name && el.hidden;
+    el.hidden = !open;
+    document.querySelector(`[data-panel="${el.id.slice(6)}"]`)?.setAttribute('aria-expanded', String(open));
+  }
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-panel]');
+  if (t) { togglePanel(t.dataset.panel); return; }
+  if (!e.target.closest('.panel')) for (const el of document.querySelectorAll('.panel')) if (!el.hidden) togglePanel(el.id.slice(6));
+  const tick = e.target.closest('[data-step]'); if (tick) goStep(+tick.dataset.step);
+  const dec = e.target.closest('[data-decide], [data-opt]');
+  if (dec) { const k = dec.dataset.decide || dec.dataset.opt; prefs.opt[k] = dec.dataset.value; save(); configChanged(); }
+  const pb = e.target.closest('#plist [data-ids]'); if (pb) { const ids = pb.dataset.ids.split(','); select(selected && ids.every(i => selected.has(i)) ? null : ids); }
+});
+document.addEventListener('change', e => {
+  const c = e.target.closest('[data-check]');
+  if (c) { const [id, k] = c.dataset.check.split('|'); checks(id)[k] = c.checked; save(); renderCard(); }
+});
+function configChanged() {
+  syncControls(); applyPose(); restyle();
+  if (mode === 'steps') { renderCard(); renderStage(); }
+  renderParts(); frameCurrent();
+}
+function renderOptions() {
+  $('options').innerHTML = (DATA.options || []).map(o => `<div class="row"><div>${esc(o.label)}${o.hint ? `<small>${esc(o.hint)}</small>` : ''}</div><div class="seg" role="group" aria-label="${esc(o.label)}">${o.values.map(([v, l]) => `<button type="button" data-opt="${esc(o.key)}" data-value="${esc(v)}">${esc(l)}</button>`).join('')}</div></div>`).join('');
+  $('config-btn').hidden = !(DATA.options || []).length;
+}
+function syncControls() {
+  for (const b of document.querySelectorAll('[data-opt]')) b.setAttribute('aria-pressed', String(prefs.opt[b.dataset.opt] === b.dataset.value));
+  for (const b of document.querySelectorAll('[data-lw]')) b.setAttribute('aria-pressed', String(b.dataset.lw === prefs.lw));
+  for (const k of ['fill', 'fade', 'trails', 'labels', 'follow']) $('opt-' + k).checked = prefs[k];
+}
+for (const b of document.querySelectorAll('[data-lw]')) b.onclick = () => { prefs.lw = b.dataset.lw; save(); syncControls(); restyle(); };
+for (const k of ['fill', 'fade', 'trails', 'labels', 'follow']) $('opt-' + k).onchange = e => { prefs[k] = e.target.checked; save(); restyle(); applyPose(); drawLabels(); };
+$('reset-checks').onclick = () => { prefs.checks = {}; save(); if (mode === 'steps') renderCard(); };
+$('start').onclick = () => goStep(0);
+$('overview').onclick = () => goExplore();
+$('prev').onclick = () => goStep(stepIndex - 1);
+$('next').onclick = () => goStep(stepIndex + 1);
+$('play').onclick = () => {
+  if (mode !== 'steps') return;
+  if (playing) playing = false; else { if (time >= duration(stepIndex)) time = 0; playing = duration(stepIndex) > 0; }
+  updateScrub();
+};
+$('scrub').oninput = e => { playing = false; time = e.target.value / 1000 * duration(stepIndex); applyPose(); updateScrub(); };
+$('explode').oninput = e => { explode = e.target.value / 100; $('explode-val').textContent = e.target.value + '%'; applyPose(); };
+$('explode').onchange = () => frameCurrent();
+document.addEventListener('keydown', e => {
+  if (e.target.matches('input, textarea')) return;
+  if (e.key === 'Escape') { for (const el of document.querySelectorAll('.panel')) if (!el.hidden) togglePanel(el.id.slice(6)); select(null); }
+  if (mode !== 'steps') return;
+  if (e.key === 'ArrowRight') goStep(stepIndex + 1);
+  if (e.key === 'ArrowLeft') goStep(stepIndex - 1);
+  if (e.key === ' ') { e.preventDefault(); $('play').click(); }
+});
+addEventListener('hashchange', () => { const i = stepById.get(location.hash.slice(1)); if (i !== undefined && (mode !== 'steps' || i !== stepIndex)) goStep(i); else if (!location.hash && mode === 'steps') goExplore(); });
+const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
+let down = null;
+canvas.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; spin = false; tween = null; });
+canvas.addEventListener('pointerup', e => {
+  if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 4) { down = null; return; }
+  down = null;
+  ptr.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+  ray.setFromCamera(ptr, camera);
+  const hit = ray.intersectObjects(parts.filter(p => p.visible).map(p => p.mesh), false)[0];
+  const tip = $('tip');
+  if (!hit) { tip.hidden = true; select(null); return; }
+  const p = byId.get(hit.object.userData.id), at = installAt.get(p.base);
+  tip.innerHTML = `<b>${esc(p.name)}${p.approx ? ' ≈' : ''}</b><small>${esc((KINDS[p.kind] || KINDS.printed).label)}${at !== undefined ? ` · fitted in Step ${steps[at].num}` : ''}</small>`;
+  tip.hidden = false;
+  tip.style.left = Math.min(innerWidth - 270, e.clientX + 12) + 'px'; tip.style.top = (e.clientY + 12) + 'px';
+  select([p.id]);
+});
+controls.addEventListener('change', () => { dirty = true; });
+const reTheme = () => { readTokens(); restyle(); applyPose(); if (mode === 'steps' && steps[stepIndex].stage !== '3d') renderStage(); };
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', reTheme);
+new MutationObserver(reTheme).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
+
+// ---------- loop ----------
+let last = performance.now();
+function resize() {
+  const W = innerWidth, H = innerHeight;
+  renderer.setSize(W, H, false);
+  camera.left = -W / 2; camera.right = W / 2; camera.top = H / 2; camera.bottom = -H / 2; camera.updateProjectionMatrix();
+  resolution.set(W * renderer.getPixelRatio(), H * renderer.getPixelRatio());
+  for (const m of lineMats.values()) m.resolution.copy(resolution);
+  dirty = true;
+}
+let rt; addEventListener('resize', () => { resize(); clearTimeout(rt); rt = setTimeout(() => frameCurrent(true), 150); });
+function loop(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (tween) {
+    const u = Math.min(1, (now - tween.t0) / 700), k = ease(u), f = tween.from, t = tween.to;
+    place({target: f.target.clone().lerp(t.target, k), az: f.az + (t.az - f.az) * k, el: f.el + (t.el - f.el) * k, zoom: f.zoom + (t.zoom - f.zoom) * k});
+    if (u >= 1) tween = null;
+  }
+  if (playing) { time += dt; if (time >= duration(stepIndex)) { time = duration(stepIndex); playing = false; } applyPose(); updateScrub(); }
+  if (spin && !tween) { const a = angles(); place({target: controls.target.clone(), az: a.az + 10 * dt, el: a.el, zoom: camera.zoom}); }
+  controls.update();
+  if (dirty) { updateOutlines(); for (const m of lineMats.values()) m.resolution.copy(resolution); renderer.render(scene, camera); drawLabels(); dirty = false; }
+  requestAnimationFrame(loop);
+}
+async function boot() {
+  readTokens();
+  $('brand-title').textContent = M.title; $('brand-sub').textContent = M.subtitle || ''; $('load-title').textContent = M.title;
+  if (M.tag) { $('brand-tag').hidden = false; $('brand-tag').textContent = M.tag; }
+  $('ov-title').textContent = M.overview?.title || M.title;
+  $('ov-text').innerHTML = M.overview?.text || '';
+  $('ov-note').innerHTML = M.overview?.note || '';
+  $('ov-count').textContent = steps.length < outline.length ? `${steps.length} of ${outline.length} steps are written. Steps with a dashed number in the rail are not written yet.` : `${steps.length} steps.`;
+  $('toc').innerHTML = steps.map(s => `<li><a href="#${s.id}"><b>${s.num}</b><span>${esc(s.title)}</span></a></li>`).join('');
+  renderOptions(); syncControls();
+  $('load-state').textContent = 'Unpacking the model…';
+  const buf = await unpack();
+  $('load-state').textContent = 'Drawing the lines…';
+  await new Promise(r => setTimeout(r, 16));
+  parts = META.parts.map(p => buildPart(p, buf));
+  byId = new Map(parts.map(p => [p.id, p]));
+  variants = new Map();
+  for (const p of parts) { if (!variants.has(p.base)) variants.set(p.base, [p.base]); if (p.id !== p.base) variants.get(p.base).push(p.id); }
+  expandMovers();
+  resize();
+  const i = stepById.get(location.hash.slice(1));
+  if (i !== undefined) goStep(i, {instant: true, frame: true}); else goExplore(true);
+  $('loading').hidden = true;
+  requestAnimationFrame(loop);
+}
+boot().catch(err => { $('load-state').textContent = 'The drawing could not load: ' + err.message; console.error(err); });
+</script>
+</body>
+</html>

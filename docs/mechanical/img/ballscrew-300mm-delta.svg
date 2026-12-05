@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 620" width="900" height="620" font-family="Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#e8833a"/></marker>
+    <pattern id="thread" width="8" height="42" patternUnits="userSpaceOnUse"><rect width="8" height="42" fill="#eeeeee"/><line x1="0" y1="42" x2="8" y2="0" stroke="#aaa" stroke-width="0.8"/></pattern>
+    <pattern id="m12" width="5" height="31" patternUnits="userSpaceOnUse"><rect width="5" height="31" fill="#e4e4e4"/><line x1="0" y1="31" x2="5" y2="0" stroke="#aaa" stroke-width="0.6"/></pattern>
+  </defs>
+  <rect width="900" height="620" fill="#ffffff"/>
+  <text x="24" y="30" font-size="17" font-weight="bold" fill="#222">Step 0: extra length from the kit drawing: T = 300 − 65 = 235 mm, Δ = T − 185 = 50 mm</text>
+  <text x="24" y="50" font-size="12" fill="#555">Bare screw, drawn horizontally, roughly to scale. All lengths from SFU1605 ball screw 300mm.jpg; nothing to measure.</text>
+
+  <text x="60" y="84" font-size="12" font-weight="bold" fill="#222">BK12 / motor end</text>
+  <text x="840" y="84" font-size="12" font-weight="bold" fill="#222" text-anchor="end">BF12 end</text>
+
+  <!-- screw -->
+  <rect x="60" y="162" width="39" height="26" fill="#d9d9d9" stroke="#444" stroke-width="1.25"/>
+  <rect x="99" y="159.5" width="36.4" height="31" fill="url(#m12)" stroke="#444" stroke-width="1.25"/>
+  <rect x="135.4" y="159.5" width="64.6" height="31" fill="#d9d9d9" stroke="#444" stroke-width="1.25"/>
+  <rect x="200" y="154" width="611" height="42" fill="url(#thread)" stroke="#444" stroke-width="1.25"/>
+  <rect x="811" y="162" width="29" height="26" fill="#d9d9d9" stroke="#444" stroke-width="1.25"/>
+  <line x1="832" y1="162" x2="832" y2="188" stroke="#222" stroke-width="3"/>
+  <line x1="40" y1="175" x2="860" y2="175" stroke="#888" stroke-width="0.8" stroke-dasharray="10 3 2 3"/>
+
+  <!-- nut: flange d48 x 10 on the BK side, body d28, 42 overall -->
+  <rect x="420" y="112.5" width="26" height="125" fill="#cfe0f6" stroke="#444" stroke-width="1.25"/>
+  <rect x="446" y="138.5" width="83" height="73" fill="#cfe0f6" stroke="#444" stroke-width="1.25"/>
+  <text x="475" y="100" font-size="11.5" fill="#555" text-anchor="middle">SFU1605 nut (stays on the screw)</text>
+
+  <!-- end labels -->
+  <text x="24" y="128" font-size="11.5" fill="#555" text-anchor="start">Ø10 × 15</text>
+  <text x="24" y="143" font-size="11.5" fill="#555" text-anchor="start">to coupler</text>
+  <text x="112" y="104" font-size="11.5" fill="#555" text-anchor="start">Ø12 × 39, BK12 journal</text>
+  <text x="112" y="119" font-size="11.5" fill="#555" text-anchor="start">(M12×1 over the outer 14)</text>
+  <text x="860" y="128" font-size="11.5" fill="#555" text-anchor="end">Ø10 × 11, BF12 bearing seat</text>
+  <text x="860" y="143" font-size="11.5" fill="#555" text-anchor="end">circlip groove 8 from the shoulder</text>
+
+  <!-- T dimension -->
+  <line x1="200" y1="198" x2="200" y2="284" stroke="#e8833a" stroke-width="1" stroke-dasharray="3 3"/>
+  <line x1="811" y1="198" x2="811" y2="284" stroke="#e8833a" stroke-width="1" stroke-dasharray="3 3"/>
+  <line x1="203" y1="276" x2="808" y2="276" stroke="#e8833a" stroke-width="2" marker-start="url(#a)" marker-end="url(#a)"/>
+  <text x="505" y="268" font-size="18" font-weight="bold" fill="#e8833a" text-anchor="middle">T</text>
+  <text x="505" y="302" font-size="12" fill="#222" text-anchor="middle">Ø16 thread, shoulder to shoulder</text>
+  <text x="505" y="319" font-size="12" fill="#555" text-anchor="middle">185 mm on the 250 mm kit, 235 mm on a standard 300 mm kit (T = L − 65)</text>
+
+  <!-- result -->
+  <rect x="40" y="345" width="400" height="112" rx="8" fill="#fdf0e6" stroke="#e8833a" stroke-width="1.5"/>
+  <text x="240" y="378" font-size="20" font-weight="bold" fill="#222" text-anchor="middle">Δ = T − 185 = 50 mm</text>
+  <text x="240" y="403" font-size="12" fill="#222" text-anchor="middle">T = 235 mm on the 300 mm kit, 185 mm on the 250 mm kit</text>
+  <text x="240" y="424" font-size="12" fill="#222" text-anchor="middle">Frame-Top v2 is built for Δ = 50 mm</text>
+  <text x="240" y="444" font-size="11.5" fill="#555" text-anchor="middle">Frame gap: 226.3 mm stock, 276.3 mm in v2</text>
+
+  <rect x="460" y="345" width="400" height="112" rx="8" fill="#f4f6f8" stroke="#888" stroke-width="1.2"/>
+  <text x="660" y="372" font-size="13" font-weight="bold" fill="#222" text-anchor="middle">Why T is all you need</text>
+  <text x="660" y="395" font-size="12" fill="#333" text-anchor="middle">The BK12 clamps against the top shoulder and</text>
+  <text x="660" y="412" font-size="12" fill="#333" text-anchor="middle">the BF12 bearing sits against the bottom one.</text>
+  <text x="660" y="429" font-size="12" fill="#333" text-anchor="middle">Only T changes their distance. Both supports</text>
+  <text x="660" y="446" font-size="12" fill="#333" text-anchor="middle">are the same parts as in the 250 mm kit.</text>
+
+  <rect x="40" y="475" width="820" height="125" rx="8" fill="#f4f6f8" stroke="#888" stroke-width="1.2"/>
+  <text x="450" y="500" font-size="13" font-weight="bold" fill="#222" text-anchor="middle">Tolerance window: the BF12 floats</text>
+  <text x="450" y="523" font-size="12" fill="#333" text-anchor="middle">Its 8 mm bearing slides in a 20 mm housing. With datasheet dimensions the frame can be about 3 mm shorter or 8 mm longer than</text>
+  <text x="450" y="540" font-size="12" fill="#333" text-anchor="middle">the stock-equivalent Δ = 50 and the bearing stays inside the housing (Δ 46.7–58.7 mm), which absorbs the kit's tolerances.</text>
+  <text x="450" y="562" font-size="12" fill="#333" text-anchor="middle">Check on the bench: with the BK12 clamped in its pocket, the BF12 bearing must sit fully inside its housing.</text>
+  <text x="450" y="584" font-size="12" fill="#555" text-anchor="middle">Only for a kit not machined as drawn (thread other than 235 mm): Δ = T − 185 mm, and rebuild Frame-Top v2.</text>
+</svg>

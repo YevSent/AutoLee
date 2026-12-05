@@ -1,0 +1,670 @@
+{
+ "source": "model/freecad/AutoLee-stock-250mm.FCStd, AutoLee-assembly-250-vs-300mm.FCStd, AutoLee-DriverHousing-BuckB.FCStd (placed by model/freecad/build_assembly.py); AutoLee-separate-boxes.FCStd (PSU enclosure, position not defined)",
+ "inputs": [
+  "../build/fc.json.gz"
+ ],
+ "parts": [
+  {
+   "id": "backplane",
+   "name": "Frame – Backplane 36v",
+   "kind": "printed",
+   "from": [
+    {
+     "doc": "stock",
+     "label": "A: Backplane (270"
+    }
+   ]
+  },
+  {
+   "id": "lettering",
+   "name": "Backplane lettering",
+   "kind": "accent",
+   "parent": "backplane",
+   "from": [
+    {
+     "doc": "stock",
+     "label": "A: Backplane lettering"
+    }
+   ]
+  },
+  {
+   "id": "frame-top",
+   "name": "Frame – Top",
+   "kind": "printed",
+   "when": "screw=250",
+   "from": [
+    {
+     "doc": "stock",
+     "label": "A: Frame-Top"
+    }
+   ]
+  },
+  {
+   "id": "frame-top@300",
+   "variantOf": "frame-top",
+   "name": "Frame – Top v2",
+   "kind": "printed",
+   "when": "screw=300",
+   "edges": "crease",
+   "from": [
+    {
+     "doc": "v2",
+     "label": "FT v2: post clamp"
+    },
+    {
+     "doc": "v2",
+     "label": "FT v2: back strip"
+    },
+    {
+     "doc": "v2",
+     "label": "FT v2: arm"
+    }
+   ]
+  },
+  {
+   "id": "frame-top-new",
+   "name": "Frame – Top v2: new material",
+   "kind": "changed",
+   "when": "screw=300",
+   "parent": "frame-top@300",
+   "edges": "crease",
+   "from": [
+    {
+     "doc": "v2",
+     "label": "FT v2: NEW filler"
+    },
+    {
+     "doc": "v2",
+     "label": "FT v2: NEW back column"
+    }
+   ]
+  },
+  {
+   "id": "frame-bottom",
+   "name": "Frame – Bottom",
+   "kind": "printed",
+   "from": [
+    {
+     "doc": "stock",
+     "label": "A: Frame-Bottom"
+    }
+   ]
+  },
+  {
+   "id": "motor-mount",
+   "name": "Motor mount",
+   "kind": "printed",
+   "when": "screw=250",
+   "from": [
+    {
+     "doc": "stock",
+     "label": "A: Motor mount"
+    }
+   ]
+  },
+  {
+   "id": "motor-mount@300",
+   "variantOf": "motor-mount",
+   "name": "Motor mount",
+   "kind": "printed",
+   "when": "screw=300",
+   "from": [
+    {
+     "doc": "v2",
+     "label": "B: Motor mount"
+    }
+   ]
+  },
+  {
+   "id": "display-mount",
+   "name": "Controlpanel mount",
+   "kind": "printed",
+   "when": "screw=250",
+   "from": [
+    {
+     "doc": "stock",
+     "label": "A: Display mount"
+    }
+   ]
+  },
+  {
+   "id": "display-mount@300",
+   "variantOf": "display-mount",
+   "name": "Controlpanel mount",
+   "kind": "printed",
+   "when": "screw=300",
+   "from": [
+    {
+     "doc": "v2",
+     "label": "B: Display mount"
+    }
+   ]
+  },
+  {
+   "id": "sled-top",
+   "name": "Sled – top",
+   "kind": "printed",
+   "from": [
+    {
+     "doc": "stock",
+     "label": "A: Sled top"
+    }
+   ]
+  },
+  {
+   "id": "sled-bottom",
+   "name": "Sled – bottom",
+   "kind": "printed",
+   "from": [
+    {
+     "doc": "stock",
+     "label": "A: Sled bottom"
+    }
+   ]
+  },
+  {
+   "id": "driver-housing",
+   "name": "DriverHousing 36v + Buck B bosses",
+   "kind": "printed",
+   "from": [
+    {
+     "doc": "dhb",
+     "label": "Driver housing 36v + Buck B bosses - single printable solid",
+     "match": "exact"
+    }
+   ]
+  },
+  {
+   "id": "housing-lid",
+   "name": "DriverHousingLid 36v",
+   "kind": "printed",
+   "from": [
+    {
+     "doc": "stock",
+     "label": "A: Driver housing lid"
+    }
+   ]
+  },
+  {
+   "id": "estop-housing",
+   "name": "E-STOP Housing",
+   "kind": "printed",
+   "from": [
+    {
+     "doc": "stock",
+     "label": "A: E-stop housing"
+    }
+   ],
+   "when": "screw=250"
+  },
+  {
+   "id": "estop-housing@300",
+   "variantOf": "estop-housing",
+   "name": "E-STOP Housing",
+   "kind": "printed",
+   "when": "screw=300",
+   "from": [
+    {
+     "doc": "v2",
+     "label": "B: E-stop housing"
+    }
+   ]
+  },
+  {
+   "id": "psu-enclosure",
+   "name": "36v PSU Enclosure",
+   "kind": "printed",
+   "from": [
+    {
+     "doc": "boxes",
+     "label": "PSU enclosure (position"
+    }
+   ]
+  },
+  {
+   "id": "psu-lid",
+   "name": "36v PSU Enclosure Lid",
+   "kind": "printed",
+   "parent": "psu-enclosure",
+   "from": [
+    {
+     "doc": "boxes",
+     "label": "PSU enclosure lid"
+    }
+   ]
+  },
+  {
+   "id": "press",
+   "name": "Lee APP guide posts",
+   "kind": "context",
+   "approx": true,
+   "from": [
+    {
+     "doc": "stock",
+     "label": "A: Lee APP guide post"
+    }
+   ]
+  },
+  {
+   "id": "bk12",
+   "name": "BK12 fixed support",
+   "kind": "hardware",
+   "approx": true,
+   "when": "screw=250",
+   "from": [
+    {
+     "doc": "stock",
+     "label": "A: BK12"
+    }
+   ]
+  },
+  {
+   "id": "bk12@300",
+   "variantOf": "bk12",
+   "name": "BK12 fixed support",
+   "kind": "hardware",
+   "approx": true,
+   "when": "screw=300",
+   "from": [
+    {
+     "doc": "v2",
+     "label": "B: BK12"
+    }
+   ]
+  },
+  {
+   "id": "bf12",
+   "name": "BF12 floating support",
+   "kind": "hardware",
+   "approx": true,
+   "from": [
+    {
+     "doc": "stock",
+     "label": "A: BF12"
+    }
+   ]
+  },
+  {
+   "id": "ballscrew",
+   "name": "Ball screw SFU1605, 250 mm",
+   "kind": "hardware",
+   "approx": true,
+   "when": "screw=250",
+   "from": [
+    {
+     "doc": "stock",
+     "label": "A: Ball screw"
+    }
+   ]
+  },
+  {
+   "id": "ballscrew@300",
+   "variantOf": "ballscrew",
+   "name": "Ball screw SFU1605, 300 mm",
+   "kind": "hardware",
+   "approx": true,
+   "when": "screw=300",
+   "from": [
+    {
+     "doc": "v2",
+     "label": "B: Ball screw"
+    }
+   ]
+  },
+  {
+   "id": "ballnut",
+   "name": "Ball nut",
+   "kind": "hardware",
+   "approx": true,
+   "from": [
+    {
+     "doc": "stock",
+     "label": "A: Ball nut flange"
+    },
+    {
+     "doc": "stock",
+     "label": "A: Ball nut body"
+    }
+   ]
+  },
+  {
+   "id": "nut-bracket",
+   "name": "Ball nut bracket",
+   "kind": "hardware",
+   "approx": true,
+   "from": [
+    {
+     "doc": "stock",
+     "label": "A: Ball nut bracket"
+    }
+   ]
+  },
+  {
+   "id": "coupler",
+   "name": "Coupler 8 → 10 mm",
+   "kind": "hardware",
+   "approx": true,
+   "when": "screw=250",
+   "from": [
+    {
+     "doc": "stock",
+     "label": "A: Coupler"
+    }
+   ]
+  },
+  {
+   "id": "coupler@300",
+   "variantOf": "coupler",
+   "name": "Coupler 8 → 10 mm",
+   "kind": "hardware",
+   "approx": true,
+   "when": "screw=300",
+   "from": [
+    {
+     "doc": "v2",
+     "label": "B: Coupler"
+    }
+   ]
+  },
+  {
+   "id": "motor",
+   "name": "NEMA 23 stepper motor",
+   "kind": "hardware",
+   "approx": true,
+   "when": "screw=250",
+   "from": [
+    {
+     "doc": "stock",
+     "label": "A: NEMA 23"
+    },
+    {
+     "doc": "stock",
+     "label": "A: Motor shaft"
+    }
+   ]
+  },
+  {
+   "id": "motor@300",
+   "variantOf": "motor",
+   "name": "NEMA 23 stepper motor",
+   "kind": "hardware",
+   "approx": true,
+   "when": "screw=300",
+   "from": [
+    {
+     "doc": "v2",
+     "label": "B: NEMA 23"
+    },
+    {
+     "doc": "v2",
+     "label": "B: Motor shaft"
+    }
+   ]
+  },
+  {
+   "id": "bolt-backplane",
+   "name": "M4 × 16 bolt",
+   "kind": "bolt",
+   "dir": [
+    0,
+    1,
+    0
+   ],
+   "shapes": [
+    [
+     "bolt",
+     "y",
+     [
+      0,
+      0,
+      0
+     ],
+     56.5,
+     1,
+     4,
+     16,
+     7,
+     4
+    ]
+   ],
+   "copies": [
+    [
+     -20.25,
+     0,
+     34
+    ],
+    [
+     20.25,
+     0,
+     34
+    ],
+    [
+     -20.25,
+     0,
+     49
+    ],
+    [
+     20.25,
+     0,
+     49
+    ],
+    [
+     -20.25,
+     0,
+     -177.5
+    ],
+    [
+     20.25,
+     0,
+     -177.5
+    ],
+    [
+     -20.25,
+     0,
+     -201
+    ],
+    [
+     20.25,
+     0,
+     -201
+    ]
+   ]
+  },
+  {
+   "id": "bolt-housing",
+   "name": "M3 × 10 bolt",
+   "kind": "bolt",
+   "dir": [
+    0,
+    1,
+    0
+   ],
+   "shapes": [
+    [
+     "bolt",
+     "y",
+     [
+      0,
+      0,
+      -70.5
+     ],
+     61.5,
+     1,
+     3,
+     10,
+     5.5,
+     3
+    ]
+   ]
+  },
+  {
+   "id": "bolt-lid-r",
+   "name": "M3 × 10 bolt",
+   "kind": "bolt",
+   "dir": [
+    1,
+    0,
+    0
+   ],
+   "shapes": [
+    [
+     "bolt",
+     "x",
+     [
+      0,
+      66.8,
+      -71
+     ],
+     31.2,
+     1,
+     3,
+     10,
+     5.5,
+     3
+    ]
+   ]
+  },
+  {
+   "id": "bolt-lid-l",
+   "name": "M3 × 10 bolt",
+   "kind": "bolt",
+   "dir": [
+    -1,
+    0,
+    0
+   ],
+   "shapes": [
+    [
+     "bolt",
+     "x",
+     [
+      0,
+      66.8,
+      -71
+     ],
+     -31.2,
+     -1,
+     3,
+     10,
+     5.5,
+     3
+    ]
+   ]
+  },
+  {
+   "id": "tmc",
+   "name": "BTT TMC5160T Plus",
+   "kind": "electronics",
+   "approx": true,
+   "from": [
+    {
+     "doc": "stock",
+     "label": "A: TMC5160T Plus driver"
+    }
+   ]
+  },
+  {
+   "id": "buck-a",
+   "name": "Buck A · LM2596HVS (36 → 24 V)",
+   "kind": "electronics",
+   "approx": true,
+   "from": [
+    {
+     "doc": "stock",
+     "label": "A: Buck A "
+    }
+   ]
+  },
+  {
+   "id": "buck-b",
+   "name": "Buck B · LM2596S (24 → 5 V)",
+   "kind": "electronics",
+   "approx": true,
+   "from": [
+    {
+     "doc": "stock",
+     "label": "A: Buck B "
+    }
+   ]
+  },
+  {
+   "id": "fan",
+   "name": "Fan 40 × 40 × 20 mm, 24 V",
+   "kind": "electronics",
+   "approx": true,
+   "from": [
+    {
+     "doc": "stock",
+     "label": "A: Fan 40x40x20"
+    }
+   ]
+  }
+ ],
+ "inserts": {
+  "hosts": [
+   "frame-top",
+   "frame-bottom",
+   "motor-mount",
+   "backplane",
+   "driver-housing"
+  ],
+  "sizes": [
+   {
+    "size": "M3",
+    "r": [
+     2.0,
+     2.25
+    ],
+    "length": 5
+   },
+   {
+    "size": "M4",
+    "r": [
+     2.75,
+     3.0
+    ],
+    "length": 6
+   },
+   {
+    "size": "M5",
+    "r": [
+     3.25,
+     3.25
+    ],
+    "length": 7
+   }
+  ],
+  "require_floor": true,
+  "variants": [
+   {
+    "host": "frame-top",
+    "to": "frame-top@300",
+    "when": "screw=300",
+    "shift": [
+     0,
+     0,
+     50
+    ],
+    "except": {
+     "axis": "y",
+     "r": 2.75
+    }
+   },
+   {
+    "host": "motor-mount",
+    "to": "motor-mount@300",
+    "when": "screw=300",
+    "shift": [
+     0,
+     0,
+     50
+    ]
+   }
+  ],
+  "expect": {
+   "M4": 16,
+   "M5": 8,
+   "M3": 9
+  }
+ }
+}

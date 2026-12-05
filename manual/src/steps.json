@@ -1,0 +1,2739 @@
+{
+ "meta": {
+  "title": "AutoLee",
+  "subtitle": "36 V build manual",
+  "tag": "Beta",
+  "storageKey": "autolee-manual",
+  "repo": "https://github.com/YevSent/AutoLee/blob/main/",
+  "view": {
+   "az": -52,
+   "el": 18
+  },
+  "overview": {
+   "title": "AutoLee on a Lee APP, 36 V",
+   "text": "Every printed part and every heat insert in their places on the press. Drag to turn the drawing, scroll to zoom, and click a part to see its name and the step that fits it.",
+   "note": "Positions come from the repo's FreeCAD assembly. Bought parts and electronics are stand-in shapes, marked ≈."
+  }
+ },
+ "options": [
+  {
+   "key": "screw",
+   "label": "Ball screw kit",
+   "hint": "300 mm needs Frame – Top v2",
+   "values": [
+    [
+     "250",
+     "250 mm"
+    ],
+    [
+     "300",
+     "300 mm"
+    ]
+   ],
+   "default": "250"
+  },
+  {
+   "key": "printer",
+   "label": "Printer",
+   "values": [
+    [
+     "h2s",
+     "H2S"
+    ],
+    [
+     "x2d",
+     "X2D"
+    ]
+   ]
+  },
+  {
+   "key": "fan",
+   "label": "Fan connection",
+   "hint": "Chosen in Step 2.4",
+   "values": [
+    [
+     "header",
+     "Driver FAN header"
+    ],
+    [
+     "bucka",
+     "Soldered to Buck A (fallback)"
+    ]
+   ],
+   "default": "header"
+  }
+ ],
+ "diagrams": {
+  "power": {
+   "title": "Power wiring map",
+   "viewBox": [
+    900,
+    520
+   ],
+   "node": [
+    150,
+    44
+   ],
+   "caption": "Build map: the whole 36 V circuit, with this step's wires highlighted.",
+   "nodes": {
+    "xt": [
+     "XT60 panel",
+     100,
+     70
+    ],
+    "sw": [
+     "ON/OFF",
+     300,
+     70
+    ],
+    "es": [
+     "E-stop NC",
+     500,
+     70
+    ],
+    "hv": [
+     "TMC HVIN",
+     720,
+     70
+    ],
+    "ba": [
+     "Buck A",
+     720,
+     210
+    ],
+    "bb": [
+     "Buck B",
+     720,
+     350
+    ],
+    "tl": [
+     "TMC 12-pin",
+     500,
+     350
+    ],
+    "esp": [
+     "ESP32-C6",
+     260,
+     350
+    ],
+    "mot": [
+     "Motor",
+     300,
+     210
+    ],
+    "tm": [
+     "TMC MOTOR",
+     500,
+     210
+    ],
+    "fan": [
+     "Fan",
+     260,
+     480
+    ],
+    "fh": [
+     "TMC FAN header",
+     500,
+     480
+    ]
+   },
+   "edges": [
+    [
+     "p1",
+     "P1",
+     "M175 70 H225",
+     200,
+     60,
+     null,
+     "xt",
+     "sw"
+    ],
+    [
+     "p2",
+     "P2",
+     "M375 70 H425",
+     400,
+     60,
+     null,
+     "sw",
+     "es"
+    ],
+    [
+     "p3",
+     "P3",
+     "M575 70 H645",
+     610,
+     60,
+     null,
+     "es",
+     "hv"
+    ],
+    [
+     "g1",
+     "G1",
+     "M100 92 V130 H700 V92",
+     400,
+     124,
+     null,
+     "xt",
+     "hv"
+    ],
+    [
+     "p5",
+     "P5 · G3",
+     "M720 92 V188",
+     732,
+     145,
+     "start",
+     "hv",
+     "ba"
+    ],
+    [
+     "p8",
+     "P8 · G6",
+     "M720 232 V328",
+     732,
+     285,
+     "start",
+     "ba",
+     "bb"
+    ],
+    [
+     "s11",
+     "S11",
+     "M645 350 H575",
+     610,
+     340,
+     null,
+     "bb",
+     "tl"
+    ],
+    [
+     "s",
+     "S1–S10 · S12",
+     "M425 350 H335",
+     380,
+     340,
+     null,
+     "tl",
+     "esp"
+    ],
+    [
+     "p9",
+     "P9 · G7",
+     "M720 372 V410 H260 V372",
+     470,
+     404,
+     null,
+     "bb",
+     "esp"
+    ],
+    [
+     "fanw",
+     "plug",
+     "M335 480 H425",
+     380,
+     470,
+     null,
+     "fan",
+     "fh",
+     "fan=header"
+    ],
+    [
+     "m",
+     "M1–M4",
+     "M375 210 H425",
+     400,
+     200,
+     null,
+     "mot",
+     "tm"
+    ],
+    [
+     "fanba",
+     "Fan + · −",
+     "M260 502 V510 H860 V210 H795",
+     812,
+     445,
+     null,
+     "fan",
+     "ba",
+     "fan=bucka"
+    ]
+   ]
+  }
+ },
+ "svgs": {
+  "driver-terminals": "docs/wiring/img/build-driver-terminals.svg",
+  "build-buck-trim": "docs/wiring/img/build-buck-trim.svg",
+  "build-harness-card": "docs/wiring/img/build-harness-card.svg",
+  "build-esp-header": "docs/wiring/img/build-esp-header.svg"
+ },
+ "markdown": {
+  "out": "docs/wiring/build-order.md",
+  "title": "AutoLee build tutorial (36 V version)",
+  "url": "https://yevsent.github.io/AutoLee/manual/",
+  "source": "manual/src/steps.json",
+  "intro": [
+   "This tutorial takes you from a box of parts to a calibrated press in nine phases. For every step it tells you **what to do**, **whether the power is on or off**, and **what to check before you move on**.",
+   "It does not repeat the details. Pinouts, wire tables, part ratings and settings live in the reference docs, and each step links to the one it needs. Keep that doc open next to this one while you work.",
+   "> [!CAUTION]\n> **This machine crushes fingers, and the 36 V version has mains wiring.** Read the safety warning and the mains voltage warning in the main [README](../../README.md) before you start. StallGuard detects stuck brass, not hands.",
+   "**Scope.** This tutorial covers the 36 V build, which is the build the docs describe. On the 24 V version, Phases 4 and 5 are different: use the README's [24 V wiring section](../../README.md#power--24-v-version)."
+  ],
+  "preface": [
+   "## How to read the steps",
+   "Each step starts with a status line like this one:",
+   "**🔌 Unplugged** · Wires: `P1` `P2` · 📖 [cable-schedule.md](cable-schedule.md)",
+   "| Marker | Meaning |\n|---|---|\n| **🔌 Unplugged** | XT60 out, USB out. You can touch anything. |\n| **⚡ Live, 36 V** | The machine is powered. Keep your hands off the wiring and one hand near the E-stop. |\n| **💻 USB only** | The ESP board on its own, powered by a USB cable. |\n| **✅ Gate** | A check that must pass before you continue. If it fails, the phase diagram shows which step to go back to. |\n| 📖 | Where the details live. |",
+   "**Wire IDs:** `P` = positive power, `G` = ground, `S` = logic harness, `M` = motor. Every wire is defined once, in [cable-schedule.md](cable-schedule.md). The net names **J1** (+36 V), **J2** (ground) and **J3** (+24 V) are explained in [terminations.md](terminations.md#nets-j1-j2-j3).",
+   "---",
+   "## The build at a glance",
+   "```mermaid\nflowchart TB\n  P0[\"0 · Plan and order\"] --> P1[\"1 · Print the parts\"]\n  P0 --> P2[\"2 · Bench prep<br/>flash · check parts\"]\n  P1 --> P3[\"3 · Mechanical<br/>assembly\"]\n  P1 --> P4[\"4 · PSU and mains<br/>qualified people only\"]\n  P3 -->|\"screw turns smoothly\"| P5[\"5 · Power electronics<br/>36 → 24 → 5 V\"]\n  P4 -->|\"PSU voltage OK<br/>for Buck A\"| P5\n  P2 -->|\"ESP boots<br/>parts checked\"| P5\n  P5 -->|\"24.0 V · 5.0 V\"| P6[\"6 · Motor, fan,<br/>logic harness\"]\n  P6 -->|\"no shorts\"| P7[\"7 · Power-on and<br/>commissioning\"]\n  P7 -->|\"calibrated<br/>Auto SG set\"| P8[\"8 · Close up\"]\n\n  classDef mains fill:#ffe3e3,stroke:#c92a2a,color:#5c0000\n  classDef live fill:#fff3bf,stroke:#f08c00,color:#5c3d00\n  class P4 mains\n  class P5,P7 live\n```",
+   "Red: mains work. Yellow: phases where the machine gets powered. Phase 2 needs no printed parts, so do it while the printer runs.",
+   "| Phase | You finish with | Gate to pass | Main references |\n|---|---|---|---|\n| 0 | Every part on the bench | Buck A is the LM2596HVS | [BOM](../../BOM.md), [power-conversion.md](../components/power-conversion.md) |\n| 1 | All 11 plates printed | No slicer warnings | [x2d-print-fit.md](../mechanical/x2d-print-fit.md), [3d-model-parts.md](../mechanical/3d-model-parts.md) |\n| 2 | Flashed ESP, checked parts | Display boots; coils, fan, crimps and bucks OK | [README flashing](../../README.md#flash-pre-compiled-binary-no-arduino-ide-required), [motor-coils.md](motor-coils.md), [fan.md](../components/fan.md) |\n| 3 | Press with frame, screw, motor and housings | Screw turns smoothly by hand; harness route ≤ 300 mm | [BOM: Hardware](../../BOM.md#hardware-fasteners--inserts), [ballscrew-300mm.md](../mechanical/ballscrew-300mm.md) |\n| 4 | Closed PSU casing with a 36 V lead | No-load voltage about 34–38 V | README mains warning, [power-entry.md](../components/power-entry.md) |\n| 5 | 36 → 24 → 5 V chain with nothing loaded | 24.0 V and 5.0 V measured | [power-tree.md](power-tree.md), [power-conversion.md](../components/power-conversion.md) |\n| 6 | Fully wired machine | Unpowered checks: no shorts | [motor-coils.md](motor-coils.md), [logic-harness.md](logic-harness.md) |\n| 7 | Calibrated press with jam detection | Calibration and Auto SG succeed | [README First-Time Setup](../../README.md#first-time-setup) |\n| 8 | Tidy, closed machine | Final checklist | [risks.md](../risks.md) |",
+   "**The whole circuit in one picture.** [power-tree.md](power-tree.md) is the authority for the power side. The README's [wiring diagram](../../AutoLeeWiringDiagram.36v.png) is obsolete and kept for reference only; this tutorial is the source of truth. (It still draws the fan soldered to Buck A, which is now only the [fallback](../components/fan.md#fallback-solder-to-buck-a).)",
+   "---"
+  ]
+ },
+ "phases": [
+  {
+   "n": 0,
+   "title": "Plan and get the parts",
+   "steps": [
+    [
+     "0.1",
+     "Read the warnings"
+    ],
+    [
+     "0.2",
+     "Make the two decisions"
+    ],
+    [
+     "0.3",
+     "Order the parts"
+    ],
+    [
+     "0.4",
+     "Gather the tools"
+    ]
+   ],
+   "intro": [
+    "`▰▱▱▱▱▱▱▱▱` Phase 0 of 8"
+   ]
+  },
+  {
+   "n": 1,
+   "title": "Print the parts",
+   "steps": [
+    [
+     "1.1",
+     "Set up the project file"
+    ],
+    [
+     "1.2",
+     "Print and tick off the plates"
+    ]
+   ],
+   "intro": [
+    "`▰▰▱▱▱▱▱▱▱` Phase 1 of 8"
+   ]
+  },
+  {
+   "n": 2,
+   "title": "Bench prep: flash and check",
+   "steps": [
+    [
+     "2.1",
+     "Flash the ESP32-C6"
+    ],
+    [
+     "2.2",
+     "Set the driver to SPI mode"
+    ],
+    [
+     "2.3",
+     "Find the motor's coil pairs"
+    ],
+    [
+     "2.4",
+     "Decide where the fan connects"
+    ],
+    [
+     "2.5",
+     "Test-crimp before the real thing"
+    ],
+    [
+     "2.6",
+     "Check the converter modules"
+    ]
+   ],
+   "mermaid": "flowchart LR\n  S([\"Parts on the bench\"]) --> F[\"2.1 Flash the ESP<br/>💻 USB only\"]\n  S --> J[\"2.2 MODE and CFG<br/>headers empty\"]\n  S --> M[\"2.3 Motor coil pairs<br/>about 1 Ω or less\"]\n  S --> FA[\"2.4 Fan route<br/>label ≤ about 0.2 A?\"]\n  S --> C[\"2.5 Test crimps<br/>26 AWG · twin ferrule\"]\n  S --> B[\"2.6 Bucks<br/>IN− = OUT−\"]\n  F & J & M & FA & C & B --> G{\"All pass?\"}\n  G -->|yes| N([\"Phase 3\"])\n  G -->|no| R[\"Fix or replace the part\"]",
+   "intro": [
+    "`▰▰▰▱▱▱▱▱▱` Phase 2 of 8",
+    "Do these checks while the parts are still loose. Each one is much harder once things are mounted and wired."
+   ]
+  },
+  {
+   "n": 3,
+   "title": "Mechanical assembly",
+   "steps": [
+    [
+     "3.1",
+     "Fit the heat inserts"
+    ],
+    [
+     "3.2",
+     "Mount the frame on the press"
+    ],
+    [
+     "3.3",
+     "Fit the ball screw and sled"
+    ],
+    [
+     "3.4",
+     "Fit the motor"
+    ],
+    [
+     "3.5",
+     "Fit the driver housing"
+    ],
+    [
+     "3.6",
+     "Fit the control panel"
+    ],
+    [
+     "3.7",
+     "Route and measure the cable paths"
+    ]
+   ],
+   "mermaid": "flowchart TD\n  A[\"3.1 Heat inserts<br/>M3 · M4 · M5\"] --> B[\"3.2 Frame onto the press<br/>backplane · Frame-Top · Frame-Bottom\"]\n  B --> C[\"3.3 Ball screw and sled<br/>BK12 · BF12 · nut\"]\n  C --> CG{\"Turn the screw by hand<br/>through full travel:<br/>smooth?\"}\n  CG -->|\"tight spot\"| CX[\"Supports out of line:<br/>re-seat BK12 / BF12\"] --> C\n  CG -->|smooth| D[\"3.4 Motor mount,<br/>motor, coupler\"]\n  D --> E[\"3.5 Driver housing<br/>driver · Buck A · fan\"]\n  E --> F[\"3.6 Control panel<br/>display · switch · E-stop · XT60\"]\n  F --> M[\"3.7 Route and<br/>measure cable paths\"]\n  M --> MG{\"Display harness<br/>route ≤ 300 mm?\"}\n  MG -->|yes| N([\"Phase 4\"])\n  MG -->|no| MX[\"Longer leads, bundled<br/>with ground; see 3.7\"] --> N",
+   "intro": [
+    "`▰▰▰▰▱▱▱▱▱` Phase 3 of 8",
+    "> [!NOTE]\n> The repo has no assembly drawing: the 3MF holds print parts, not an assembled model ([3d-model-parts.md](../mechanical/3d-model-parts.md)). Use the [MakerWorld listing](https://makerworld.com/en/models/2529369-autolee-conversion-kit) for how the parts sit. This phase gives the order, the fastener groups from the README and the checks."
+   ]
+  },
+  {
+   "n": 4,
+   "title": "PSU and mains side",
+   "steps": [
+    [
+     "4.1",
+     "Mains wiring inside the PSU casing"
+    ],
+    [
+     "4.2",
+     "Set the input voltage selector"
+    ],
+    [
+     "4.3",
+     "Build the 36 V lead"
+    ],
+    [
+     "4.4",
+     "Close the casing and measure the output"
+    ]
+   ],
+   "intro": [
+    "`▰▰▰▰▰▱▱▱▱` Phase 4 of 8",
+    "> [!CAUTION]\n> **Mains voltage can kill you.** Do Steps 4.1 and 4.2 only if you are qualified; otherwise have an electrician do them. The README's mains voltage warning governs every detail here. These steps only show where the work fits in the build."
+   ],
+   "mermaid": "flowchart TD\n  A[\"4.1 PSU and C14 inlet into the casing<br/>L · N · ⏚ (qualified only)\"] --> B[\"4.2 Input selector<br/>230 V EU · 110 V US\"]\n  B --> C[\"4.3 36 V lead<br/>forks at the PSU · female XT60\"]\n  C --> D[\"4.4 Close the casing\"]\n  D --> E[\"⚡ Measure the no-load output<br/>at the female XT60\"]\n  E --> F{\"About 34–38 V?\"}\n  F -->|yes| G([\"Phase 5\"])\n  F -->|no| H[\"Stop: PSU faulty<br/>or wrong supply\"]\n\n  classDef mains fill:#ffe3e3,stroke:#c92a2a,color:#5c0000\n  class A,B mains"
+  },
+  {
+   "n": 5,
+   "title": "Power electronics: 36 → 24 → 5 V",
+   "steps": [
+    [
+     "5.1",
+     "Set Buck A to 24.0 V on the bench"
+    ],
+    [
+     "5.2",
+     "Wire the power entry"
+    ],
+    [
+     "5.3",
+     "Fit the HVIN twin ferrules"
+    ],
+    [
+     "5.4",
+     "Build the +24 V net"
+    ],
+    [
+     "5.5",
+     "Power on and re-check Buck A"
+    ],
+    [
+     "5.6",
+     "Trim Buck B to 5.0 V"
+    ]
+   ],
+   "intro": [
+    "`▰▰▰▰▰▰▱▱▱` Phase 5 of 8",
+    "You build the chain from the input outwards, and set each converter before anything is connected to its output.",
+    "**Build maps.** At the end of Phase 5 and of Phase 6 a map shows how far the wiring has got. Orange: added in that phase. Green: done earlier. Grey dashed: not yet."
+   ],
+   "mermaid": "flowchart TD\n  A[\"5.1 Buck A → 24.0 V<br/>on the bench, 36 V in, no load\"] --> B[\"5.2 Power entry<br/>P1 · P2 · P3 · G1\"]\n  B --> BG{\"Continuity:<br/>ON + released = closed<br/>E-stop pressed = open\"}\n  BG -->|fail| B\n  BG -->|pass| C[\"5.3 HVIN twin ferrules<br/>P3 + P5 · G1 + G3\"]\n  C --> D[\"5.4 +24 V net<br/>P8 · G6 · Buck B OUT empty\"]\n  D --> E{\"⚡ 5.5 Power on:<br/>Buck A OUT = 24.0 V?\"}\n  E -->|no| A\n  E -->|yes| F[\"⚡ 5.6 Trim Buck B → 5.0 V\"]\n  F --> FG{\"5.0 V?\"}\n  FG -->|no| F\n  FG -->|yes| G([\"🔌 Switch off, unplug<br/>Phase 6\"])\n\n  classDef live fill:#fff3bf,stroke:#f08c00,color:#5c3d00\n  class A,E,F live",
+   "outro": [
+    "**Build map at the end of Phase 5:**",
+    "```mermaid\nflowchart TB\n  XT[\"XT60 panel\"] -->|\"P1\"| SW[\"ON/OFF\"]\n  SW -->|\"P2\"| ES[\"E-stop NC\"]\n  ES -->|\"P3\"| HV[\"TMC HVIN\"]\n  XT -->|\"G1\"| HV\n  HV -->|\"P5 · G3\"| BA[\"Buck A<br/>24.0 V ✓\"]\n  BA -->|\"P8 · G6\"| BB[\"Buck B<br/>5.0 V ✓\"]\n  BB -->|\"S11\"| TL[\"TMC 12-pin\"]\n  TL -->|\"S1–S10 · S12\"| ESP[\"ESP32-C6\"]\n  BB -->|\"P9 · G7\"| ESP\n  FAN[\"Fan\"] -->|\"plug\"| FH[\"TMC FAN header\"]\n  MOT[\"Motor\"] -->|\"M1–M4\"| TM[\"TMC MOTOR\"]\n\n  classDef done fill:#d3f9d8,stroke:#2f9e44,color:#0b3d17\n  classDef new fill:#ffe8cc,stroke:#e8590c,stroke-width:3px,color:#5c2400\n  classDef todo fill:#f8f9fa,stroke:#adb5bd,stroke-dasharray:4 3,color:#868e96\n  class XT,SW,ES,HV,BA,BB new\n  class TL,ESP,FAN,FH,MOT,TM todo\n  linkStyle 0,1,2,3,4,5 stroke:#e8590c,stroke-width:3px\n  linkStyle 6,7,8,9,10 stroke:#adb5bd,stroke-dasharray:4 3\n```"
+   ]
+  },
+  {
+   "n": 6,
+   "title": "Motor, fan and logic harness",
+   "steps": [
+    [
+     "6.1",
+     "Connect the motor"
+    ],
+    [
+     "6.2",
+     "Build the logic harness on the bench"
+    ],
+    [
+     "6.3",
+     "Fit the harness"
+    ],
+    [
+     "6.4",
+     "Plug in the fan"
+    ],
+    [
+     "6.5",
+     "Connect the ESP's power last"
+    ],
+    [
+     "6.6",
+     "Unpowered checks"
+    ]
+   ],
+   "intro": [
+    "`▰▰▰▰▰▰▰▱▱` Phase 6 of 8",
+    "> [!IMPORTANT]\n> The whole phase is done **🔌 unplugged**: XT60 out, USB out. Never connect or disconnect the motor or the driver with power on (BTT)."
+   ],
+   "mermaid": "flowchart TD\n  A[\"6.1 Motor → MOTOR terminal<br/>ferrules · pairs from Step 2.3\"] --> B[\"6.2 Build the harness<br/>on the bench\"]\n  B --> BG{\"Every lead beeps<br/>end to end?\"}\n  BG -->|no| B\n  BG -->|yes| C[\"6.3 Fit the harness<br/>S11 → Buck B IN+ · housing C last\"]\n  C --> D[\"6.4 Fan → FAN header<br/>+ toward the LEDs\"]\n  D --> E[\"6.5 ESP power last<br/>P9 · G7\"]\n  E --> F{\"6.6 Unpowered checks:<br/>no shorts?\"}\n  F -->|\"short or miswire\"| C\n  F -->|ok| G([\"Phase 7\"])"
+  },
+  {
+   "n": 7,
+   "title": "First power-on and commissioning",
+   "steps": [
+    [
+     "7.1",
+     "First power-on"
+    ],
+    [
+     "7.2",
+     "Turn on WiFi (optional)"
+    ],
+    [
+     "7.3",
+     "First calibration"
+    ],
+    [
+     "7.4",
+     "Run Auto SG"
+    ],
+    [
+     "7.5",
+     "Test run"
+    ]
+   ],
+   "intro": [
+    "`▰▰▰▰▰▰▰▰▱` Phase 7 of 8"
+   ],
+   "mermaid": "flowchart TD\n  A[\"⚡ 7.1 First power-on<br/>LEDs · fan · display\"] --> AG{\"All as expected?\"}\n  AG -->|no| AX[\"🔌 Switch off<br/>table in Step 7.1\"]\n  AG -->|yes| B[\"7.2 WiFi (optional)\"]\n  B --> C[\"⚡ 7.3 Calibrate<br/>press empty · hand on E-stop\"]\n  C --> CG{\"Searched UP, then DOWN,<br/>parked at the top?\"}\n  CG -->|no| CX[\"🔌 Switch off<br/>chart in Step 7.3\"]\n  CG -->|yes| D[\"⚡ 7.4 Auto SG<br/>press empty\"]\n  D --> E[\"⚡ 7.5 Test run\"]\n\n  classDef live fill:#fff3bf,stroke:#f08c00,color:#5c3d00\n  class A,C,D,E live"
+  },
+  {
+   "n": 8,
+   "title": "Close up",
+   "steps": [
+    [
+     "8.1",
+     "Tidy and close"
+    ],
+    [
+     "8.2",
+     "Final checklist"
+    ]
+   ],
+   "intro": [
+    "`▰▰▰▰▰▰▰▰▰` Phase 8 of 8"
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "num": "0.1",
+   "stage": "card",
+   "text": [
+    "Read the README's two warning sections, then skim <a href=\"docs/risks.md\">risks.md</a>. It lists 21 electrical risks, worst first. Most steps below exist to prevent one of them."
+   ],
+   "notes": [
+    {
+     "k": "caution",
+     "title": "SAFETY WARNING — READ BEFORE BUILDING OR OPERATING",
+     "t": "<p><b>This machine will crush fingers and hands without breaking a sweat.</b> It is a motorized press driven by a NEMA 23 stepper motor with significant torque. It does not know or care if something is in the way.</p><ul><li><b>NEVER run this machine unattended.</b></li><li><b>NEVER allow children near the machine, whether it is running or not.</b></li><li><b>Keep your hands and fingers away from the machine at ALL times when it is powered on.</b></li><li><b>Treat it like any industrial press — it can and will cause serious injury if misused.</b></li></ul><p>The stall detection and jam protection features are designed to detect brass getting stuck in the machine — nothing more. They will <b>not</b> detect or protect your fingers and hands. They were never designed for that. And even for brass jams, they can fail, be misconfigured, or react too slowly. <b>Do not rely on software to protect your body.</b></p>",
+     "on": "web"
+    },
+    {
+     "k": "caution",
+     "title": "MAINS VOLTAGE WARNING — 36 V VERSION",
+     "t": "<p><b>The 36 V version uses an open-frame power supply with exposed screw terminals for 230 V AC mains. Mains voltage can kill you. Mistakes in this wiring can cause electric shock, fire, and death.</b></p><ul><li><b>Only do the mains wiring if you know exactly what you are doing.</b> If you are in any doubt, have a qualified electrician do it.</li><li><b>Follow all local laws and regulations</b> for mains wiring where you live.</li><li><b>Never work on the PSU while it is plugged in.</b> Unplug it and wait before touching anything — open-frame supplies can hold a dangerous charge in their capacitors after being disconnected.</li><li><b>Always connect protective earth</b> to the PSU's earth (⏚) terminal.</li><li><b>Never power the PSU unless it is fully closed inside its printed casing.</b> Never run it open on the bench.</li><li>Use strain relief on the mains cable. Crimp ferrules on clamp terminals, insulated fork or ring terminals on screw terminals, and fully insulated female spade connectors on the C14 inlet tabs — no bare, tinned or loose strands.</li><li><b>Set the PSU's input voltage selector to match your mains before first power-on</b> — 230 V in Europe, 110 V in the US. Set to 110 V and plugged into 230 V, the PSU will be destroyed.</li><li>Double-check every connection before plugging in for the first time.</li></ul>",
+     "on": "web"
+    }
+   ],
+   "refs": [
+    [
+     "README safety and mains warnings",
+     "README.md"
+    ],
+    [
+     "risks.md",
+     "docs/risks.md"
+    ]
+   ],
+   "md": [
+    "> [!CAUTION]\n> **⚠️ SAFETY WARNING — READ BEFORE BUILDING OR OPERATING**\n>\n> **This machine will crush fingers and hands without breaking a sweat.** It is a motorized press driven by a NEMA 23 stepper motor with significant torque. It does not know or care if something is in the way.\n>\n> - **NEVER run this machine unattended.**\n> - **NEVER allow children near the machine, whether it is running or not.**\n> - **Keep your hands and fingers away from the machine at ALL times when it is powered on.**\n> - **Treat it like any industrial press — it can and will cause serious injury if misused.**\n>\n> The stall detection and jam protection features are designed to detect brass getting stuck in the machine — nothing more. They will **not** detect or protect your fingers and hands. They were never designed for that. And even for brass jams, they can fail, be misconfigured, or react too slowly. **Do not rely on software to protect your body.**",
+    "> [!CAUTION]\n> **⚡ MAINS VOLTAGE WARNING — 36 V VERSION**\n>\n> **The 36 V version uses an open-frame power supply with exposed screw terminals for 230 V AC mains. Mains voltage can kill you. Mistakes in this wiring can cause electric shock, fire, and death.**\n>\n> - **Only do the mains wiring if you know exactly what you are doing.** If you are in any doubt, have a qualified electrician do it.\n> - **Follow all local laws and regulations** for mains wiring where you live.\n> - **Never work on the PSU while it is plugged in.** Unplug it and wait before touching anything — open-frame supplies can hold a dangerous charge in their capacitors after being disconnected.\n> - **Always connect protective earth** to the PSU's earth (⏚) terminal.\n> - **Never power the PSU unless it is fully closed inside its printed casing.** Never run it open on the bench.\n> - Use strain relief on the mains cable. Crimp ferrules on clamp terminals, insulated fork or ring terminals on screw terminals, and fully insulated female spade connectors on the C14 inlet tabs — no bare, tinned or loose strands.\n> - **Set the PSU's input voltage selector to match your mains before first power-on** — 230 V in Europe, 110 V in the US. Set to 110 V and plugged into 230 V, the PSU will be destroyed.\n> - Double-check every connection before plugging in for the first time."
+   ]
+  },
+  {
+   "num": "0.2",
+   "stage": "3d",
+   "whole": true,
+   "view": {
+    "az": -58,
+    "el": 14
+   },
+   "text": [
+    {
+     "t": "Two choices change what you print. Pick them here: the drawing, the parts list and the later steps follow what you choose.",
+     "on": "web"
+    }
+   ],
+   "decisions": [
+    {
+     "key": "screw",
+     "q": "Ball screw kit: which length?",
+     "options": [
+      {
+       "value": "250",
+       "label": "250 mm (BOM)",
+       "result": "Print as is."
+      },
+      {
+       "value": "300",
+       "label": "300 mm, uncut",
+       "result": "Reprint Frame-Top v2 (Δ = 50 mm)."
+      }
+     ],
+     "ref": [
+      "ballscrew-300mm.md",
+      "docs/mechanical/ballscrew-300mm.md"
+     ]
+    },
+    {
+     "key": "printer",
+     "q": "Which printer?",
+     "options": [
+      {
+       "value": "h2s",
+       "label": "Bambu H2S, the file's printer",
+       "result": "Print as saved."
+      },
+      {
+       "value": "x2d",
+       "label": "Bambu X2D",
+       "result": "Three fixes first: re-centre plate 9, move the prime towers on plates 6 and 9, and put the red parts on the auxiliary nozzle."
+      }
+     ],
+     "ref": [
+      "x2d-print-fit.md: Recommendations",
+      "docs/mechanical/x2d-print-fit.md#recommendations"
+     ]
+    }
+   ],
+   "notes": [
+    {
+     "k": "note",
+     "t": "The 250 mm kit is hard to buy, and a 300 mm kit needs one reprinted part"
+    }
+   ],
+   "md": [
+    "```mermaid\nflowchart TB\n  D2{\"Ball screw kit:<br/>length?\"}\n  D2 -->|\"250 mm (BOM)\"| B1[\"✓ Print as is\"]\n  D2 -->|\"300 mm, uncut\"| B2[\"Reprint Frame-Top v2<br/>(Δ = 50 mm)\"]\n  D3{\"Printer?\"}\n  D3 -->|\"Bambu H2S<br/>the file's printer\"| C1[\"✓ Print as saved\"]\n  D3 -->|\"Bambu X2D\"| C2[\"Three fixes first\"]\n\n  classDef good fill:#d3f9d8,stroke:#2f9e44,color:#0b3d17\n  class B1,C1 good\n```"
+   ]
+  },
+  {
+   "num": "0.3",
+   "stage": "card",
+   "text": [
+    "Check two things on the switch and E-stop before you buy: their <b>DC</b> rating, because AC-rated contacts break far less current on DC, and their terminal type, because it sets the terminals you crimp (<a href=\"docs/components/power-entry.md#rules\">power-entry.md: Rules</a>).",
+    "Order everything in the <a href=\"BOM.md\">BOM</a>: the common parts, the <b>36 V additional parts</b> and the fasteners and heat inserts. Then add the parts the BOM doesn't list:"
+   ],
+   "checklist": [
+    "<b>Twin ferrules, 2 × 1.0 mm²</b>, at least 2 plus spares for the HVIN terminals (<a href=\"docs/wiring/terminations.md#not-in-the-bom\">terminations.md</a>).",
+    "<b>12-way 1.5 mm-pitch housing</b> (JST ZHR-12 or a compatible \"ZH1.5\"), two of them, and <b>12 pre-crimped 26 AWG leads, 300 mm</b>, plus spares (<a href=\"docs/wiring/logic-harness.md#parts\">logic-harness.md: Parts</a>). Before buying, check the pitch with calipers: the outer pin centres of the driver's 12-pin connector are 16.5 mm apart at 1.5 mm pitch.",
+    "<b>Solder, flux and heat-shrink</b> for the XT60 cups and the converter pads.",
+    "<b>Fork terminals</b> sized to the screws on your switch, E-stop and PSU (BOM item 12b).",
+    "<b>Wire:</b> 18 AWG red and black, 24 AWG red, black and orange. Lengths are in the <a href=\"docs/wiring/cable-schedule.md#shopping-totals-with-spare\">shopping totals</a>."
+   ],
+   "notes": [
+    {
+     "k": "note",
+     "t": "BOM item 17 (Buck A) is an LM2596HVS module: a 35 V LM2596S is out of rating (<a href=\"docs/components/power-conversion.md#input-rating-lm2596hvs-53-v-maximum\">power-conversion.md</a>). BOM item 18 (Buck B) is an LM2596S module; a Pololu #5267 also works (<a href=\"docs/components/power-conversion.md#alternatives-considered-for-buck-b\">power-conversion.md</a>); the Pololu has a fixed 5 V output, so <a href=\"#step-56-trim-buck-b-to-50-v\">Step 5.6</a> becomes a measurement only."
+    }
+   ],
+   "refs": [
+    [
+     "BOM",
+     "BOM.md"
+    ],
+    [
+     "cable-schedule.md: Shopping totals",
+     "docs/wiring/cable-schedule.md#shopping-totals-with-spare"
+    ]
+   ]
+  },
+  {
+   "num": "0.4",
+   "stage": "card",
+   "table": {
+    "head": [
+     "Tool",
+     "Used in"
+    ],
+    "rows": [
+     [
+      "Multimeter with continuity beep, DC volts and ohms",
+      "Phases 2 and 4–7"
+     ],
+     [
+      "Soldering iron, solder, flux, heat-shrink, heat gun",
+      "XT60 cups, converter pads (Phases 5, 6)"
+     ],
+     [
+      "Ferrule crimper (BOM item 12)",
+      "HVIN and MOTOR terminals (Steps 5.3, 6.1)"
+     ],
+     [
+      "Dupont crimper (BOM item 11); its smallest die has to grip 26 AWG",
+      "Harness, P9/G7 (Steps 2.5, 6.2, 6.5)"
+     ],
+     [
+      "Heat-insert tip for the soldering iron",
+      "Step 3.1"
+     ],
+     [
+      "Calipers",
+      "Pitch check (Step 0.3)"
+     ],
+     [
+      "Small insulated screwdriver",
+      "Buck trim pots (Steps 5.1, 5.6)"
+     ],
+     [
+      "Hex keys and screwdrivers for M2–M5",
+      "Phase 3"
+     ],
+     [
+      "USB-C data cable, Chrome or Edge",
+      "Flashing (Step 2.1)"
+     ],
+     [
+      "Hot glue or cable ties",
+      "Strain relief (Steps 5.4, 6.5, 8.1)"
+     ],
+     [
+      "USB power meter (optional)",
+      "ESP current check (<a href=\"docs/components/esp32-c6.md#rules\">esp32-c6.md</a>)"
+     ]
+    ]
+   },
+   "gate": {
+    "title": "Gate, Phase 0",
+    "text": "every part from both lists is on the bench, and Buck A is the LM2596HVS."
+   }
+  },
+  {
+   "num": "1.1",
+   "stage": "card",
+   "text": [
+    "Open <code>model/AutoLeeConcept-v1.32-36v.3mf</code> (or the MakerWorld download). It was saved for a Bambu Lab H2S."
+   ],
+   "list": [
+    {
+     "t": "<b>On an H2S:</b> print as saved.",
+     "if": "printer=h2s"
+    },
+    {
+     "t": "<b>On an X2D:</b> before printing, re-centre plate 9 (the backplane), move the prime towers on plates 6 and 9, and put the red parts on the auxiliary nozzle. The full list is in <a href=\"docs/mechanical/x2d-print-fit.md#recommendations\">x2d-print-fit.md: Recommendations</a>.",
+     "if": "printer=x2d"
+    },
+    {
+     "t": "<b>With a 300 mm screw:</b> Frame-Top v2 replaces plate 2. It is sized from the kit drawing (Δ = 50 mm), so it can be printed with the other plates (<a href=\"docs/mechanical/ballscrew-300mm.md#step-0-extra-length-from-the-kit-drawing\">ballscrew-300mm.md</a>).",
+     "if": "screw=300"
+    }
+   ],
+   "refs": [
+    [
+     "x2d-print-fit.md",
+     "docs/mechanical/x2d-print-fit.md"
+    ],
+    [
+     "3d-model-parts.md",
+     "docs/mechanical/3d-model-parts.md"
+    ],
+    [
+     "MakerWorld listing",
+     "https://makerworld.com/en/models/2529369-autolee-conversion-kit"
+    ]
+   ]
+  },
+  {
+   "num": "1.2",
+   "stage": "3d",
+   "explode": 1.0,
+   "only": [
+    "printed",
+    "accent",
+    "changed"
+   ],
+   "view": {
+    "az": -50,
+    "el": 18
+   },
+   "text": [
+    {
+     "t": "Tick each one off as it comes off the printer; the ticks stay in this browser.",
+     "on": "web"
+    },
+    "Plate numbers as in the project file:"
+   ],
+   "checklist": [
+    "1 · Frame – Bottom",
+    "2 · Frame – Top (or Frame-Top v2)",
+    "3 · Motor mount",
+    "4 · Controlpanel mount",
+    "5 · Sled (2 parts)",
+    "6 · E-STOP Housing (two colours)",
+    "7 · DriverHousing 36v",
+    "8 · DriverHousingLid 36v",
+    "9 · Frame – Backplane 36v (two colours; fits the X2D only diagonally)",
+    "10 · 36v PSU Enclosure (230 mm tall, the most likely to wobble)",
+    "11 · 36v PSU Enclosure Lid"
+   ],
+   "notes": [
+    {
+     "k": "note",
+     "t": "The E-STOP housing sits on top of the motor. The PSU enclosure is a separate box: the assembly does not fix where it sits, so the drawing shows it beside the press.",
+     "on": "web"
+    },
+    {
+     "k": "important",
+     "t": "For plate 7, print the redesigned driver housing in <a href=\"model/freecad/AutoLee-DriverHousing-BuckB.FCStd\">AutoLee-DriverHousing-BuckB.FCStd</a> instead (export it to STL or 3MF first): it adds the two bosses for Buck B's inserts. Everything else on it is unchanged."
+    }
+   ],
+   "gate": {
+    "text": "every plate was sliced on your printer's preset with no \"outside printable area\" or prime-tower warnings, and all 11 are printed.",
+    "fromChecklist": true,
+    "title": "Gate, Phase 1"
+   },
+   "refs": [
+    [
+     "x2d-print-fit.md",
+     "docs/mechanical/x2d-print-fit.md"
+    ],
+    [
+     "3d-model-parts.md",
+     "docs/mechanical/3d-model-parts.md"
+    ]
+   ]
+  },
+  {
+   "num": "2.1",
+   "state": "usb",
+   "stage": "card",
+   "text": [
+    "Flash the board now, while nothing else is connected to it. Two risks disappear this way: 5 V from USB can't back-feed into Buck B (<a href=\"docs/risks.md\">risks.md</a> #9), and housing B isn't yet on GPIO8, a boot pin (<a href=\"docs/risks.md\">risks.md</a> #20).",
+    "If the board doesn't show up as a port, use the README's BOOT-button tip and CH343 driver note."
+   ],
+   "table": {
+    "head": [
+     "Route",
+     "When to use it",
+     "Follow"
+    ],
+    "rows": [
+     [
+      "<b>Pre-built binary</b> in the browser",
+      "You don't want a toolchain",
+      "<a href=\"README.md#flash-pre-compiled-binary-no-arduino-ide-required\">README: Flash Pre-Compiled Binary</a> (merged <code>.bin</code> at <code>0x0</code>, <code>dio</code>, <code>4MB</code>, Chrome or Edge)"
+     ],
+     [
+      "<b>Build from source</b>",
+      "You want to change <code>config.h</code>",
+      "<a href=\"README.md#software-setup\">README: Software Setup</a> (offline touch driver, <code>lv_conf.h</code>, <i>Minimal SPIFFS</i> partition scheme)"
+     ]
+    ]
+   },
+   "gate": {
+    "text": "after pressing <b>RST</b>, the display boots to the main screen. <b>NOT CALIBRATED</b> is normal: there is no driver yet."
+   },
+   "refs": [
+    [
+     "README: Flash Pre-Compiled Binary",
+     "README.md#flash-pre-compiled-binary-no-arduino-ide-required"
+    ],
+    [
+     "README: Build & Flash",
+     "README.md#build--flash"
+    ]
+   ]
+  },
+  {
+   "num": "2.2",
+   "state": "unplugged",
+   "stage": "flow",
+   "flowNode": "J",
+   "table": {
+    "head": [
+     "Header on the driver",
+     "Jumper caps",
+     "Result"
+    ],
+    "rows": [
+     [
+      "2×2 <b>MODE</b>",
+      "<b>none</b>",
+      "SPI ✓ (one cap = Standalone, two = UART)"
+     ],
+     [
+      "<b>CFG microstep</b>",
+      "<b>none</b>",
+      "In SPI mode these pins carry CS, SCK, SDI and SDO; a cap would short one"
+     ]
+    ]
+   },
+   "refs": [
+    [
+     "tmc5160t-plus.md: SPI mode selection",
+     "docs/components/tmc5160t-plus.md#spi-mode-selection"
+    ]
+   ]
+  },
+  {
+   "num": "2.3",
+   "state": "unplugged",
+   "stage": "flow",
+   "flowNode": "M",
+   "text": [
+    "Measure resistance between the four motor leads. The two leads of one coil read about 1 Ω or less, and there is no continuity between the two coils. Tape each pair together. Trust the meter over the colours, since colour codes vary between makers."
+   ],
+   "refs": [
+    [
+     "motor-coils.md: Verify the coil pairs",
+     "docs/wiring/motor-coils.md#verify-the-coil-pairs"
+    ]
+   ]
+  },
+  {
+   "num": "2.4",
+   "state": "unplugged",
+   "stage": "card",
+   "mermaid": "flowchart LR\n  F{\"Current on the<br/>fan's label?\"} -->|\"about 0.2 A or less,<br/>plug fits the header\"| H[\"Driver FAN header<br/>Step 6.4\"]\n  F -->|\"much more than 0.2 A,<br/>or leads too short\"| S[\"Fallback: solder to<br/>Buck A OUT±, Step 5.4\"]",
+   "decisions": [
+    {
+     "key": "fan",
+     "q": "Current on the fan's label?",
+     "options": [
+      {
+       "value": "header",
+       "label": "about 0.2 A or less, plug fits the header",
+       "result": "Driver FAN header, Step 6.4"
+      },
+      {
+       "value": "bucka",
+       "label": "much more than 0.2 A, or leads too short",
+       "result": "Fallback: solder to Buck A OUT±, Step 5.4"
+      }
+     ]
+    }
+   ],
+   "refs": [
+    [
+     "fan.md: Current check",
+     "docs/components/fan.md#current-check"
+    ]
+   ],
+   "md": [
+    "```mermaid\nflowchart LR\n  F{\"Current on the<br/>fan's label?\"} -->|\"about 0.2 A or less,<br/>plug fits the header\"| H[\"Driver FAN header<br/>Step 6.4\"]\n  F -->|\"much more than 0.2 A,<br/>or leads too short\"| S[\"Fallback: solder to<br/>Buck A OUT±, Step 5.4\"]\n```"
+   ]
+  },
+  {
+   "num": "2.5",
+   "state": "unplugged",
+   "stage": "flow",
+   "flowNode": "C",
+   "list": [
+    "<b>Dupont on 26 AWG:</b> crimp a contact on a spare harness lead and tug it. The BOM crimper is listed down to 0.25 mm², and 26 AWG is only about 0.13 mm².",
+    "<b>Twin ferrule:</b> crimp two offcuts of 18 AWG silicone wire into one 2 × 1.0 mm² ferrule. Check that the thick insulation fits the collar, then tug.",
+    "<b>Single ferrule:</b> try one on a motor lead to confirm the size."
+   ],
+   "refs": [
+    [
+     "terminations.md: Sizes",
+     "docs/wiring/terminations.md#sizes"
+    ],
+    [
+     "terminations.md: Rules",
+     "docs/wiring/terminations.md#rules"
+    ]
+   ]
+  },
+  {
+   "num": "2.6",
+   "state": "unplugged",
+   "stage": "svg",
+   "svg": "build-buck-trim",
+   "list": [
+    "Beep <b>IN− to OUT−</b> on each module. The ground path runs through both boards, so they must be non-isolated.",
+    "Read the pad names on the silkscreen. The docs assume IN+, IN−, OUT+, OUT−."
+   ],
+   "gate": {
+    "title": "Gate, Phase 2",
+    "text": "",
+    "head": [
+     "Check",
+     "Pass"
+    ],
+    "rows": [
+     [
+      "ESP",
+      "Boots to the main screen on USB"
+     ],
+     [
+      "Driver headers",
+      "MODE and CFG both empty"
+     ],
+     [
+      "Motor",
+      "Two pairs found, each about 1 Ω or less, open between pairs"
+     ],
+     [
+      "Fan",
+      "Route chosen: FAN header or Buck A"
+     ],
+     [
+      "Crimps",
+      "26 AWG Dupont and twin ferrule both survive a tug"
+     ],
+     [
+      "Bucks",
+      "IN− to OUT− beeps on both"
+     ]
+    ]
+   },
+   "refs": [
+    [
+     "terminations.md: Nets J1, J2, J3",
+     "docs/wiring/terminations.md#nets-j1-j2-j3"
+    ],
+    [
+     "power-conversion.md",
+     "docs/components/power-conversion.md"
+    ]
+   ]
+  },
+  {
+   "num": "3.1",
+   "stage": "3d",
+   "bench": [
+    "frame-top",
+    "frame-bottom",
+    "motor-mount",
+    "backplane",
+    "lettering",
+    "driver-housing",
+    "frame-top-new"
+   ],
+   "view": {
+    "az": -48,
+    "el": 24
+   },
+   "movers": [
+    {
+     "ids": "insert-frame-top-*",
+     "dir": 16,
+     "delay": 0,
+     "stagger": 0.06
+    },
+    {
+     "ids": "insert-frame-bottom-*",
+     "dir": 16,
+     "delay": 0.5,
+     "stagger": 0.06
+    },
+    {
+     "ids": "insert-motor-mount-*",
+     "dir": 16,
+     "delay": 0.9,
+     "stagger": 0.06
+    },
+    {
+     "ids": "insert-backplane-*",
+     "dir": 16,
+     "delay": 1.2
+    },
+    {
+     "ids": "insert-driver-housing-*",
+     "dir": 16,
+     "delay": 1.3,
+     "stagger": 0.06
+    }
+   ],
+   "text": [
+    "Press the inserts in with a soldering-iron insert tip before any assembly. Counts from the <a href=\"BOM.md#hardware-fasteners--inserts\">BOM</a>:"
+   ],
+   "table": {
+    "head": [
+     "Insert",
+     "Qty",
+     "Goes into (BOM \"Used for\")"
+    ],
+    "rows": [
+     [
+      "M4",
+      "16",
+      "Motor, motor mount, backplane upper and lower, display mount"
+     ],
+     [
+      "M5",
+      "8",
+      "Ball screw mounts (BK12 and BF12)"
+     ],
+     [
+      "M3",
+      "5",
+      "Driver (TMC5160T) mount, driver housing to backplane"
+     ],
+     [
+      "M3",
+      "2",
+      "36 → 24 V step-down (Buck A); 36 V version only"
+     ],
+     [
+      "M3",
+      "2",
+      "24 → 5 V step-down (Buck B); 36 V version only"
+     ]
+    ]
+   },
+   "callouts": [
+    {
+     "text": "Frame – Top: 8 × M4, 4 × M5",
+     "part": "frame-top",
+     "at": [
+      -32,
+      -30,
+      20
+     ],
+     "atIf": {
+      "screw=300": [
+       -32,
+       -30,
+       70
+      ]
+     }
+    },
+    {
+     "text": "Frame – Bottom: 4 × M4, 4 × M5",
+     "part": "frame-bottom",
+     "at": [
+      -32,
+      0,
+      -190
+     ]
+    },
+    {
+     "text": "Motor mount: 4 × M4",
+     "part": "motor-mount",
+     "at": [
+      -32,
+      -12,
+      90
+     ],
+     "atIf": {
+      "screw=300": [
+       -32,
+       -12,
+       140
+      ]
+     }
+    },
+    {
+     "text": "Driver housing: 8 × M3",
+     "part": "driver-housing",
+     "at": [
+      30,
+      100,
+      -40
+     ]
+    }
+   ],
+   "refs": [
+    [
+     "BOM: Hardware",
+     "BOM.md#hardware-fasteners--inserts"
+    ]
+   ]
+  },
+  {
+   "num": "3.2",
+   "stage": "3d",
+   "view": {
+    "az": -38,
+    "el": 16
+   },
+   "movers": [
+    {
+     "ids": "backplane",
+     "vec": [
+      0,
+      110,
+      0
+     ],
+     "delay": 0
+    },
+    {
+     "ids": "frame-top",
+     "vec": [
+      0,
+      0,
+      80
+     ],
+     "delay": 0.35
+    },
+    {
+     "ids": "frame-bottom",
+     "vec": [
+      0,
+      0,
+      -80
+     ],
+     "delay": 0.35
+    },
+    {
+     "ids": "bolt-backplane-*",
+     "dir": 34,
+     "delay": 1.1,
+     "stagger": 0.07
+    }
+   ],
+   "text": [
+    "Fit the backplane, Frame-Top and Frame-Bottom to the Lee APP. Frame-Top's post clamp sits on the tops of the press's guide posts, and the tongue on its back strip slots into the backplane's channel.",
+    "Fasteners: M4×16 (\"Backplane upper\" and \"Backplane lower\")."
+   ],
+   "callouts": [
+    {
+     "text": "Post clamp sits on the guide posts",
+     "part": "frame-top",
+     "at": [
+      11,
+      -39.5,
+      -59
+     ]
+    }
+   ],
+   "refs": [
+    [
+     "ballscrew-300mm.md: Frame-Top",
+     "docs/mechanical/ballscrew-300mm.md#why-frame-top-and-not-a-longer-backplane"
+    ]
+   ]
+  },
+  {
+   "num": "3.3",
+   "stage": "3d",
+   "view": {
+    "az": -62,
+    "el": 10
+   },
+   "movers": [
+    {
+     "ids": "bk12",
+     "vec": [
+      0,
+      -90,
+      0
+     ],
+     "delay": 0
+    },
+    {
+     "ids": "ballscrew",
+     "vec": [
+      0,
+      -90,
+      0
+     ],
+     "delay": 0
+    },
+    {
+     "ids": "bf12",
+     "vec": [
+      0,
+      -90,
+      0
+     ],
+     "delay": 0
+    },
+    {
+     "ids": "ballnut|nut-bracket",
+     "vec": [
+      0,
+      -90,
+      0
+     ],
+     "delay": 0
+    },
+    {
+     "ids": "sled-top",
+     "vec": [
+      0,
+      -80,
+      0
+     ],
+     "delay": 0.9
+    },
+    {
+     "ids": "sled-bottom",
+     "vec": [
+      0,
+      -80,
+      0
+     ],
+     "delay": 1.05
+    }
+   ],
+   "list": [
+    "BK12 (the fixed support) into Frame-Top's pocket, BF12 into Frame-Bottom's pocket: 8 × M5×40 into the M5 inserts.",
+    "Sled onto the ball nut: 4 × M5×25 (\"Sled mount\").",
+    "Sled clamp: 3 × M5×40 with M5 lock nuts."
+   ],
+   "extras": [
+    {
+     "name": "M5 × 40 bolt",
+     "qty": 11
+    },
+    {
+     "name": "M5 × 25 bolt",
+     "qty": 4
+    },
+    {
+     "name": "M5 lock nut",
+     "qty": 3
+    }
+   ],
+   "gate": {
+    "text": "turn the screw by hand through the full travel. It must run smoothly, with no tight spots.",
+    "fail": "A tight spot means the supports are out of line. It would show up later as binding and false jam detections."
+   },
+   "refs": [
+    [
+     "BOM: Hardware",
+     "BOM.md#hardware-fasteners--inserts"
+    ],
+    [
+     "ballscrew-300mm.md",
+     "docs/mechanical/ballscrew-300mm.md#build-and-verification-sequence"
+    ]
+   ],
+   "notes": [
+    {
+     "k": "variant",
+     "title": "300 mm screw",
+     "t": "With a 300 mm screw, Frame-Top v2 (Δ = 50 mm) replaces Frame-Top. With the BK12 clamped in its pocket, check that the BF12 bearing sits fully inside its housing (<a href=\"docs/mechanical/ballscrew-300mm.md#step-0-extra-length-from-the-kit-drawing\">ballscrew-300mm.md: Step 0</a>). Washers under the BF12 are needed only if the bearing rides out at the top.",
+     "if": "screw=300"
+    }
+   ]
+  },
+  {
+   "num": "3.4",
+   "stage": "3d",
+   "view": {
+    "az": -55,
+    "el": 22
+   },
+   "movers": [
+    {
+     "ids": "coupler",
+     "vec": [
+      0,
+      0,
+      50
+     ],
+     "delay": 0
+    },
+    {
+     "ids": "motor-mount",
+     "vec": [
+      0,
+      0,
+      70
+     ],
+     "delay": 0.3
+    },
+    {
+     "ids": "motor",
+     "vec": [
+      0,
+      0,
+      110
+     ],
+     "delay": 0.65
+    }
+   ],
+   "list": [
+    "Motor mount onto Frame-Top's arm, motor onto the mount: M4×16.",
+    "8 → 10 mm coupler between the motor shaft and the screw. Tighten its screws through the Ø10 side hole in Frame-Top.",
+    "Lead the motor wires down the groove in Frame-Top's top face, into the backplane's top notch and on towards the driver housing."
+   ],
+   "extras": [
+    {
+     "name": "M4 × 16 bolt",
+     "qty": 7
+    }
+   ],
+   "notes": [
+    {
+     "k": "note",
+     "t": "Turn the screw by hand once more. Feeling the motor's detents is normal; new tight spots point at the coupler."
+    }
+   ]
+  },
+  {
+   "num": "3.5",
+   "stage": "3d",
+   "view": {
+    "az": 52,
+    "el": 20
+   },
+   "focus": [
+    "driver-housing",
+    "tmc",
+    "buck-a",
+    "buck-b",
+    "fan"
+   ],
+   "movers": [
+    {
+     "ids": "driver-housing",
+     "vec": [
+      0,
+      90,
+      0
+     ],
+     "delay": 0
+    },
+    {
+     "ids": "bolt-housing",
+     "dir": 26,
+     "delay": 0.55
+    },
+    {
+     "ids": "tmc",
+     "vec": [
+      0,
+      70,
+      0
+     ],
+     "delay": 0.9
+    },
+    {
+     "ids": "buck-a",
+     "vec": [
+      0,
+      70,
+      0
+     ],
+     "delay": 1.15
+    },
+    {
+     "ids": "buck-b",
+     "vec": [
+      0,
+      70,
+      0
+     ],
+     "delay": 1.4
+    },
+    {
+     "ids": "fan",
+     "vec": [
+      0,
+      70,
+      0
+     ],
+     "delay": 1.65
+    }
+   ],
+   "list": [
+    "Driver housing to the backplane: 1 × M3×10 into an M3 insert.",
+    "TMC5160T Plus into the housing: 4 × M3×5. Keep the screw terminals and the 12-pin connector reachable.",
+    "Buck A into the housing: 2 × M3×8 into the 2 M3 inserts. The docs infer that it sits here; the BOM gives the screws.",
+    "Buck B into the housing directly above Buck A, the same way round: 2 × M3×8 into 2 M3 inserts. Keep it away from the motor leads.",
+    "Fan inside the housing, on the floor over its fan opening: 4 × M3×30 with M3 lock nuts."
+   ],
+   "notes": [
+    {
+     "k": "note",
+     "t": "Leave the lid off until <a href=\"#phase-8-close-up\">Phase 8</a>."
+    },
+    {
+     "k": "note",
+     "t": "Buck B's two inserts go into the bosses of the redesigned housing (<a href=\"model/freecad/AutoLee-DriverHousing-BuckB.FCStd\">AutoLee-DriverHousing-BuckB.FCStd</a>); the 3MF's DriverHousing 36v has none. Buck B sits partly in front of the access holes for the backplane's upper M4 screws: take it off to reach them."
+    },
+    {
+     "k": "tip",
+     "t": "The fan's outer edges meet the lid's inner side and front walls. Check that the lid still slides on once the fan is in (<a href=\"docs/components/fan.md#specification\">fan.md</a>)."
+    },
+    {
+     "k": "note",
+     "title": "Drawing",
+     "t": "The TMC5160T Plus, Buck A, Buck B and the fan are simple boxes placed on their mounting holes.",
+     "on": "web"
+    }
+   ],
+   "extras": [
+    {
+     "name": "M3 × 5 bolt",
+     "qty": 4
+    },
+    {
+     "name": "M3 × 8 bolt",
+     "qty": 4
+    },
+    {
+     "name": "M3 × 30 bolt",
+     "qty": 4
+    },
+    {
+     "name": "M3 lock nut",
+     "qty": 4
+    }
+   ],
+   "refs": [
+    [
+     "3d-model-parts.md: 36 V parts",
+     "docs/mechanical/3d-model-parts.md#36-v-specific-parts"
+    ],
+    [
+     "power-conversion.md",
+     "docs/components/power-conversion.md"
+    ]
+   ]
+  },
+  {
+   "num": "3.6",
+   "stage": "3d",
+   "movers": [
+    {
+     "ids": "display-mount",
+     "vec": [
+      0,
+      -70,
+      0
+     ],
+     "delay": 0
+    },
+    {
+     "ids": "estop-housing",
+     "vec": [
+      0,
+      0,
+      70
+     ],
+     "delay": 0.6
+    }
+   ],
+   "list": [
+    "ESP board into the control-panel mount (4 × M2×5), and the mount onto Frame-Top (1 × M4×20 into the display-mount insert).",
+    "ON/OFF switch, E-stop and the <b>male</b> panel XT60 into their printed housing. On the 36 V version the XT60 mount replaces the DC jack mount.",
+    "Slide the E-STOP housing down over the motor until it sits on the motor mount: E-stop face to the front, cable duct towards the driver housing."
+   ],
+   "notes": [
+    {
+     "k": "tip",
+     "t": "P1 and G1 solder into the XT60's cups in <a href=\"#step-52-wire-the-power-entry\">Step 5.2</a>. If the mount makes the cups hard to reach, solder them before you mount the XT60."
+    }
+   ],
+   "extras": [
+    {
+     "name": "ESP32-C6-Touch-LCD-1.47",
+     "qty": 1
+    },
+    {
+     "name": "M2 × 5 screw",
+     "qty": 4
+    },
+    {
+     "name": "M4 × 20 bolt",
+     "qty": 1
+    },
+    {
+     "name": "ON/OFF switch",
+     "qty": 1
+    },
+    {
+     "name": "E-stop",
+     "qty": 1
+    },
+    {
+     "name": "XT60 panel connector, male",
+     "qty": 1
+    }
+   ]
+  },
+  {
+   "num": "3.7",
+   "stage": "3d",
+   "whole": true,
+   "view": {
+    "az": -58,
+    "el": 14
+   },
+   "text": [
+    "The lengths in the cable schedule are estimates for an assumed layout. Now that the parts are mounted, run a piece of string along each real route and measure:"
+   ],
+   "list": [
+    "motor connector to the driver terminals",
+    "driver housing to the display",
+    "driver housing to the XT60",
+    "E-stop to the driver",
+    "fan to the driver (does the fan's lead reach the FAN header?)"
+   ],
+   "gate": {
+    "text": "the display harness route is <b>300 mm or less</b>, the limit for the 4 MHz SPI harness (<a href=\"docs/risks.md\">risks.md</a> #8). If it's longer, see the fallbacks in <a href=\"docs/mechanical/ballscrew-300mm.md#risks-and-open-checks\">ballscrew-300mm.md: Risks</a>: 350 mm leads bundled with their ground wire, then 2 MHz SPI."
+   },
+   "refs": [
+    [
+     "cable-schedule.md",
+     "docs/wiring/cable-schedule.md#schedule"
+    ],
+    [
+     "open-questions.md: Wire lengths",
+     "docs/open-questions.md#wire-lengths"
+    ]
+   ]
+  },
+  {
+   "num": "4.1",
+   "stage": "card",
+   "state": "wall",
+   "text": [
+    "The short version of the README rules: protective earth always connected, strain relief on the mains cable, fully insulated female spades on the C14 tabs, insulated forks (or ferrules) on the PSU screws, mains-rated wire, and <b>never</b> power the PSU outside its closed casing."
+   ],
+   "notes": [
+    {
+     "k": "caution",
+     "t": "<b>Mains voltage can kill you.</b> Do Steps 4.1 and 4.2 only if you are qualified; otherwise have an electrician do them. The README's mains voltage warning governs every detail here. These steps only show where the work fits in the build.",
+     "on": "web",
+     "first": true
+    },
+    {
+     "k": "caution",
+     "title": "MAINS VOLTAGE WARNING — 36 V VERSION",
+     "t": "<p><b>The 36 V version uses an open-frame power supply with exposed screw terminals for 230 V AC mains. Mains voltage can kill you. Mistakes in this wiring can cause electric shock, fire, and death.</b></p><ul><li><b>Only do the mains wiring if you know exactly what you are doing.</b> If you are in any doubt, have a qualified electrician do it.</li><li><b>Follow all local laws and regulations</b> for mains wiring where you live.</li><li><b>Never work on the PSU while it is plugged in.</b> Unplug it and wait before touching anything — open-frame supplies can hold a dangerous charge in their capacitors after being disconnected.</li><li><b>Always connect protective earth</b> to the PSU's earth (⏚) terminal.</li><li><b>Never power the PSU unless it is fully closed inside its printed casing.</b> Never run it open on the bench.</li><li>Use strain relief on the mains cable. Crimp ferrules on clamp terminals, insulated fork or ring terminals on screw terminals, and fully insulated female spade connectors on the C14 inlet tabs — no bare, tinned or loose strands.</li><li><b>Set the PSU's input voltage selector to match your mains before first power-on</b> — 230 V in Europe, 110 V in the US. Set to 110 V and plugged into 230 V, the PSU will be destroyed.</li><li>Double-check every connection before plugging in for the first time.</li></ul>",
+     "on": "web"
+    }
+   ],
+   "refs": [
+    [
+     "README mains voltage warning",
+     "README.md#-mains-voltage-warning--36-v-version"
+    ],
+    [
+     "BOM items 13–15 and 19",
+     "BOM.md#36-v-version--additional-parts-recommended"
+    ]
+   ]
+  },
+  {
+   "num": "4.2",
+   "stage": "card",
+   "state": "wall",
+   "text": [
+    "Set it to your mains voltage, 230 V in Europe or 110 V in the US. A PSU set to 110 V and plugged into 230 V is destroyed."
+   ],
+   "refs": [
+    [
+     "README mains voltage warning",
+     "README.md#-mains-voltage-warning--36-v-version"
+    ]
+   ],
+   "notes": [
+    {
+     "k": "caution",
+     "t": "<b>Mains voltage can kill you.</b> Do Steps 4.1 and 4.2 only if you are qualified; otherwise have an electrician do them. The README's mains voltage warning governs every detail here. These steps only show where the work fits in the build.",
+     "on": "web",
+     "first": true
+    }
+   ]
+  },
+  {
+   "num": "4.3",
+   "stage": "card",
+   "state": "unplugged",
+   "list": [
+    "18 AWG red and black, fork terminals on the PSU's V+ and V− screws.",
+    "<b>Female</b> XT60 on the PSU end, soldered, with heat-shrink over the cups. The female side is the live side, so no live pins are ever exposed.",
+    "Length: whatever your bench needs; 0.5–1.0 m is typical (<a href=\"docs/mechanical/3d-model-parts.md#implications-for-wiring\">3d-model-parts.md</a>)."
+   ],
+   "refs": [
+    [
+     "power-entry.md",
+     "docs/components/power-entry.md"
+    ],
+    [
+     "terminations.md: Per connection (last row)",
+     "docs/wiring/terminations.md#per-connection"
+    ]
+   ]
+  },
+  {
+   "num": "4.4",
+   "stage": "3d",
+   "state": "live-psu",
+   "bench": [
+    "psu-enclosure",
+    "psu-lid"
+   ],
+   "view": {
+    "az": -40,
+    "el": 20
+   },
+   "movers": [
+    {
+     "ids": "psu-enclosure",
+     "vec": [
+      0,
+      0,
+      -40
+     ],
+     "delay": 0
+    },
+    {
+     "ids": "psu-lid",
+     "vec": [
+      0,
+      0,
+      80
+     ],
+     "delay": 0.9
+    }
+   ],
+   "text": [
+    "Close the casing, plug it in and measure the no-load DC voltage at the female XT60. Supplies of this type may read anywhere from about 34 to 38 V. Write the value down.",
+    {
+     "t": "The PSU casing is drawn where the CAD export parks it, beside the press.",
+     "on": "web"
+    }
+   ],
+   "gate": {
+    "text": "the measured voltage is about 34–38 V. Never open the casing while it is plugged in."
+   },
+   "refs": [
+    [
+     "power-entry.md: Parts",
+     "docs/components/power-entry.md#parts"
+    ]
+   ]
+  },
+  {
+   "num": "5.1",
+   "state": "live-bucka",
+   "wires": [
+    "P5",
+    "G3"
+   ],
+   "stage": "svg",
+   "svg": "build-buck-trim",
+   "list": [
+    "Cut P5 (red) and G3 (black) to their start lengths (<a href=\"docs/wiring/cable-schedule.md#schedule\">cable-schedule.md</a>) and solder them to Buck A's IN+ and IN− pads.",
+    "With the PSU unplugged from the wall, connect the free ends of P5 and G3 to the PSU's 36 V lead with insulated clip leads: red to P5, black to G3. Don't crimp those free ends yet; they go into twin ferrules in Step 5.3.",
+    "Nothing on Buck A's output. Multimeter on OUT+ and OUT−, set to DC volts.",
+    "Plug the PSU in, turn the trim pot until the meter reads <b>24.0 V</b>, unplug."
+   ],
+   "notes": [
+    {
+     "k": "warn",
+     "t": "An adjustable buck may not arrive set to 24 V. A mis-set Buck A can put up to 36 V on parts rated for 24 V: the driver's 24V pin must never see more than 24 V (<a href=\"docs/components/tmc5160t-plus.md#24-v-pin-rule\">tmc5160t-plus.md</a>)."
+    }
+   ],
+   "gate": {
+    "text": "Buck A reads 24.0 V with no load."
+   },
+   "refs": [
+    [
+     "power-conversion.md: Buck A",
+     "docs/components/power-conversion.md#buck-a-36-v--24-v"
+    ]
+   ]
+  },
+  {
+   "num": "5.2",
+   "wires": [
+    "P1",
+    "P2",
+    "P3",
+    "G1"
+   ],
+   "stage": "map",
+   "map": {
+    "diagram": "power",
+    "new": [
+     "p1",
+     "p2",
+     "p3",
+     "g1"
+    ],
+    "done": [
+     "p5"
+    ],
+    "nodes": {
+     "new": [
+      "xt",
+      "sw",
+      "es"
+     ],
+     "done": [
+      "ba"
+     ]
+    }
+   },
+   "table": {
+    "head": [
+     "Wire",
+     "From → to",
+     "End A",
+     "End B"
+    ],
+    "rows": [
+     [
+      "P1",
+      "XT60 + → switch terminal A",
+      "solder cup",
+      "fork"
+     ],
+     [
+      "P2",
+      "switch terminal B → E-stop <b>NC</b> terminal 1",
+      "fork",
+      "fork"
+     ],
+     [
+      "P3",
+      "E-stop NC terminal 2 → HVIN 8-60V",
+      "fork",
+      "leave bare for now"
+     ],
+     [
+      "G1",
+      "XT60 − → HVIN GND, routed alongside P1–P3",
+      "solder cup",
+      "leave bare for now"
+     ]
+    ]
+   },
+   "text": [
+    "Use the E-stop's <b>normally closed</b> contact, so the circuit opens when it's pressed or when a wire falls off. Heat-shrink the XT60 cups."
+   ],
+   "gate": {
+    "text": "Continuity, with the XT60 unplugged.",
+    "head": [
+     "Meter between",
+     "Switch",
+     "E-stop",
+     "Expect"
+    ],
+    "rows": [
+     [
+      "XT60 + pin and P3's free end",
+      "ON",
+      "released",
+      "beep"
+     ],
+     [
+      "XT60 + pin and P3's free end",
+      "ON",
+      "pressed",
+      "open"
+     ],
+     [
+      "XT60 + pin and P3's free end",
+      "OFF",
+      "released",
+      "open"
+     ],
+     [
+      "XT60 − pin and G1's free end",
+      "any",
+      "any",
+      "beep"
+     ],
+     [
+      "XT60 + and XT60 −",
+      "ON",
+      "released",
+      "open, no short"
+     ]
+    ]
+   },
+   "refs": [
+    [
+     "power-entry.md",
+     "docs/components/power-entry.md"
+    ],
+    [
+     "terminations.md: Per connection",
+     "docs/wiring/terminations.md#per-connection"
+    ]
+   ],
+   "state": "unplugged"
+  },
+  {
+   "num": "5.3",
+   "wires": [
+    "P3 + P5",
+    "G1 + G3"
+   ],
+   "stage": "svg",
+   "svg": "driver-terminals",
+   "list": [
+    "Disconnect the clip leads from Step 5.1.",
+    "P3 and P5 together into one twin ferrule, crimped, into <b>HVIN 8-60V</b>.",
+    "G1 and G3 together into one twin ferrule into <b>HVIN GND</b>.",
+    "Tug-test both. Tighten the screw on the ferrule's barrel, not on the insulation.",
+    "Check the polarity again: red pair on 8-60V, black pair on GND. Reversed HVIN destroys the driver."
+   ],
+   "gate": {
+    "text": "Switch ON and E-stop released:",
+    "head": [
+     "Check"
+    ],
+    "rows": [
+     [
+      "XT60 + beeps to HVIN 8-60V."
+     ],
+     [
+      "XT60 − beeps to HVIN GND."
+     ],
+     [
+      "Between HVIN 8-60V and GND there is no dead short. The reading may start low and climb as the driver's capacitors charge; that's normal."
+     ]
+    ]
+   },
+   "refs": [
+    [
+     "terminations.md: Rules",
+     "docs/wiring/terminations.md#rules"
+    ],
+    [
+     "power-tree.md",
+     "docs/wiring/power-tree.md"
+    ]
+   ],
+   "state": "unplugged"
+  },
+  {
+   "num": "5.4",
+   "state": "unplugged",
+   "wires": [
+    "P8",
+    "G6"
+   ],
+   "stage": "map",
+   "map": {
+    "diagram": "power",
+    "new": [
+     "p8",
+     "fanba"
+    ],
+    "done": [
+     "p1",
+     "p2",
+     "p3",
+     "g1",
+     "p5"
+    ],
+    "nodes": {
+     "new": [
+      "bb"
+     ],
+     "done": [
+      "xt",
+      "sw",
+      "es",
+      "hv",
+      "ba"
+     ]
+    }
+   },
+   "list": [
+    "P8 (red): Buck A OUT+ → Buck B IN+, soldered at both ends.",
+    "G6 (black): Buck A OUT− → Buck B IN−, soldered at both ends.",
+    "<b>Nothing on Buck B's output.</b> S11 joins Buck B IN+ later, in Step 6.3.",
+    {
+     "t": "Fan fallback only (Step 2.4): fan + to Buck A OUT+, fan − to Buck A OUT− (<a href=\"docs/components/fan.md#fallback-solder-to-buck-a\">fan.md</a>).",
+     "if": "fan=bucka"
+    },
+    "A drop of hot glue or a cable tie next to each pad joint for strain relief. At most two wires per pad."
+   ],
+   "refs": [
+    [
+     "power-tree.md",
+     "docs/wiring/power-tree.md"
+    ],
+    [
+     "power-conversion.md: Buck B",
+     "docs/components/power-conversion.md#buck-b-24-v--5-v-lm2596s-module"
+    ]
+   ]
+  },
+  {
+   "num": "5.5",
+   "stage": "map",
+   "map": {
+    "diagram": "power",
+    "done": [
+     "p1",
+     "p2",
+     "p3",
+     "g1",
+     "p5",
+     "p8",
+     "fanba"
+    ],
+    "nodes": {
+     "done": [
+      "xt",
+      "sw",
+      "es",
+      "hv",
+      "ba",
+      "bb"
+     ]
+    },
+    "measure": {
+     "node": "ba",
+     "text": "24.0 V ?"
+    }
+   },
+   "list": [
+    "Switch OFF, then plug in the XT60. Plugging it in with the switch on can ring Buck A's input above 36 V.",
+    "One hand near the E-stop. Switch ON.",
+    "The driver's <b>HV</b> LED lights. The <b>24V</b> and <b>VIO</b> LEDs stay off: S11 and the ESP aren't connected yet.",
+    "Measure Buck A's output (at Buck B's IN pads)."
+   ],
+   "gate": {
+    "text": "24.0 V.",
+    "fail": "If not, switch off and go back to <a href=\"#step-51-set-buck-a-to-240-v-on-the-bench\">Step 5.1</a>."
+   },
+   "refs": [
+    [
+     "risks.md #10",
+     "docs/risks.md"
+    ]
+   ],
+   "state": "live"
+  },
+  {
+   "num": "5.6",
+   "state": "live",
+   "stage": "3d",
+   "view": {
+    "az": 52,
+    "el": 20
+   },
+   "text": [
+    {
+     "t": "Buck B sits on the housing's back plate, above Buck A.",
+     "on": "web"
+    }
+   ],
+   "list": [
+    "Multimeter on Buck B's OUT+ and OUT−; its output pads stay empty.",
+    "Turn Buck B's trim pot until the meter reads <b>5.0 V</b>. With a fixed-output Pololu #5267 there is nothing to trim: just measure.",
+    "Switch OFF and unplug the XT60."
+   ],
+   "gate": {
+    "text": "Buck B reads 5.0 V with no load."
+   },
+   "refs": [
+    [
+     "power-conversion.md: Buck B",
+     "docs/components/power-conversion.md#buck-b-24-v--5-v-lm2596s-module"
+    ]
+   ],
+   "focus": [
+    "buck-b",
+    "buck-a",
+    "tmc"
+   ]
+  },
+  {
+   "num": "6.1",
+   "state": "unplugged",
+   "wires": [
+    "M1–M4"
+   ],
+   "stage": "svg",
+   "svg": "driver-terminals",
+   "text": [
+    "Single ferrules on the four motor leads, into the MOTOR terminal (picture in <a href=\"#step-53-fit-the-hvin-twin-ferrules\">Step 5.3</a>):",
+    "What matters is that one pair from <a href=\"#step-23-find-the-motors-coil-pairs\">Step 2.3</a> lands on 1B/2B and the other on 1A/2A. Run the motor leads away from where the logic harness will go, and cross it at 90° if they have to meet."
+   ],
+   "table": {
+    "head": [
+     "Wire",
+     "Motor lead",
+     "Terminal (silkscreen)"
+    ],
+    "rows": [
+     [
+      "M1",
+      "green",
+      "1B (B1)"
+     ],
+     [
+      "M2",
+      "black",
+      "2B (B2)"
+     ],
+     [
+      "M3",
+      "red",
+      "1A (A1)"
+     ],
+     [
+      "M4",
+      "blue",
+      "2A (A2)"
+     ]
+    ]
+   },
+   "refs": [
+    [
+     "motor-coils.md",
+     "docs/wiring/motor-coils.md"
+    ]
+   ],
+   "notes": [
+    {
+     "k": "important",
+     "t": "The whole phase is done <b>🔌 unplugged</b>: XT60 out, USB out. Never connect or disconnect the motor or the driver with power on (BTT).",
+     "on": "web",
+     "first": true
+    }
+   ]
+  },
+  {
+   "num": "6.2",
+   "state": "unplugged",
+   "wires": [
+    "S1–S12"
+   ],
+   "stage": "svg",
+   "svg": "build-harness-card",
+   "list": [
+    "Click the 12 pre-crimped leads into the 12-way housing, position 1 at the DIAG1 end. The lead in position <i>n</i> is S<i>n</i>. Mark the position-1 end.",
+    "If colours repeat, label every lead with its S-number at both ends.",
+    "Crimp female Dupont contacts on S1–S10 and S12. Insert them into housings A, B and C in the order on the card; note that housing A takes driver pins 3–8 in reverse. Mark each housing's position-1 end.",
+    "Trim S11 to about 150 mm and leave it bare for soldering."
+   ],
+   "gate": {
+    "text": "Beep every 12-way position to its Dupont cavity, per the card or the <a href=\"docs/wiring/logic-harness.md#pin-table\">pin table</a>, and check that no two neighbouring positions are shorted at either end."
+   },
+   "refs": [
+    [
+     "logic-harness.md: Pin table",
+     "docs/wiring/logic-harness.md#pin-table"
+    ]
+   ],
+   "notes": [
+    {
+     "k": "important",
+     "t": "The whole phase is done <b>🔌 unplugged</b>: XT60 out, USB out. Never connect or disconnect the motor or the driver with power on (BTT).",
+     "on": "web",
+     "first": true
+    }
+   ]
+  },
+  {
+   "num": "6.3",
+   "state": "unplugged",
+   "stage": "svg",
+   "svg": "build-esp-header",
+   "list": [
+    "Driver end into the driver's 12-pin connector, position 1 at DIAG1.",
+    "Solder <b>S11 to Buck B IN+</b>. That pad now carries P8 and S11, the two-wire limit. S11 never goes to the ESP or to the 36 V net.",
+    "Housing A onto top positions 1–6, housing B onto bottom 1–2.",
+    "Housing C <b>last</b>, onto bottom 8–10. Check that it sits on 3V3 · GND · GND.",
+    "Bottom 3 (GPIO9) and bottom 11 (VBAT) stay empty.",
+    "Bundle S2–S5 with the S9 ground wire, keep the bundle away from the motor leads, and tie the harness down close to the driver. The 1.5 mm housing holds by friction only."
+   ],
+   "refs": [
+    [
+     "logic-harness.md: ESP-end housings",
+     "docs/wiring/logic-harness.md#esp-end-housings"
+    ],
+    [
+     "esp32-c6.md: Rules",
+     "docs/components/esp32-c6.md#rules"
+    ]
+   ],
+   "notes": [
+    {
+     "k": "important",
+     "t": "The whole phase is done <b>🔌 unplugged</b>: XT60 out, USB out. Never connect or disconnect the motor or the driver with power on (BTT).",
+     "on": "web",
+     "first": true
+    }
+   ]
+  },
+  {
+   "num": "6.4",
+   "state": "unplugged",
+   "stage": "map",
+   "map": {
+    "diagram": "power",
+    "new": [
+     "fanw"
+    ],
+    "done": [
+     "p1",
+     "p2",
+     "p3",
+     "g1",
+     "p5",
+     "p8",
+     "fanba",
+     "m",
+     "s11",
+     "s"
+    ],
+    "nodes": {
+     "new": [
+      "fan",
+      "fh"
+     ],
+     "done": [
+      "xt",
+      "sw",
+      "es",
+      "hv",
+      "ba",
+      "bb",
+      "mot",
+      "tm",
+      "tl",
+      "esp"
+     ]
+    }
+   },
+   "text": [
+    "Fan plug into the driver's FAN header, <b>+ toward the HV / VIO / 24V LEDs</b>. Nothing on the board protects a fan plugged in backwards. If the fan sits on a removable lid, leave about 100 mm of loop. (Fallback fans were soldered to Buck A in Step 5.4.)"
+   ],
+   "refs": [
+    [
+     "fan.md: Wiring",
+     "docs/components/fan.md#wiring"
+    ]
+   ],
+   "notes": [
+    {
+     "k": "important",
+     "t": "The whole phase is done <b>🔌 unplugged</b>: XT60 out, USB out. Never connect or disconnect the motor or the driver with power on (BTT).",
+     "on": "web",
+     "first": true
+    }
+   ]
+  },
+  {
+   "num": "6.5",
+   "state": "unplugged",
+   "wires": [
+    "P9",
+    "G7"
+   ],
+   "stage": "map",
+   "map": {
+    "diagram": "power",
+    "new": [
+     "p9"
+    ],
+    "done": [
+     "p1",
+     "p2",
+     "p3",
+     "g1",
+     "p5",
+     "p8",
+     "s11",
+     "s",
+     "fanw",
+     "m",
+     "fanba"
+    ],
+    "nodes": {
+     "done": [
+      "xt",
+      "sw",
+      "es",
+      "hv",
+      "ba",
+      "bb",
+      "tl",
+      "esp",
+      "mot",
+      "tm",
+      "fan",
+      "fh"
+     ]
+    }
+   },
+   "table": {
+    "head": [
+     "Wire",
+     "From → to",
+     "At Buck B",
+     "At the ESP"
+    ],
+    "rows": [
+     [
+      "P9 (orange)",
+      "Buck B OUT+ → <b>VBUS</b>, top position 11",
+      "solder",
+      "single female Dupont"
+     ],
+     [
+      "G7 (black)",
+      "Buck B OUT− → <b>GND</b>, top position 10",
+      "solder",
+      "single female Dupont"
+     ]
+    ]
+   },
+   "text": [
+    "Strain-relieve both pad joints. VBAT stays empty."
+   ],
+   "md": [
+    "**Build map at the end of Phase 6 (complete):**",
+    "```mermaid\nflowchart TB\n  XT[\"XT60 panel\"] -->|\"P1\"| SW[\"ON/OFF\"]\n  SW -->|\"P2\"| ES[\"E-stop NC\"]\n  ES -->|\"P3\"| HV[\"TMC HVIN\"]\n  XT -->|\"G1\"| HV\n  HV -->|\"P5 · G3\"| BA[\"Buck A<br/>24.0 V ✓\"]\n  BA -->|\"P8 · G6\"| BB[\"Buck B<br/>5.0 V ✓\"]\n  BB -->|\"S11\"| TL[\"TMC 12-pin\"]\n  TL -->|\"S1–S10 · S12\"| ESP[\"ESP32-C6\"]\n  BB -->|\"P9 · G7\"| ESP\n  FAN[\"Fan\"] -->|\"plug\"| FH[\"TMC FAN header\"]\n  MOT[\"Motor\"] -->|\"M1–M4\"| TM[\"TMC MOTOR\"]\n\n  classDef done fill:#d3f9d8,stroke:#2f9e44,color:#0b3d17\n  classDef new fill:#ffe8cc,stroke:#e8590c,stroke-width:3px,color:#5c2400\n  classDef todo fill:#f8f9fa,stroke:#adb5bd,stroke-dasharray:4 3,color:#868e96\n  class XT,SW,ES,HV,BA,BB done\n  class TL,ESP,FAN,FH,MOT,TM new\n  linkStyle 0,1,2,3,4,5 stroke:#2f9e44,stroke-width:2px\n  linkStyle 6,7,8,9,10 stroke:#e8590c,stroke-width:3px\n```"
+   ],
+   "refs": [
+    [
+     "power-tree.md",
+     "docs/wiring/power-tree.md"
+    ],
+    [
+     "esp32-c6.md: Connections used",
+     "docs/components/esp32-c6.md#connections-used"
+    ]
+   ],
+   "notes": [
+    {
+     "k": "important",
+     "t": "The whole phase is done <b>🔌 unplugged</b>: XT60 out, USB out. Never connect or disconnect the motor or the driver with power on (BTT).",
+     "on": "web",
+     "first": true
+    }
+   ]
+  },
+  {
+   "num": "6.6",
+   "state": "unplugged",
+   "stage": "card",
+   "gate": {
+    "title": "Gate, Phase 6",
+    "text": "All eleven checks pass.",
+    "head": [
+     "#",
+     "Check",
+     "Meter",
+     "Expect",
+     "If not, go to"
+    ],
+    "rows": [
+     [
+      "1",
+      "HVIN 8-60V to GND (36 V net)",
+      "Ω",
+      "no dead short (may climb)",
+      "5.2–5.3"
+     ],
+     [
+      "2",
+      "Buck B IN+ to GND (24 V net)",
+      "Ω",
+      "no dead short",
+      "5.4, 6.3"
+     ],
+     [
+      "3",
+      "ESP VBUS to GND (5 V)",
+      "Ω",
+      "no dead short",
+      "6.5"
+     ],
+     [
+      "4",
+      "3V3 to GND at housing C",
+      "Ω",
+      "no short",
+      "6.3: housing C shifted"
+     ],
+     [
+      "5",
+      "Each harness lead, driver pin to ESP pin",
+      "beep",
+      "as on the card",
+      "6.2"
+     ],
+     [
+      "6",
+      "Neighbouring positions, both ends",
+      "beep",
+      "silent",
+      "6.2"
+     ],
+     [
+      "7",
+      "S11",
+      "beep",
+      "Buck B IN+ only; nothing on the ESP",
+      "6.3"
+     ],
+     [
+      "8",
+      "Ground path: XT60 − → HVIN GND → Buck A IN−/OUT− → Buck B IN−/OUT− → ESP GND",
+      "beep",
+      "continuous",
+      "5.3–6.5"
+     ],
+     [
+      "9",
+      "Bottom positions 3 and 11",
+      "look",
+      "empty",
+      "6.3"
+     ],
+     [
+      "10",
+      "MODE and CFG headers",
+      "look",
+      "no caps",
+      "2.2"
+     ],
+     [
+      "11",
+      "Every ferrule and pad joint",
+      "tug",
+      "holds",
+      "5.3, 6.1"
+     ]
+    ]
+   },
+   "refs": [
+    [
+     "logic-harness.md: Before first power-on",
+     "docs/wiring/logic-harness.md#before-first-power-on"
+    ],
+    [
+     "power-tree.md",
+     "docs/wiring/power-tree.md#what-changed-from-the-earlier-junction-drawing"
+    ]
+   ],
+   "notes": [
+    {
+     "k": "important",
+     "t": "The whole phase is done <b>🔌 unplugged</b>: XT60 out, USB out. Never connect or disconnect the motor or the driver with power on (BTT).",
+     "on": "web",
+     "first": true
+    }
+   ]
+  },
+  {
+   "num": "7.1",
+   "stage": "map",
+   "state": "live",
+   "map": {
+    "diagram": "power",
+    "done": [
+     "p1",
+     "p2",
+     "p3",
+     "g1",
+     "p5",
+     "p8",
+     "s11",
+     "s",
+     "p9",
+     "fanw",
+     "m",
+     "fanba"
+    ],
+    "nodes": {
+     "done": [
+      "xt",
+      "sw",
+      "es",
+      "hv",
+      "ba",
+      "bb",
+      "tl",
+      "esp",
+      "mot",
+      "tm",
+      "fan",
+      "fh"
+     ]
+    }
+   },
+   "refs": [
+    [
+     "README: First-Time Setup",
+     "README.md#first-time-setup"
+    ],
+    [
+     "power-tree.md: Power-up order",
+     "docs/wiring/power-tree.md#power-up-order"
+    ]
+   ],
+   "list": [
+    "USB unplugged: flashing or plugging in USB with the machine powered can back-feed 5 V (<a href=\"docs/risks.md\">risks.md</a> #9).",
+    "Press empty. Switch OFF, plug in the XT60, one hand on the E-stop.",
+    "Switch ON and watch the power come up in this order:"
+   ],
+   "text": [
+    "The first thing that stays dark shows where the power stopped."
+   ],
+   "table": {
+    "head": [
+     "Look at",
+     "Expect",
+     "If not, suspect"
+    ],
+    "rows": [
+     [
+      "Driver <b>HV</b> LED",
+      "lit",
+      "Power entry or HVIN (5.2–5.3)"
+     ],
+     [
+      "Driver <b>24V</b> LED",
+      "lit",
+      "S11 or Buck A (6.3, 5.5)"
+     ],
+     [
+      "Fan",
+      "spins",
+      "S11, which also powers the fan; fan polarity (6.4)"
+     ],
+     [
+      "Display",
+      "boots, shows <b>NOT CALIBRATED</b>",
+      "P9/G7 or Buck B (6.5, 5.6)"
+     ],
+     [
+      "Driver <b>VIO</b> LED",
+      "lit",
+      "S10 or housing C (6.3)"
+     ],
+     [
+      "Smell, heat, smoke",
+      "none",
+      "<b>E-stop now</b>"
+     ]
+    ]
+   },
+   "md": [
+    "```mermaid\nflowchart LR\n  ON([\"Switch ON\"]) --> HV[\"36 V at HVIN<br/>💡 HV LED\"]\n  HV --> BA[\"Buck A → 24 V\"]\n  BA --> S11[\"S11 → driver pin 11<br/>💡 24V LED · fan spins\"]\n  BA --> BB[\"Buck B → 5 V\"]\n  BB --> ESP[\"ESP boots<br/>display on\"]\n  ESP --> VIO[\"3V3 → S10<br/>💡 VIO LED\"]\n```"
+   ]
+  },
+  {
+   "num": "7.2",
+   "stage": "card",
+   "refs": [
+    [
+     "README: First-Time Setup, item 3",
+     "README.md#first-time-setup"
+    ]
+   ],
+   "text": [
+    "WiFi is off on a new install. Settings → Config → WiFi Info → <b>WiFi On</b>; the device reboots into the <code>AutoLee-Setup</code> captive portal. It's worth doing now: the web <b>Log</b> page shows the calibration result in Step 7.3."
+   ]
+  },
+  {
+   "num": "7.3",
+   "stage": "card",
+   "state": "live",
+   "refs": [
+    [
+     "logic-harness.md: Before first power-on",
+     "docs/wiring/logic-harness.md#before-first-power-on"
+    ],
+    [
+     "motor-coils.md",
+     "docs/wiring/motor-coils.md#if-the-press-moves-the-wrong-way"
+    ]
+   ],
+   "notes": [
+    {
+     "k": "warn",
+     "t": "The firmware does not test the SPI link at boot, so a miswired harness only shows up now. The first calibration is the end-to-end test of the whole harness. <b>Press empty, hand on the E-stop.</b>",
+     "first": true
+    }
+   ],
+   "text": [
+    "Settings → <b>Calibrate</b>. This is what a good calibration looks like:",
+    {
+     "t": "1. short move DOWN (5,500 steps, about 9 mm)<br>2. search UP until StallGuard detects the top stop<br>3. stall: back off 300 steps, set zero<br>4. search DOWN until the bottom stop<br>5. stall: back off 300 steps<br>6. log <code>CAL: up=0 dn=… travel=…</code><br>7. park at the UP endpoint",
+     "on": "web"
+    },
+    "<b>The long first search must go UP.</b> If something else happens:",
+    "Don't fix the direction in firmware: swap the wires of one coil.",
+    "Calibration is not saved. Run it after <b>every</b> power-up, including after an E-stop."
+   ],
+   "mermaid": "flowchart TD\n  S{\"What do you see?\"}\n  S -->|\"motor never holds,<br/>nothing moves\"| A[\"SPI writes not arriving<br/>check S2 CS · S3 SCK · S4 SDI · S6 EN\"]\n  S -->|\"drives into a stop and pushes;<br/>log: CAL: UP search failed\"| B[\"⛔ E-stop<br/>SDO (S5) broken: StallGuard reads flat\"]\n  S -->|\"long first search goes DOWN;<br/>parks at the bottom\"| C[\"Motor direction reversed<br/>🔌 swap one coil pair: 1A ↔ 2A\"]\n  S -->|\"log: CAL: travel too short\"| D[\"Stalled early<br/>binding: repeat the hand-turn test, Step 3.3\"]\n  S -->|\"UP, then DOWN,<br/>parks at the top\"| OK[\"✓ Harness and motor OK<br/>go on to Step 7.4\"]\n  classDef bad fill:#ffe3e3,stroke:#c92a2a,color:#5c0000\n  classDef good fill:#d3f9d8,stroke:#2f9e44,color:#0b3d17\n  class B bad\n  class OK good",
+   "md": [
+    "```mermaid\nsequenceDiagram\n  autonumber\n  participant You\n  participant ESP as ESP32-C6 + driver\n  participant Ram as Press ram\n  You->>ESP: Settings → Calibrate\n  ESP->>Ram: short move DOWN (5,500 steps, about 9 mm)\n  ESP->>Ram: search UP until StallGuard detects the top stop\n  Ram-->>ESP: stall: back off 300 steps, set zero\n  ESP->>Ram: search DOWN until the bottom stop\n  Ram-->>ESP: stall: back off 300 steps\n  ESP-->>You: log \"CAL: up=0 dn=… travel=…\"\n  ESP->>Ram: park at the UP endpoint\n```",
+    "```mermaid\nflowchart TD\n  S{\"What do you see?\"}\n  S -->|\"motor never holds,<br/>nothing moves\"| A[\"SPI writes not arriving<br/>check S2 CS · S3 SCK · S4 SDI · S6 EN\"]\n  S -->|\"drives into a stop and pushes;<br/>log: CAL: UP search failed\"| B[\"⛔ E-stop<br/>SDO (S5) broken: StallGuard reads flat\"]\n  S -->|\"long first search goes DOWN;<br/>parks at the bottom\"| C[\"Motor direction reversed<br/>🔌 swap one coil pair: 1A ↔ 2A\"]\n  S -->|\"log: CAL: travel too short\"| D[\"Stalled early<br/>binding: repeat the hand-turn test, Step 3.3\"]\n  S -->|\"UP, then DOWN,<br/>parks at the top\"| OK[\"✓ Harness and motor OK<br/>go on to Step 7.4\"]\n  classDef bad fill:#ffe3e3,stroke:#c92a2a,color:#5c0000\n  classDef good fill:#d3f9d8,stroke:#2f9e44,color:#0b3d17\n  class B bad\n  class OK good\n```"
+   ]
+  },
+  {
+   "num": "7.4",
+   "stage": "card",
+   "state": "live",
+   "refs": [
+    [
+     "README: Auto SG",
+     "README.md#auto-sg-jam-detection-setup"
+    ],
+    [
+     "README: First-Time Setup, item 5",
+     "README.md#first-time-setup"
+    ]
+   ],
+   "text": [
+    "<b>Empty the press first:</b> nothing detects jams while Auto SG measures. Settings → <b>Auto SG</b>, or the web Configuration page. It takes about a minute.",
+    "Re-run Auto SG whenever the supply voltage, run current, work zone or mechanics change."
+   ],
+   "gate": {
+    "text": "all three trips are set and the main screen no longer shows <b>RUN AUTO SG</b>. A profile flagged <b>JAM DETECT LIMITED</b> only read SG at the floor, so jam detection on that profile is limited."
+   },
+   "mermaid": "flowchart LR\n  A([\"Auto SG\"]) --> S[\"Slow<br/>12 strokes\"]\n  A --> N[\"Normal<br/>12 strokes\"]\n  A --> F[\"Fast<br/>12 strokes\"]\n  S & N & F --> T[\"Each profile's trip =<br/>highest SG reading + 1\"]\n  T --> U([\"Press unlocked\"])",
+   "md": [
+    "```mermaid\nflowchart LR\n  A([\"Auto SG\"]) --> S[\"Slow<br/>12 strokes\"]\n  A --> N[\"Normal<br/>12 strokes\"]\n  A --> F[\"Fast<br/>12 strokes\"]\n  S & N & F --> T[\"Each profile's trip =<br/>highest SG reading + 1\"]\n  T --> U([\"Press unlocked\"])\n```"
+   ]
+  },
+  {
+   "num": "7.5",
+   "stage": "card",
+   "state": "live",
+   "refs": [
+    [
+     "README: Features",
+     "README.md#features"
+    ]
+   ],
+   "list": [
+    "Empty press, <b>Slow</b> profile, a few strokes. Then <b>Normal</b> and <b>Fast</b>.",
+    "On the web Configuration page, check the last stroke's minimum and maximum SG against each trip.",
+    "Then with brass, and a short batch run. Hands away from the machine the whole time."
+   ]
+  },
+  {
+   "num": "8.1",
+   "stage": "3d",
+   "whole": true,
+   "view": {
+    "az": 48,
+    "el": 22
+   },
+   "focus": [
+    "driver-housing",
+    "housing-lid"
+   ],
+   "movers": [
+    {
+     "ids": "housing-lid",
+     "vec": [
+      0,
+      70,
+      0
+     ],
+     "delay": 0
+    },
+    {
+     "ids": "bolt-lid-*",
+     "dir": 20,
+     "delay": 0.7,
+     "stagger": 0.1
+    }
+   ],
+   "checklist": [
+    "Harness tied down close to the driver; S2–S5 bundled with S9.",
+    "Strain relief on every converter pad joint.",
+    "Motor leads away from the harness, crossing at 90° where they meet.",
+    "Driver housing lid on: 2 × M3×10 through the holes in its sides."
+   ],
+   "refs": [
+    [
+     "risks.md #8, #15, #19",
+     "docs/risks.md"
+    ]
+   ],
+   "state": "unplugged"
+  },
+  {
+   "num": "8.2",
+   "finale": true,
+   "stage": "3d",
+   "whole": true,
+   "view": {
+    "az": -50,
+    "el": 16
+   },
+   "checklist": [
+    "With the machine idle, press the E-stop: everything goes dark, display included. Release it and calibrate again.",
+    "Calibrate after every power-up.",
+    "Re-run Auto SG after a change of supply voltage, run current, work zone or mechanics, and after any firmware update whose release notes say so.",
+    "USB only with the machine off. Later updates go through the web <b>Firmware</b> page with the <code>_update.bin</code> file (<a href=\"README.md#updating-firmware-later\">README</a>).",
+    "Never run it unattended. Hands away whenever it's powered."
+   ]
+  }
+ ],
+ "states": {
+  "live": {
+   "label": "Live, 36 V",
+   "tone": "warn",
+   "md": "⚡"
+  },
+  "live-psu": {
+   "label": "Live, 36 V (PSU only)",
+   "tone": "warn",
+   "md": "⚡"
+  },
+  "live-bucka": {
+   "label": "Live, 36 V (PSU to Buck A only)",
+   "tone": "warn",
+   "md": "⚡"
+  },
+  "wall": {
+   "label": "Unplugged from the wall",
+   "tone": "danger",
+   "md": "🔌"
+  }
+ }
+}

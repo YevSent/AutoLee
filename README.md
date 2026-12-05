@@ -129,7 +129,7 @@ The stall detection and jam protection features are designed to detect brass get
 - **ArduinoOTA support** — update firmware from PlatformIO/Arduino IDE over the network (hostname: `autolee`, password: `autolee`)
 
 ### Power
-- **36 V version** — 36 V motor supply via XT60, stepped down 36 V → 24 V (fan, driver 24 V pin) → 5 V (ESP32-C6)
+- **36 V version** — 36 V motor supply via XT60, stepped down 36 V → 24 V (driver 24 V pin, which also powers the fan header) → 5 V (ESP32-C6)
 - **24 V version** — 24 V via DC jack, stepped down 24 V → 5 V
 - **Power switch and E-stop** in series on the main supply line — the E-stop cuts all power to the machine, motor and logic
 
@@ -155,118 +155,13 @@ The Arduino IDE compiles everything as a single translation unit. Include order 
 
 ## Bill of Materials
 
-> **Support this project:** The Amazon links below are affiliate links. If you purchase through them, I earn a small commission at no extra cost to you — it's a simple way to help fund continued development of AutoLee. Thank you!
-
-### Common Parts (both versions)
-
-#### Electronics
-
-| # | Component | Specs | Link |
-|---|-----------|-------|------|
-| 1 | WaveShare 1.47" ESP32-C6 | Touchscreen controller & UI | [Amazon.se](https://www.amazon.se/dp/B0F8B845Y6?tag=kldesign-21) · [Amazon.com](https://www.amazon.com/dp/B0FC5LWVXG?tag=kldesign00-20) |
-| 2 | TMC5160T Plus | Silent stepper driver with StallGuard2 (8–60 V) | [Amazon.se](https://www.amazon.se/dp/B0D5HQWW1C?tag=kldesign-21) · [Amazon.com](https://www.amazon.com/dp/B0CHFK7VBL?tag=kldesign00-20) |
-
-#### Mechanical
-
-| # | Component | Specs | Link |
-|---|-----------|-------|------|
-| 3 | NEMA 23 Stepper Motor | 2.4 Nm, 4.0 A, 57×57×82 mm, 8 mm shaft | [Amazon.se](https://www.amazon.se/dp/B091C37FJ2?tag=kldesign-21) · [Amazon.com](https://www.amazon.com/dp/B091C37FJ2?tag=kldesign00-20) |
-| 4 | Shaft Coupling | Motor-to-leadscrew (8 mm to 10 mm) | [Amazon.se](https://www.amazon.se/dp/B07CLLW7Z3?tag=kldesign-21) · [Amazon.com](https://www.amazon.com/dp/B08QV1QN81?tag=kldesign00-20) |
-| 5 | Ball Screw Kit SFU1605 250 mm | 250mm SFU1605 BK12/BF12 10 mm Shaft | [Amazon.de](https://www.amazon.de/dp/B08WRJRM22?tag=kldesign-21) · [Amazon.com](https://www.amazon.com/dp/B09BQSWPM4?tag=kldesign00-20) |
-
-#### Controls
-
-| # | Component | Specs | Link |
-|---|-----------|-------|------|
-| 6 | On/Off Switch | Panel mount | [Amazon.se](https://www.amazon.se/dp/B07GDCNXKP?tag=kldesign-21) · [Amazon.com](https://www.amazon.com/dp/B078KBC5VH?tag=kldesign00-20) |
-| 7 | Emergency Stop | Button | [Amazon.se](https://www.amazon.se/dp/B0FFMTCFLK?tag=kldesign-21) · [Amazon.com](https://www.amazon.com/dp/B0FFMTCFLK?tag=kldesign00-20) |
-
-#### Cooling
-
-| # | Component | Specs | Link |
-|---|-----------|-------|------|
-| 8 | Fan | 24 V, 40×40×20 mm | [Amazon.se](https://www.amazon.se/dp/B00MNJD8BE?tag=kldesign-21) · [Amazon.com](https://www.amazon.com/dp/B07B66DJYX?tag=kldesign00-20) |
-
-#### Wiring Supplies
-
-| # | Component | Specs | Link |
-|---|-----------|-------|------|
-| 9 | Silicone Wire | 18 AWG, power wiring (PSU → driver, step-downs) | [Amazon.com](https://www.amazon.com/Silicone-Electrical-Conductor-Parallel-Flexible/dp/B07FMRDP87?tag=kldesign00-20) |
-| 10 | Silicone Wire | 24 AWG, flexible stranded, signal wiring | [Amazon.com](https://www.amazon.com/TUOFENG-Wire-Stranded-Flexible-Silicone-Different/dp/B07G2BWBX8?tag=kldesign00-20) |
-| 11 | Dupont Connector Kit + Crimping Tool | 2.54 mm connectors, housings, and ratcheting crimper | [Amazon.com](https://www.amazon.com/Crimping-Connector-Assortment-Ratcheting-0-25-1-5mm%C2%B2/dp/B0FJ8LCZ9W?tag=kldesign00-20) |
-| 12 | Ferrule Connector Kit + Crimping Tool | For power and motor wires to the TMC5160 clamp terminals | [Amazon.com](https://www.amazon.com/Preciva-Hexagonal-Self-adjustable-Terminals-Connectors/dp/B0D3D65VZT?tag=kldesign00-20) |
-| 12b | Insulated Fork Terminals + Female Spade Connectors (36 V version) | Forks for the PSU screw terminals (size to the terminal screw; flanged/locking type recommended). Fully insulated female spades for the C14 inlet tabs (size to the tabs, typically 4.8 or 6.3 mm) | [Amazon.se](https://www.amazon.se/dp/B0H7WBF4PW?tag=kldesign-21) · [Amazon.com](https://www.amazon.com/dp/B0DMRWTW7J?tag=kldesign00-20) |
-
-### 36 V Version — Additional Parts (recommended)
-
-| # | Component | Specs | Link |
-|---|-----------|-------|------|
-| 13 | Power Supply | 36 V, 10 A, open frame (enclosed in printed PSU casing). **Set the input voltage selector to your mains voltage before powering up** | [Amazon.se](https://www.amazon.se/dp/B0BX2HH4LX?tag=kldesign-21) · [Amazon.com](https://www.amazon.com/dp/B0DQ87D9PT?tag=kldesign00-20) |
-| 14 | IEC C14 Panel Inlet | Mains inlet for the PSU casing | [Amazon.se](https://www.amazon.se/dp/B0D4MB1321?tag=kldesign-21) · [Amazon.com](https://www.amazon.com/Panel-Adapter-Connector-Socket-MXR/dp/B07DCXKNXQ?tag=kldesign00-20) |
-| 15 | Mains Power Cable | 3-core earthed, IEC C13 plug, wall plug for your country | [Amazon.se](https://www.amazon.se/dp/B06WWBPCN8?tag=kldesign-21) · [Amazon.com](https://www.amazon.com/dp/B072LPBVP7?tag=kldesign00-20) |
-| 16 | XT60 Connectors | Panel-mount male on AutoLee, female on the PSU lead | [Amazon.se]([AMAZON_SE_XT60]) · [Amazon.com]([AMAZON_COM_XT60]) |
-| 17 | Step-down 36 V → 24 V | Adjustable buck converter — **must be set to 24 V before connecting loads** | [Amazon.se](https://www.amazon.se/dp/B0DK6M63YL?tag=kldesign-21) · [Amazon.com](https://www.amazon.com/dp/B0D7ZWVSFW?tag=kldesign00-20) |
-| 18 | Step-down 24 V → 5 V | Pololu #5267 | [Electrokit](https://www.electrokit.com/en/switchregulator-step-down-5-72v-in-/-5v-ut) · [DigiKey](https://www.digikey.com/en/products/detail/pololu/5267/28723067) |
-| 19 | Mains-rated wire | C14 inlet → PSU L/N/⏚ inside the casing. Flexible single-core, 0.75–1.0 mm² (18 AWG), rated ≥300 V (EU: H05V-K / H07V-K; US: UL1015 600 V). Brown (L), blue (N), green/yellow (⏚) | [Amazon.se]([AMAZON_SE_MAINS_WIRE]) · [Amazon.com]([AMAZON_COM_MAINS_WIRE]) |
-
-> **C13 vs C14:** the panel-mount socket on the PSU casing is an **IEC C14 inlet**. The power cable that plugs into it has a **C13** plug (a standard "computer/kettle" style cable).
->
-> **XT60 orientation:** put the **female** XT60 on the PSU lead (the side that is live) and the **male** panel connector on the AutoLee, so no live pins are ever exposed.
-
-### 24 V Version — Additional Parts
-
-| # | Component | Specs | Link |
-|---|-----------|-------|------|
-| 20 | Power Supply | 24 V, 5 A DC | [Amazon.se](https://www.amazon.se/dp/B0CNPMCP6F?tag=kldesign-21) · [Amazon.com](https://www.amazon.com/dp/B0BY7P38Q5?tag=kldesign00-20) |
-| 21 | DC Power Jack | 2.5 mm socket | [Amazon.se](https://www.amazon.se/dp/B081CM1G4M?tag=kldesign-21) · [Amazon.com](https://www.amazon.com/dp/B09W9SJ1B6?tag=kldesign00-20) |
-| 22 | Buck Converter | 24 V → 5 V | [Amazon.se](https://www.amazon.se/dp/B07DJ5HZ7G?tag=kldesign-21) · [Amazon.com](https://www.amazon.com/dp/B0DC3N7PMY?tag=kldesign00-20) |
-
-### Hardware (Fasteners & Inserts)
-
-#### Bolts / Screws
-
-| Qty | Size | Used For |
-|-----|------|----------|
-| 15 pcs | M4 x 16mm | Motor, Motor mount, Backplane upper, Backplane lower |
-| 11 pcs | M5 x 40mm | Ballscrew mounts, Sled clamp |
-| 4 pcs | M5 x 25mm | Sled mount |
-| 1 pcs | M4 x 20mm | Display mount |
-| 4 pcs | M3 x 30mm | 24V Fan |
-| 4 pcs | M3 x 5mm | TMC5160T |
-| 1 pcs | M3 x 10mm | Driverhousing mounting to backplane|
-| 2 pcs | M3 x 10mm | Driverhousinglid|
-| 4 pcs | M2 x 5mm | Display |
-
-#### Lock Nuts
-
-| Qty | Size | Used For |
-|-----|------|----------|
-| 3 pcs | M5 Lock nut | Sled clamp |
-| 4 pcs | M3 Lock nut | 24V Fan |
-
-#### Heat Inserts
-
-| Qty | Size | Used For | Link |
-|-----|------|----------|------|
-| 16 pcs | M4 Heat insert | Motor, Motor mount, Backplane upper, Backplane lower, Display mount | [Amazon.se](https://www.amazon.se/dp/B09MTTC7S9?tag=kldesign-21) · [Amazon.com](https://www.amazon.com/dp/B0FCXXW62N?tag=kldesign00-20) ¹ |
-| 8 pcs | M5 Heat insert | Ballscrew mount | [Amazon.se](https://www.amazon.se/dp/B07YSVXWS8?tag=kldesign-21) · [Amazon.com](https://www.amazon.com/dp/B0FCXXW62N?tag=kldesign00-20) ¹ |
-| 5 pcs | M3 Heat insert | TMC5160T mount, Driverhousing to backplane | [Amazon.se](https://www.amazon.se/dp/B08BCRZZS3?tag=kldesign-21) · [Amazon.com](https://www.amazon.com/dp/B0FCXXW62N?tag=kldesign00-20) ¹ |
-
-> ¹ The US link is a bundle kit that includes M3, M4, and M5 inserts.
-
-#### 36 V Version — Additional Fasteners
-
-The 36 V version uses the same hardware as above (the XT60 mount replaces the DC jack mount), plus:
-
-| Qty | Size | Used For |
-|-----|------|----------|
-| 2 pcs | M3 x 8mm | 36 V → 24 V step-down |
-| 2 pcs | M3 Heat insert | 36 V → 24 V step-down |
+The full parts list (electronics, mechanical, controls, cooling, wiring supplies, per-version parts and fasteners) is in **[BOM.md](BOM.md)**.
 
 ---
 
 ## Wiring
 
+**Interactive build manual:** <https://yevsent.github.io/AutoLee/manual/>, a 3D step-by-step guide generated from the same source as the [build tutorial](docs/wiring/build-order.md).
 ### ESP32-C6 → TMC5160T Plus (SPI) — both versions
 
 | ESP32-C6 Pin | TMC5160 Pin | Function |
@@ -288,6 +183,9 @@ The 36 V version uses the same hardware as above (the XT60 mount replaces the DC
 
 ![AutoLee 36V wiring diagram](AutoLeeWiringDiagram.36v.png)
 
+> [!NOTE]
+> This diagram is obsolete and kept for reference only. The [build tutorial](docs/wiring/build-order.md) is the source of truth for the wiring.
+
 | Connection | Details |
 |---|---|
 | Mains 230 V → C14 inlet → PSU L / N / ⏚ | Inside the PSU casing only — see the mains warning above |
@@ -295,19 +193,22 @@ The 36 V version uses the same hardware as above (the XT60 mount replaces the DC
 | XT60 → On/Off switch → E-stop | Main supply line into the machine |
 | 36 V → TMC5160 HVIN (8–60 V) | Motor power |
 | 36 V → 36→24 V step-down IN | |
-| 24 V → Fan | Direct 24 V to cooling fan |
 | 24 V → TMC5160 drive connector **24V** pin | **Must come from the 24 V rail — never 36 V** |
+| TMC5160 **FAN** header → Fan | The header is fed from the driver's 24V pin (not HVIN), so the fan gets 24 V. Plug in with + toward the driver's LEDs |
 | 24 V → Pololu 24→5 V IN | |
 | Pololu 5 V OUT → ESP32-C6 5 V | Logic power |
 | GND | Common ground between all boards |
 
-> **⚠️ Set the 36 V → 24 V step-down before connecting anything to it.** The module is adjustable and may not arrive set to 24 V. Power it from 36 V with **no load connected**, measure the output with a multimeter, turn the trim pot until it reads **24.0 V**, and only then connect the fan, the Pololu and the TMC5160 24V pin. A mis-set step-down can put up to 36 V on parts rated for 24 V.
+> **⚠️ Set the 36 V → 24 V step-down before connecting anything to it.** The module is adjustable and may not arrive set to 24 V. Power it from 36 V with **no load connected**, measure the output with a multimeter, turn the trim pot until it reads **24.0 V**, and only then connect the Pololu and the TMC5160 24V pin (which also powers the fan). A mis-set step-down can put up to 36 V on parts rated for 24 V.
 >
 > **⚠️ TMC5160 24V pin:** BIGTREETECH specifies that the voltage on the driver's control-connector 24V pin must not exceed 24 V, whatever the motor supply voltage — exceeding it damages the driver. Only the HVIN terminal takes 36 V.
 
 ### Power — 24 V Version
 
 ![AutoLee 24V wiring diagram](AutoLeeWiringDiagram.png)
+
+> [!NOTE]
+> This diagram is obsolete and kept for reference only. The [build tutorial](docs/wiring/build-order.md) is the source of truth for the wiring.
 
 | Connection | Details |
 |---|---|
@@ -316,7 +217,7 @@ The 36 V version uses the same hardware as above (the XT60 mount replaces the DC
 | 24 V → TMC5160 drive connector 24V pin | |
 | 24 V → Buck converter IN | Feeds the buck converter |
 | Buck converter OUT (5 V) → ESP32-C6 5 V | Logic power |
-| 24 V → Fan | Direct 24 V to cooling fan |
+| TMC5160 **FAN** header → Fan | Fed from the driver's 24V pin. Plug in with + toward the driver's LEDs |
 | GND | Common ground between all boards |
 
 ---
@@ -459,48 +360,7 @@ SSE stream available at `/events` — pushes JSON state every 250 ms and log lin
 
 ## Version History
 
-### Hardware
-
-| Revision | Changes |
-|---|---|
-| **36 V** | 36 V motor supply (recommended) — XT60 input, 36 V → 24 V → 5 V step-down chain, open-frame 36 V 10 A PSU in a printed casing with C14 mains inlet, dedicated 36 V print profile on MakerWorld |
-| **24 V** | Original build — 24 V 5 A PSU, DC jack, 24 V → 5 V buck |
-
-### Firmware
-
-| Version | Changes |
-|---|---|
-| **v1.32** | Slow profile back to 15 kHz (Normal 30, Fast 40) |
-| **v1.31** | "JAM DETECT LIMITED" warning for profiles where SG sits at the floor; visible feedback on Reset Count |
-| **v1.30** | Profile speeds changed to 20/30/40 kHz; each trip saved with its speed and cleared at boot if the speed no longer matches |
-| **v1.29** | Auto SG no longer aborts when SG sits at the floor (0/1) at speed, e.g. 24 V on Normal/Fast; floor readings logged |
-| **v1.28** | Chopper timing: TBL=2, TOFF=5 |
-| **v1.27** | Jam-detection lockout derived from the trips alone; reboot timing fix so OTA "OK" isn't cut off |
-| **v1.26** | Auto SG fixes: exempt from lockout, STOP stays live, strokes don't count; all three trips required to unlock; run current stored with trips, re-run reminder on change |
-| **v1.25** | SG trips default to 0; press locked until Auto SG has run (or trips set by hand) |
-| **v1.24** | Hard-coded SG values removed from the web UI (they are machine-specific) |
-| **v1.23** | Auto SG calibration |
-| **v1.22** | Turning WiFi on now reboots — the web server did not reliably come back otherwise |
-| **v1.21** | Default SG trips updated to confirmed values (later replaced by Auto SG) |
-| **v1.20** | Stall polarity restored to `sg > trip` (v1.8 behaviour); SG filter off again; per-stroke max SG logged |
-| **v1.19** | Per-stroke SG summary also printed on stop and jam |
-| **v1.18** | Runtime SGT, calibration SGT and relative detector removed — back to one absolute trip per profile |
-| **v1.16** | SG read and logged even with detection off; per-stroke minimum SG logged |
-| **v1.15** | LVGL memory pool raised 48 → 80 KB (fixed silent black-screen hang); LVGL logging enabled |
-| **v1.14** | WiFi on/off switch on touch screen and web; off by default on new installs |
-| **v1.13** | Runtime-adjustable SGT and relative stall detection (both removed again in v1.18) |
-| **v1.12** | Switching profile mid-run no longer causes a false jam — applied at the next direction change |
-| **v1.11** | Settings saved to flash; WiFi supervision/reconnect; web handlers no longer touch motion from the network task; batch/calibration robustness fixes |
-| **v1.9** | MicroPlyer interpolation enabled; chopper off-time 4 |
-| **v1.8** | Firmware split into modular files (`config.h`, `motion.h`, `ui_touch.h`, `web_server.h`, `wifi_ota.h`) for maintainability — no functional changes from v1.7 |
-| **v1.7** | WiFi Info moved to Configuration sub-menu; Reset WiFi button on WiFi info screen; speed profile buttons resized to fit display; WiFi info centered in card |
-| **v1.6** | Adjustable motor current (1,000–4,500 mA) via web; multi-page web UI (Main, Configuration, Log, Firmware, WiFi); touch UI restructured (Settings → Configuration sub-menu); WiFi page shows SSID + IP; SG text inputs with auto-submit on blur; profiles retuned |
-| **v1.5** | Speed profiles (Slow/Normal/Fast) replace speed slider; per-profile SG thresholds; profile API |
-| **v1.4** | Captive portal WiFi; work zone SG blanking; RUN_DECEL 800k; median-of-5 SPI filter; sliding counter stall detection; redesigned web UI |
-| **v1.3** | Batch run; jam screen with return-home; runtime StallGuard monitoring; web log viewer |
-| **v1.2** | Web UI with SSE; OTA updates; endpoint tuning; WiFi AP/STA |
-| **v1.1** | Sensorless calibration; basic touch UI |
-| **v1.0** | Initial release |
+See [CHANGELOG.md](CHANGELOG.md) for hardware revisions and firmware release notes.
 
 ---
 

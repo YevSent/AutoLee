@@ -141,6 +141,8 @@ Everything compiles as one translation unit, so keep the include order in `AutoL
 
 The full parts list (electronics, mechanical, controls, cooling, wiring supplies, per-version parts and fasteners) is in **[BOM.md](BOM.md)**.
 
+---
+
 ## Wiring
 
 **Interactive build manual:** <https://yevsent.github.io/AutoLee/manual/>, a 3D step-by-step guide, also available as a [markdown build tutorial](docs/wiring/build-order.md). Both cover the 36 V version and are the source of truth for its wiring; the wiring diagrams below are obsolete and kept for reference only.

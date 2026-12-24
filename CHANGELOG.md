@@ -13,6 +13,7 @@ Hardware revision and firmware version history for AutoLee.
 
 | Version | Changes |
 |---|---|
+| **v1.33** | Documentation release, no firmware behaviour changes. Build manual: realistic component and wiring drawings, multi-view steps; wiring, component and mechanical docs condensed; "Also needed" parts list added to the BOM |
 | **v1.32** | Slow profile back to 15 kHz (Normal 30, Fast 40) |
 | **v1.31** | "JAM DETECT LIMITED" warning for profiles where SG sits at the floor; visible feedback on Reset Count |
 | **v1.30** | Profile speeds changed to 20/30/40 kHz; each trip saved with its speed and cleared at boot if the speed no longer matches |

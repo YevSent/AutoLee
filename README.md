@@ -41,7 +41,7 @@ The stall detection and jam protection features are designed to detect brass get
 - **Only do the mains wiring if you know exactly what you are doing.** If you are in any doubt, have a qualified electrician do it.
 - **Follow all local laws and regulations** for mains wiring where you live.
 - **Never work on the PSU while it is plugged in.** Unplug it and wait before touching anything — open-frame supplies can hold a dangerous charge in their capacitors after being disconnected.
-- **Always connect protective earth** to the PSU's earth (⏚) terminal.
+- **Always connect protective ground** to the PSU's ground (⏚) terminal.
 - **Never power the PSU unless it is fully closed inside its printed casing.** Never run it open on the bench.
 - Use strain relief on the mains cable. Crimp ferrules on clamp terminals, insulated fork or ring terminals on screw terminals, and fully insulated female spade connectors on the C14 inlet tabs — no bare, tinned or loose strands.
 - **Set the PSU's input voltage selector to match your mains before first power-on** — 230 V in Europe, 110 V in the US. Set to 110 V and plugged into 230 V, the PSU will be destroyed.
@@ -99,26 +99,10 @@ The stall detection and jam protection features are designed to detect brass get
 - Profile, SG trips, run current, work zone, endpoint offsets, batch target, counter and WiFi on/off are saved to flash automatically
 - Saves happen only while idle, so a continuous run never writes flash
 
-### Touch UI (172×320 LVGL)
-- **Main screen** — counter, active speed profile, status warnings (NOT CALIBRATED / RUN AUTO SG / JAM DETECT LIMITED), batch remaining, RUN/STOP, Batch Run and Settings buttons
-- **Settings** — Calibrate, Auto SG, Config, Reset Count
-- **Config** — Speed, Endpoints, Stall Guard, WiFi Info
-- **Speed** — three profile buttons with the active one highlighted, info card showing Hz + SG trip, warning symbol on floor-limited profiles
-- **Endpoints** — raw and effective endpoint values, buttons to edit UP and DOWN (±1/10/100)
-- **Stall Guard** — adjust the SG trip for the active profile with ±1/±5 buttons
-- **Batch Run** — set target count with ±1/10/100 buttons, start batch
-- **Jam screen** — warning display with one-button return home
-- **WiFi** — shows SSID and IP, WiFi on/off switch, Reset WiFi button
-
-### Web Interface (5-page layout)
-- **Full control from any browser** — responsive dark-theme UI works on phone and desktop
-- **Real-time updates** — Server-Sent Events (SSE) push state changes at 250 ms intervals
-- **Main page** — status, counter, RUN/STOP, jam recovery, calibrate, reset counter, batch run controls, speed profile selector
-- **Configuration page** — motor current slider (1,000–4,500 mA with overcurrent warning), endpoint tuning, per-profile SG trip inputs with last-stroke min/max SG, Auto SG, work zone adjustment
-- **Log page** — 300-line scrollable log with real-time streaming and clear button
-- **Firmware page** — drag-and-drop OTA `.bin` upload with progress bar
-- **WiFi page** — connection status, SSID and IP, change credentials, reset to AP mode, radio on/off
-- **Footer navigation** — links on every page to jump between all five pages
+### Touch UI and Web Interface
+- **Touchscreen** — run/stop, batch run, calibrate, Auto SG, speed, endpoints, SG trip, WiFi and jam recovery
+- **Web interface** — the same controls from any phone or computer, updated live, plus motor current, work zone, last-stroke SG values, a 300-line log and firmware upload
+- **Status warnings** — NOT CALIBRATED, RUN AUTO SG and JAM DETECT LIMITED
 
 ### WiFi & Networking
 - **Off by default on a new install** — turn it on from the touchscreen (Settings → Config → WiFi Info → **WiFi On**). Turning WiFi on reboots the device (~2 s); turning it off is immediate
@@ -137,7 +121,7 @@ The stall detection and jam protection features are designed to detect brass get
 
 ## File Structure
 
-The firmware is split into modular files for maintainability. All files must be in the same sketch folder.
+All files must be in the same sketch folder.
 
 | File | Purpose |
 |---|---|
@@ -149,7 +133,7 @@ The firmware is split into modular files for maintainability. All files must be 
 | `wifi_ota.h` | WiFi connection, supervision, captive portal, ArduinoOTA |
 | `lv_conf.h` | LVGL configuration — display size, memory pool, enabled features, font selections |
 
-The Arduino IDE compiles everything as a single translation unit. Include order in `AutoLee.ino` resolves all dependencies: `config.h` → globals → `motion.h` → `ui_touch.h` → `wifi_ota.h` → `web_server.h`.
+Everything compiles as one translation unit, so keep the include order in `AutoLee.ino`.
 
 ---
 
@@ -161,7 +145,8 @@ The full parts list (electronics, mechanical, controls, cooling, wiring supplies
 
 ## Wiring
 
-**Interactive build manual:** <https://yevsent.github.io/AutoLee/manual/>, a 3D step-by-step guide generated from the same source as the [build tutorial](docs/wiring/build-order.md).
+**Interactive build manual:** <https://yevsent.github.io/AutoLee/manual/>, a 3D step-by-step guide, also available as a [markdown build tutorial](docs/wiring/build-order.md). Both cover the 36 V version and are the source of truth for its wiring; the wiring diagrams below are obsolete and kept for reference only.
+
 ### ESP32-C6 → TMC5160T Plus (SPI) — both versions
 
 | ESP32-C6 Pin | TMC5160 Pin | Function |
@@ -183,9 +168,6 @@ The full parts list (electronics, mechanical, controls, cooling, wiring supplies
 
 ![AutoLee 36V wiring diagram](AutoLeeWiringDiagram.36v.png)
 
-> [!NOTE]
-> This diagram is obsolete and kept for reference only. The [build tutorial](docs/wiring/build-order.md) is the source of truth for the wiring.
-
 | Connection | Details |
 |---|---|
 | Mains 230 V → C14 inlet → PSU L / N / ⏚ | Inside the PSU casing only — see the mains warning above |
@@ -195,11 +177,11 @@ The full parts list (electronics, mechanical, controls, cooling, wiring supplies
 | 36 V → 36→24 V step-down IN | |
 | 24 V → TMC5160 drive connector **24V** pin | **Must come from the 24 V rail — never 36 V** |
 | TMC5160 **FAN** header → Fan | The header is fed from the driver's 24V pin (not HVIN), so the fan gets 24 V. Plug in with + toward the driver's LEDs |
-| 24 V → Pololu 24→5 V IN | |
-| Pololu 5 V OUT → ESP32-C6 5 V | Logic power |
+| 24 V → 24→5 V step-down IN | |
+| 24→5 V step-down OUT → ESP32-C6 5 V | Logic power |
 | GND | Common ground between all boards |
 
-> **⚠️ Set the 36 V → 24 V step-down before connecting anything to it.** The module is adjustable and may not arrive set to 24 V. Power it from 36 V with **no load connected**, measure the output with a multimeter, turn the trim pot until it reads **24.0 V**, and only then connect the Pololu and the TMC5160 24V pin (which also powers the fan). A mis-set step-down can put up to 36 V on parts rated for 24 V.
+> **⚠️ Set the 36 V → 24 V step-down before connecting anything to it.** The module is adjustable and may not arrive set to 24 V. Power it from 36 V with **no load connected**, measure the output with a multimeter, turn the trim pot until it reads **24.0 V**, and only then connect the 24→5 V step-down and the TMC5160 24V pin (which also powers the fan). A mis-set step-down can put up to 36 V on parts rated for 24 V.
 >
 > **⚠️ TMC5160 24V pin:** BIGTREETECH specifies that the voltage on the driver's control-connector 24V pin must not exceed 24 V, whatever the motor supply voltage — exceeding it damages the driver. Only the HVIN terminal takes 36 V.
 
@@ -207,15 +189,12 @@ The full parts list (electronics, mechanical, controls, cooling, wiring supplies
 
 ![AutoLee 24V wiring diagram](AutoLeeWiringDiagram.png)
 
-> [!NOTE]
-> This diagram is obsolete and kept for reference only. The [build tutorial](docs/wiring/build-order.md) is the source of truth for the wiring.
-
 | Connection | Details |
 |---|---|
 | 24 V PSU → DC jack → On/Off switch → E-stop | Main supply line into the machine |
 | 24 V → TMC5160 HVIN | Motor power (24 V) |
 | 24 V → TMC5160 drive connector 24V pin | |
-| 24 V → Buck converter IN | Feeds the buck converter |
+| 24 V → Buck converter IN | |
 | Buck converter OUT (5 V) → ESP32-C6 5 V | Logic power |
 | TMC5160 **FAN** header → Fan | Fed from the driver's 24V pin. Plug in with + toward the driver's LEDs |
 | GND | Common ground between all boards |
@@ -257,8 +236,6 @@ The full parts list (electronics, mechanical, controls, cooling, wiring supplies
 
 ## Flash Pre-Compiled Binary (No Arduino IDE Required)
 
-If you don't want to set up the Arduino IDE and compile the firmware yourself, you can flash a pre-built binary directly to the ESP32-C6 using a web browser.
-
 ### What You Need
 
 - A **Chrome** or **Edge** browser (Web Serial is not supported in Firefox or Safari)
@@ -282,13 +259,9 @@ If you don't want to set up the Arduino IDE and compile the firmware yourself, y
 
 ### Updating Firmware Later
 
-Once AutoLee is on your WiFi, go to the web UI → **Firmware** page and drag-and-drop the **update** file, `AutoLee.vX.XX_update.bin` from the [latest release](https://github.com/anticolon/AutoLee/releases/latest) (not the merged binary). Check the release notes first: some updates require re-running Auto SG. The merged binary is only needed for the initial USB flash.
+Check the release notes first: some updates require re-running Auto SG.
 
-### OTA Updates
-
-After first flash, firmware can be updated two ways:
-
-- **Web UI** — open the AutoLee web interface, go to the Firmware page, drag and drop the `AutoLee.vX.XX_update.bin` file
+- **Web UI** — on the **Firmware** page, drag and drop `AutoLee.vX.XX_update.bin` from the [latest release](https://github.com/anticolon/AutoLee/releases/latest) (not the merged binary)
 - **ArduinoOTA** — hostname `autolee`, password `autolee`
 
 ---
@@ -298,11 +271,11 @@ After first flash, firmware can be updated two ways:
 1. **(36 V version)** Set the PSU's input voltage selector to your mains voltage (230 V Europe / 110 V US), and set the 36 V → 24 V step-down to 24.0 V **before** connecting its loads — see [Power — 36 V Version](#power--36-v-version-recommended).
 2. **Power on.** The main screen shows **NOT CALIBRATED**.
 3. **Enable WiFi (optional).** WiFi is off on a new install. Go to Settings → Config → WiFi Info → **WiFi On** — the device reboots and starts the `AutoLee-Setup` captive portal if no network is saved. Connect to it and choose your network.
-4. **Calibrate.** Settings → **Calibrate**. The press finds its UP and DOWN stops. This has to be done after **every** power-up.
+4. **Calibrate.** Settings → **Calibrate**. The press finds its UP and DOWN stops. Repeat it after **every** power-up.
 5. **Run Auto SG.** **Empty the press first** — nothing is detecting while it measures. Settings → **Auto SG** (or the Configuration page on the web). It takes about a minute and sets the jam detection trip for all three profiles. The press stays locked until this has been done once.
 6. **Run.**
 
-**Re-run Auto SG** whenever you change the supply voltage (e.g. converting from 24 V to 36 V), the run current, the work zone, or the mechanics. The trips are only valid for the conditions they were measured under.
+**Re-run Auto SG** whenever you change the supply voltage (e.g. converting from 24 V to 36 V), the run current, the work zone, or the mechanics.
 
 ---
 

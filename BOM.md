@@ -50,14 +50,12 @@ Parts for both AutoLee power versions. See [README: Two power versions](README.m
 |---|-----------|-------|------|
 | 13 | Power Supply | 36 V, 10 A, open frame (enclosed in printed PSU casing). **Set the input voltage selector to your mains voltage before powering up** | [Amazon.se](https://www.amazon.se/dp/B0BX2HH4LX?tag=kldesign-21) · [Amazon.com](https://www.amazon.com/dp/B0DQ87D9PT?tag=kldesign00-20) |
 | 14 | IEC C14 Panel Inlet | Mains inlet for the PSU casing | [Amazon.se](https://www.amazon.se/dp/B0D4MB1321?tag=kldesign-21) · [Amazon.com](https://www.amazon.com/Panel-Adapter-Connector-Socket-MXR/dp/B07DCXKNXQ?tag=kldesign00-20) |
-| 15 | Mains Power Cable | 3-core earthed, IEC C13 plug, wall plug for your country | [Amazon.se](https://www.amazon.se/dp/B06WWBPCN8?tag=kldesign-21) · [Amazon.com](https://www.amazon.com/dp/B072LPBVP7?tag=kldesign00-20) |
+| 15 | Mains Power Cable | 3-core grounded, IEC C13 plug, wall plug for your country | [Amazon.se](https://www.amazon.se/dp/B06WWBPCN8?tag=kldesign-21) · [Amazon.com](https://www.amazon.com/dp/B072LPBVP7?tag=kldesign00-20) |
 | 16 | XT60 Connectors | Panel-mount male on AutoLee, female on the PSU lead | [Amazon.se]([AMAZON_SE_XT60]) · [Amazon.com]([AMAZON_COM_XT60]) |
 | 17 | Step-down 36 V → 24 V (Buck A) | LM2596HVS adjustable buck module (53 V maximum input; a 35 V LM2596S is out of rating) — **must be set to 24 V before connecting loads** | [Amazon.se](https://www.amazon.se/dp/B0DK6M63YL?tag=kldesign-21) · [Amazon.com](https://www.amazon.com/dp/B0D7ZWVSFW?tag=kldesign00-20) |
 | 18 | Step-down 24 V → 5 V (Buck B) | LM2596S adjustable buck module, 43.3 × 21.2 mm, set to 5.0 V. The links are for the alternative, a Pololu #5267 (fixed 5 V) | [Electrokit](https://www.electrokit.com/en/switchregulator-step-down-5-72v-in-/-5v-ut) · [DigiKey](https://www.digikey.com/en/products/detail/pololu/5267/28723067) |
-| 19 | Mains-rated wire | C14 inlet → PSU L/N/⏚ inside the casing. Flexible single-core, 0.75–1.0 mm² (18 AWG), rated ≥300 V (EU: H05V-K / H07V-K; US: UL1015 600 V). Brown (L), blue (N), green/yellow (⏚) | [Amazon.se]([AMAZON_SE_MAINS_WIRE]) · [Amazon.com]([AMAZON_COM_MAINS_WIRE]) |
+| 19 | Mains-rated wire | C14 inlet → PSU L/N/⏚ inside the casing. Flexible single-core, 18 AWG, mains-rated: type and voltage rating in [cable-schedule.md: Wire gauges](docs/wiring/cable-schedule.md#wire-gauges). Brown (L), blue (N), green/yellow (⏚) | [Amazon.se]([AMAZON_SE_MAINS_WIRE]) · [Amazon.com]([AMAZON_COM_MAINS_WIRE]) |
 
-> **C13 vs C14:** the panel-mount socket on the PSU casing is an **IEC C14 inlet**. The power cable that plugs into it has a **C13** plug (a standard "computer/kettle" style cable).
->
 > **XT60 orientation:** put the **female** XT60 on the PSU lead (the side that is live) and the **male** panel connector on the AutoLee, so no live pins are ever exposed.
 
 ## 24 V Version — Additional Parts
@@ -100,6 +98,23 @@ Parts for both AutoLee power versions. See [README: Two power versions](README.m
 | 5 pcs | M3 Heat insert | TMC5160T mount, Driverhousing to backplane | [Amazon.se](https://www.amazon.se/dp/B08BCRZZS3?tag=kldesign-21) · [Amazon.com](https://www.amazon.com/dp/B0FCXXW62N?tag=kldesign00-20) ¹ |
 
 > ¹ The US link is a bundle kit that includes M3, M4, and M5 inserts.
+
+### Also needed
+
+Not counted in the tables above:
+
+| Qty | What | Used For |
+|-----|------|----------|
+| 3 pcs | M4 washer, about 12 mm wide | Motor mount to Frame-Top |
+| 6 pcs | Screws for the ball nut's flange, to fit your bracket | Ball nut to its bracket |
+| 2 pcs | Screws for 3 mm holes | Panel XT60 to the driver housing |
+| 2 pcs | Screws for 8 mm holes, size not known | Frame-Bottom to the press's base |
+| 2 + 2 pcs | M3 screws and M3 heat inserts (36 V version) | PSU casing lid |
+| 2 pcs + spares | Twin ferrules, 2 × 18 AWG (36 V version) | HVIN terminals ([mm² sizes](docs/wiring/cable-schedule.md#wire-gauges)); the ferrule kit may not include them |
+| 1 set | Logic harness housing and leads | [logic-harness.md: Parts](docs/wiring/logic-harness.md#parts) |
+| — | Solder, flux, heat-shrink | XT60 and converter pads |
+
+Before you order, see [Screw lengths to check](docs/open-questions.md#screw-lengths-to-check): some bolts look too long for their holes.
 
 ### 36 V Version — Additional Fasteners
 

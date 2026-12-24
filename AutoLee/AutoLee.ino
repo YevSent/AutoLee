@@ -1,5 +1,5 @@
 // ============================================================================
-//  AutoLee v1.32
+//  AutoLee v1.33
 //
 //  Changes vs v1.10:
 //   - FIX: runtime StallGuard comparison was inverted vs calibration/homing.
@@ -153,6 +153,8 @@
 //  v1.32:
 //   - CHANGE: Slow back to 15 kHz (Normal 30, Fast 40 unchanged). The
 //          speed/trip check clears a Slow trip measured at 20 kHz on boot.
+//  v1.33:
+//   - Documentation and build-manual release. No behaviour changes.
 // ============================================================================
 
 #include <lvgl.h>

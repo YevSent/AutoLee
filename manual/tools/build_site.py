@@ -185,7 +185,7 @@ class Md:
             L += [" · ".join(status), ""]
         L += self.notes(s, first=True)   # e.g. "press empty, hand on the E-stop" before the action it guards
         url = self.d.get("markdown", {}).get("url")
-        if url and s.get("stage") == "3d":
+        if url and "3d" in [x.get("stage") for x in [s, *s.get("scenes", [])]]:
             L += [f"▶ [Watch this step in the interactive manual]({url}#{step_anchor(s['num'], s['title'])})", ""]
         if s.get("stage") == "svg":
             path = self.d["svgs"][s["svg"]]
@@ -210,7 +210,7 @@ class Md:
         names = {}
         for _, hits in movers:
             for p in hits:
-                if not p.get("variantOf"):
+                if not p.get("variantOf") and not p.get("loose"):   # bench tools are not parts of the build
                     names[p["name"]] = names.get(p["name"], 0) + 1
         for x in s.get("extras", []):
             if isinstance(x, dict) and x.get("if"):
@@ -369,6 +369,51 @@ def compare(data: dict, original_md: str) -> list:
 
 
 # ---------------------------------------------------------------- checks
+STAGES = {"3d", "map", "svg", "flow", "card", "card-plain"}
+
+
+def check_views(s: dict, movers: list, parts: list, data: dict) -> list:
+    """Errors in what a step's views show: stages, focus, and movers and callouts that name a part no view shows."""
+    errs, where, scenes = [], f"step {s['num']}", s.get("scenes", [])
+    by_base = {p.get("variantOf") or p["id"]: p for p in parts}
+    views = []   # (drawn in 3D, bench ids or None) of each view
+    for i, v in enumerate(scenes or [{}]):
+        at = f"{where}, view {i + 1}" if scenes else where
+        kind = v.get("stage") or s.get("stage")
+        if kind not in STAGES:
+            errs.append(f"{at}: unknown stage '{kind}'")
+        if kind == "svg" and s.get("svg") not in data.get("svgs", {}):
+            errs.append(f"{at}: unknown svg '{s.get('svg')}'")
+        if kind == "map" and s.get("map", {}).get("diagram") not in data.get("diagrams", {}):
+            errs.append(f"{at}: unknown diagram '{s.get('map', {}).get('diagram')}'")
+        if scenes and not v.get("label"):
+            errs.append(f"{at}: no label")
+        errs += [f"{at}: focus names unknown part '{b}'" for b in v.get("focus", []) if b not in by_base]
+        bench = s.get("bench", []) + v.get("bench", []) if "bench" in s or "bench" in v else None
+        views.append((kind == "3d", None if s.get("only") or s.get("whole") else bench))
+    errs += [f"{where}: focus names unknown part '{b}'" for b in s.get("focus", []) if b not in by_base]
+
+    def shown(base: str, view: tuple) -> bool:
+        drawn, bench = view
+        if by_base[base]["kind"] == "insert":   # comes along with its host
+            return drawn
+        return drawn and (base in bench if bench is not None else not by_base[base].get("loose"))
+
+    items = [("callout", c, [c["part"]]) for c in s.get("callouts", [])]
+    items += [("mover", m, sorted({p.get("variantOf") or p["id"] for p in hits})) for m, (_, hits) in zip(s.get("movers", []), movers)]
+    for what, x, bases in items:
+        n = x.get("scene")
+        if n is not None and not 0 <= n < len(scenes):
+            errs.append(f"{where}: {what} for scene {n}, but the step has {len(scenes)} views (counted from 0)")
+            continue
+        for base in bases:
+            if base not in by_base:
+                errs.append(f"{where}: {what} names unknown part '{base}'")
+            elif not any(shown(base, v) for v in (views if n is None else [views[n]])):
+                errs.append(f"{where}: {what} on '{base}', which {'no view shows' if n is None else f'view {n + 1} does not show'}")
+    return errs
+
+
 def check(data: dict, repo: str, movers: list, parts: list) -> tuple:
     """Returns (errors, warnings)."""
     errs, warns = [], []
@@ -405,13 +450,10 @@ def check(data: dict, repo: str, movers: list, parts: list) -> tuple:
                 anchors_cache.setdefault(full, heading_anchors(full))
                 if frag not in anchors_cache[full]:
                     errs.append(f"{where}: inline link -> no heading #{frag} in {p}")
-        if s.get("stage") == "svg" and s.get("svg") not in data.get("svgs", {}):
-            errs.append(f"{where}: unknown svg '{s.get('svg')}'")
-        if s.get("stage") == "map" and s["map"].get("diagram") not in data.get("diagrams", {}):
-            errs.append(f"{where}: unknown diagram '{s['map'].get('diagram')}'")
         if s.get("gate", {}).get("back") and s["gate"]["back"] not in nums:
             errs.append(f"{where}: gate goes back to unknown step {s['gate']['back']}")
     for s, ms in zip(data["steps"], movers):
+        errs += check_views(s, ms, parts, data)
         for pat, hits in ms:
             if not hits:
                 errs.append(f"step {s['num']}: mover pattern '{pat}' matches no part")
@@ -420,13 +462,19 @@ def check(data: dict, repo: str, movers: list, parts: list) -> tuple:
             errs.append(f"svg '{key}': missing file {path}")
     # A part with no mover and no parent only ever shows in the overview and in "whole" steps.
     fitted = {p["id"] for ms in movers for _, hits in ms for p in hits}
+    on_bench = {b for s in data["steps"] for x in [s, *s.get("scenes", [])] for b in x.get("bench", [])}
+    bases = {p.get("variantOf") or p["id"] for p in parts}
+    errs += [f"bench names unknown part '{b}'" for b in sorted(on_bench - bases)]
+    unplaced = warns if len(data["steps"]) < len(nums) else errs   # it may belong to a step still unwritten
     for p in parts:
         base = p.get("variantOf") or p["id"]
+        if p.get("loose"):
+            if base not in on_bench:
+                unplaced.append(f"loose part '{p['id']}' is on no step's bench, so it is never shown")
+            continue
         if p["kind"] == "context" or p.get("parent") or base in fitted or p["id"] in fitted:
             continue
-        msg = f"part '{p['id']}' is never fitted by a step and has no parent (add a mover, or kind 'context')"
-        # While outline steps are still unwritten, the part may belong to one of them.
-        (warns if len(data["steps"]) < len(nums) else errs).append(msg)
+        unplaced.append(f"part '{p['id']}' is never fitted by a step and has no parent (add a mover, or kind 'context')")
     return errs, warns
 
 

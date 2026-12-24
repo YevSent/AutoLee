@@ -2,6 +2,7 @@ CLAUDE.local.md
 model/freecad/build_assembly.log
 .claude/plans
 # Interactive manual: generated model files
+manual/build/components.json
 manual/build/model.bin
 manual/build/model-meta.json
 __pycache__/

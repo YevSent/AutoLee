@@ -2,12 +2,9 @@
 paths:
   - "AutoLee/**/*.ino"
   - "AutoLee/**/*.h"
-  - "**/*.py"
 ---
 
-# Language Standards
-
-## Arduino C++ (ESP32-C6 firmware, `AutoLee/`)
+# Language Standards: Arduino C++ (ESP32-C6 firmware, `AutoLee/`)
 
 - **Single translation unit.** `AutoLee.ino` includes the headers in a fixed order: `config.h` → globals → `motion.h` → `ui_touch.h` → `wifi_ota.h` → `web_server.h`. New functions go into the header that owns the concern. A call into a later header needs a forward declaration near the top of `AutoLee.ino`. Do not add `.cpp` files or include guards that change this model.
 - **Concurrency:** everything runs in `loop()`, except ESPAsyncWebServer handlers, which run on the AsyncTCP task. A variable written by a handler and read by `loop()` must be `volatile` and act as a request flag (`webXxxRequested`). Handlers never call motion, TMC or LVGL functions.
@@ -18,9 +15,3 @@ paths:
 - **Tunables** go in `config.h` with a one-line comment giving the unit and the reason. Hardware-specific values (SG trips) are never hard-coded defaults.
 - **Comments:** explain *why* (hardware behaviour, version history), not *what*. Reference the firmware version when a value was changed for a known issue.
 - **Files:** headers are already 700–1000 lines. Do not grow one further when a cohesive block can move into its own header in the include chain.
-
-## Python (`model/freecad/build_assembly.py`)
-
-- Runs inside FreeCAD's bundled Python (flatpak), not `.venv`. It may only import what FreeCAD ships (`FreeCAD`, `Part`, `Mesh`, `numpy`).
-- Configure through environment variables (`AUTOLEE_REPO`, `AUTOLEE_DELTA`, `AUTOLEE_CHECKS`), never hard-coded absolute paths.
-- Add type hints on new functions. Constants are `UPPER_SNAKE_CASE` in millimetres; say so in the name or a comment.

@@ -125,6 +125,13 @@ td { border-bottom: 1px solid var(--rule); padding: 6px 6px 6px 0; vertical-alig
 td .check { grid-template-columns: 20px; }
 .decision { display: grid; gap: 8px; }
 .decision .q { font-weight: 600; }
+.scenes { display: grid; gap: 5px; }
+.scenes button { display: grid; grid-template-columns: 22px 1fr auto; gap: 8px; align-items: center; text-align: left; border: 1.5px solid var(--rule); border-radius: 9px; background: transparent; padding: 7px 10px; cursor: pointer; font-size: 14px; }
+.scenes button i { font: 700 12px var(--mono); font-style: normal; color: var(--ink-soft); }
+.scenes button b { font-weight: 600; }
+.scenes button em { font: 600 12px var(--mono); font-style: normal; color: var(--ink-soft); }
+.scenes button[aria-pressed="true"] { border-color: var(--accent); }
+.scenes button[aria-pressed="true"] i, .scenes button[aria-pressed="true"] em { color: var(--accent); }
 .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .opt { text-align: left; border: 1.5px solid var(--rule); border-radius: 9px; background: transparent; padding: 8px 10px; cursor: pointer; font-weight: 600; font-size: 14px; }
 .opt[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
@@ -214,6 +221,7 @@ input[type="range"] { accent-color: var(--accent); width: 100%; }
 #loading { position: fixed; inset: 0; z-index: 9; display: grid; place-items: center; background: var(--paper); font: 600 15px var(--body); color: var(--ink-soft); }
 #loading b { display: block; font: 700 30px var(--display); color: var(--ink); }
 @media (max-width: 860px) {
+  #count .view { display: none; }   /* the card marks the current view */
   :root { --rail-h: 104px; }
   #dock { top: auto; bottom: calc(var(--rail-h) + 2 * var(--gut)); width: auto; right: var(--gut); max-height: 46%; }
   #stage2d { left: var(--gut); bottom: calc(46% + var(--rail-h) + 3 * var(--gut)); }
@@ -370,6 +378,9 @@ const renderer = new THREE.WebGLRenderer({canvas, antialias: true});
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 const scene = new THREE.Scene();
 const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, -20000, 20000);
+// Only painted parts (shapes with "color") are shaded; the light comes over the viewer's left shoulder.
+const sun = new THREE.DirectionalLight(0xffffff, 1.9); sun.position.set(-0.5, 0.9, 1.1); camera.add(sun, sun.target);
+scene.add(camera, new THREE.AmbientLight(0xffffff, 1.75));
 const UP = M.up || [0, 0, 1];
 camera.up.set(...UP);
 const controls = new OrbitControls(camera, canvas);
@@ -388,6 +399,33 @@ async function unpack() {
   for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
   return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
 }
+// Lettering on a surface: [text, centre, cap height mm, colour, right, up].
+function labelMesh([t, at, h, col, right = [1, 0, 0], up = [0, 1, 0]]) {
+  const px = 64, cv = document.createElement('canvas'), c = cv.getContext('2d'), font = `600 ${px / 0.7}px Barlow, Arial, sans-serif`;
+  // The DC sign (line over dashes) is missing from many fonts, so it is drawn.
+  const runs = t.split(/(⎓)/).filter(Boolean);
+  c.font = font;
+  const wid = runs.map(r => r === '⎓' ? px * 0.95 : c.measureText(r).width);
+  cv.width = Math.ceil(wid.reduce((a, b) => a + b, 0)) + 8; cv.height = Math.ceil(px * 1.7);
+  c.font = font; c.fillStyle = col; c.textBaseline = 'alphabetic';
+  let x = 4; const base = px * 1.28;
+  runs.forEach((r, i) => {
+    if (r === '⎓') {
+      const w = px * 0.72, x0 = x + px * 0.14, th = px * 0.11;
+      c.fillRect(x0, base - px * 0.62, w, th);
+      for (let k = 0; k < 3; k++) c.fillRect(x0 + k * w * 0.375, base - px * 0.34, w * 0.25, th);
+    } else c.fillText(r, x, base);
+    x += wid[i];
+  });
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+  const k = h / px, m = new THREE.Mesh(new THREE.PlaneGeometry(cv.width * k, cv.height * k),
+    new THREE.MeshBasicMaterial({map: tex, transparent: true, depthWrite: false}));
+  const r = new THREE.Vector3(...right), u = new THREE.Vector3(...up);
+  m.matrixAutoUpdate = false;
+  m.matrix.makeBasis(r, u, new THREE.Vector3().crossVectors(r, u)).setPosition(new THREE.Vector3(...at).addScaledVector(u, (cv.height / 2 - px * 0.5 - (cv.height - base)) * k));
+  m.renderOrder = 1;
+  return m;
+}
 function buildPart(p, buf) {
   const pos = new Float32Array(buf, p.pos[0], p.pos[1]);
   const idx = new Uint32Array(buf, p.idx[0], p.idx[1]);
@@ -398,7 +436,12 @@ function buildPart(p, buf) {
   geom.computeBoundingSphere();
   const group = new THREE.Group(); group.visible = false;
   const face = new THREE.MeshBasicMaterial({color: 0xffffff, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1});
-  const mesh = new THREE.Mesh(geom, face); mesh.userData.id = p.id; group.add(mesh);
+  let paint = null; const lettering = [];
+  if (p.tints) {
+    paint = p.tints.map(([a, n, c], i) => { geom.addGroup(a, n, i); return new THREE.MeshLambertMaterial({color: c, flatShading: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1}); });
+    for (const l of p.labels || []) { const m = labelMesh(l); lettering.push(m.material); group.add(m); }
+  }
+  const mesh = new THREE.Mesh(geom, paint || face); mesh.userData.id = p.id; group.add(mesh);
   const eg = new LineSegmentsGeometry(); eg.setPositions(seg.length ? seg : new Float32Array(6));
   const edges = new LineSegments2(eg, lineMat(new THREE.Color(0), 1)); edges.frustumCulled = false; group.add(edges);
   // Outline candidates: edges shared by two smoothly joined triangles. One is drawn when one
@@ -431,7 +474,7 @@ function buildPart(p, buf) {
   const sil = new LineSegments2(sg, lineMat(new THREE.Color(0), 1)); sil.frustumCulled = false; group.add(sil);
   scene.add(group);
   const box = new THREE.Box3(new THREE.Vector3(...p.box[0]), new THREE.Vector3(...p.box[1]));
-  return {...p, base: p.variantOf || p.id, group, mesh, face, edges, sil, sg, cP, cN, nc, box, offset: new THREE.Vector3(), visible: false, silDir: null};
+  return {...p, base: p.variantOf || p.id, group, mesh, face, paint, lettering, edges, sil, sg, cP, cN, nc, box, offset: new THREE.Vector3(), visible: false, silDir: null};
 }
 let parts = [], byId = new Map(), variants = new Map();
 let lastDir = new THREE.Vector3();
@@ -480,7 +523,7 @@ function expandMovers() {
         if (!pats.some(r => r.test(p.base))) continue;
         if (!order.has(p.base)) order.set(p.base, order.size);
         const vec = m.vec ? m.vec : (p.dir || [0, 0, 1]).map(x => x * m.dir);
-        out.push({id: p.id, base: p.base, vec, delay: (m.delay || 0) + (m.stagger || 0) * order.get(p.base)});
+        out.push({id: p.id, base: p.base, vec, scene: m.scene, delay: (m.delay || 0) + (m.stagger || 0) * order.get(p.base)});
       }
     }
     return out;
@@ -488,21 +531,30 @@ function expandMovers() {
   installAt = new Map();
   stepMovers.forEach((ms, i) => { for (const m of ms) if (!installAt.has(m.base)) installAt.set(m.base, i); });
 }
-const activeMovers = i => stepMovers[i].filter(m => enabled(byId.get(m.id)));
+const activeMovers = i => stepMovers[i].filter(m => enabled(byId.get(m.id)) && inScene(m));
 const duration = i => { const ms = activeMovers(i); return ms.length ? Math.max(...ms.map(m => m.delay)) + MOVE : 0; };
 const ease = u => u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
 
+// Scenes: views of one step shown one after another (probe pair 1, pair 2, ...). A scene adds its own bench parts
+// and may set view/focus; movers and callouts with "scene": n belong to that scene only.
+let sceneIndex = Math.max(0, (+new URLSearchParams(location.search).get('scene') || 1) - 1);
+const sceneOf = s => s.scenes?.[Math.min(sceneIndex, s.scenes.length - 1)];
+const stageOf = s => sceneOf(s)?.stage || s.stage;   // a map or card step can hold a 3D view, and the reverse
+const inScene = x => x.scene === undefined || x.scene === sceneIndex;
+const benchOf = s => s.bench || sceneOf(s)?.bench ? [...(s.bench || []), ...(sceneOf(s)?.bench || [])] : null;
 let mode = 'explore', stepIndex = 0, time = 0, playing = false, explode = 0.8, selected = null, spin = false;
 function visibleSet() {
   const out = new Set(), s = steps[stepIndex];
   for (const p of parts) {
     if (!enabled(p)) continue;
+    if (p.loose && !(mode === 'steps' && benchOf(s)?.includes(p.base))) continue;   // bench tools: only where a step names them
     if (mode === 'explore') { out.add(p.id); continue; }
     if (s.only) { if (s.only.includes(p.kind)) out.add(p.id); continue; }
     if (s.whole) { out.add(p.id); continue; }
-    if (s.bench) {
+    const bench = benchOf(s);
+    if (bench) {
       const host = p.kind === 'insert' ? byId.get(parentOf(p))?.base : p.base;
-      if (s.bench.includes(host) || s.bench.includes(p.base)) out.add(p.id);
+      if (bench.includes(host) || bench.includes(p.base)) out.add(p.id);
       continue;
     }
     if (p.kind === 'context') { out.add(p.id); continue; }
@@ -559,7 +611,7 @@ function restyle() {
   const [edgeW, silW] = LW[prefs.lw];
   const current = new Set(mode === 'steps' ? activeMovers(stepIndex).map(m => m.id) : []);
   const s = steps[stepIndex];
-  const fadeOn = mode === 'steps' && !s.whole && !s.only && !s.bench && prefs.fade;
+  const fadeOn = mode === 'steps' && current.size && !s.whole && !s.only && !benchOf(s) && prefs.fade;   // nothing new here: keep full strength
   for (const p of parts) {
     if (!p.visible) continue;
     const k = KINDS[p.kind] || KINDS.printed;
@@ -567,10 +619,17 @@ function restyle() {
     let fill = T.paper;
     if (k.fill && (prefs.fill || !k.fill.startsWith('#'))) fill = mix(color(k.fill), k.fill.startsWith('#') ? (T.dark ? 0.55 : 0.72) : 0.8);
     if (fadeOn && k.fade !== false && !current.has(p.id)) { ink = mix(ink, 0.55); fill = mix(fill, 0.5); }
-    if (current.has(p.id) && !['insert', 'bolt'].includes(p.kind)) ink = T.accent;
+    if (current.has(p.id) && !['insert', 'bolt'].includes(p.kind) && !k.keep) ink = T.accent;
     if (selected && selected.has(p.id)) { ink = T.accent; fill = mix(T.accent, 0.75); }
     p.face.color.copy(fill);
-    const w = k.thin ? 0.8 : 1;
+    if (p.paint) {
+      const picked = selected?.has(p.id), faded = fadeOn && !picked && k.fade !== false && !current.has(p.id);
+      p.paint.forEach((m, i) => m.color.set(p.tints[i][2]).lerp(picked ? T.accent : T.paper, picked ? 0.45 : faded ? 0.6 : 0));
+      for (const l of p.lettering) l.opacity = faded ? 0.4 : 1;
+      ink = new THREE.Color(T.dark ? '#7d888d' : '#1b2023');
+      if (faded) ink = mix(ink, 0.55);
+    }
+    const w = p.paint ? 0.7 : k.thin ? 0.8 : 1;
     p.edges.material = lineMat(ink, edgeW * w);
     p.sil.material = lineMat(ink, silW * w);
   }
@@ -652,9 +711,10 @@ function place({target, az, el, zoom}) {
 }
 function frameCurrent(instant) {
   const s = steps[stepIndex];
-  const view = mode === 'explore' ? (M.view || {az: -52, el: 18}) : (s.view || M.view || angles());
+  const view = mode === 'explore' ? (M.view || {az: -52, el: 18}) : (sceneOf(s)?.view || s.view || M.view || angles());
   const vis = parts.filter(p => p.visible);
-  const pick = mode === 'steps' && s.focus ? vis.filter(p => s.focus.includes(p.base)) : vis;
+  const focus = sceneOf(s)?.focus || s.focus;
+  const pick = mode === 'steps' && focus ? vis.filter(p => focus.includes(p.base)) : vis;
   const boxes = pick.map(p => p.box.clone().translate(p.offset));
   // Include where moving parts start, but only up to 60% of the drawing's own size, so a long
   // travel path cannot shrink the drawing.
@@ -674,16 +734,18 @@ function frameCurrent(instant) {
 function project(v) { const p = v.clone().project(camera); return [(p.x + 1) / 2 * innerWidth, (1 - p.y) / 2 * innerHeight]; }
 function drawLabels() {
   const svg = $('labels'), s = steps[stepIndex];
-  if (mode !== 'steps' || !prefs.labels || !s.callouts || s.stage !== '3d') { svg.innerHTML = ''; return; }
+  if (mode !== 'steps' || !prefs.labels || !s.callouts || stageOf(s) !== '3d') { svg.innerHTML = ''; return; }
   const R = freeRect(), placed = [];
   let out = '';
-  for (const c of on(s.callouts)) {
+  for (const c of on(s.callouts).filter(inScene)) {
     const p = byId.get(resolve(c.part)); if (!p || !p.visible) continue;
     let at = c.at;
     for (const [k, v] of Object.entries(c.atIf || {})) if (cond(k)) at = v;
     const [x, y] = project(new THREE.Vector3(...at).add(p.offset));
-    const left = x > (R.x0 + R.x1) / 2;
+    let left = x > (R.x0 + R.x1) / 2;
+    const far = Math.min(1, innerWidth / 1000);
     let lx = left ? x - 70 : x + 70, ly = y - 44;
+    if (c.off) { lx = x + c.off[0] * far; ly = y + c.off[1] * far; left = c.off[0] < 0; }
     while (placed.some(q => Math.abs(q[0] - lx) < 160 && Math.abs(q[1] - ly) < 22)) ly -= 24;   // avoid stacking
     placed.push([lx, ly]);
     out += `<circle cx="${x}" cy="${y}" r="3" fill="none" stroke-width="1.5"/><line x1="${x}" y1="${y}" x2="${lx}" y2="${ly}" stroke-width="1.2"/><text class="halo" x="${lx + (left ? -5 : 5)}" y="${ly - 4}" text-anchor="${left ? 'end' : 'start'}">${esc(c.text)}</text>`;
@@ -719,14 +781,14 @@ async function renderFlow(src, node, host) {
 }
 function renderStage() {
   const s = steps[stepIndex], st = $('stage2d');
-  const flat = mode === 'steps' && s.stage !== '3d';
+  const kind = stageOf(s), flat = mode === 'steps' && kind !== '3d';
   st.hidden = !flat; canvas.style.visibility = flat ? 'hidden' : 'visible';
   if (!flat) { st.innerHTML = ''; return; }
-  if (s.stage === 'map') st.innerHTML = renderMap(s);
-  else if (s.stage === 'svg') st.innerHTML = `<div class="sheet">${DATA.svgs[s.svg]}${DATA.svgPaths?.[s.svg] ? `<div class="cap">From <a href="${M.repo || ''}${esc(DATA.svgPaths[s.svg])}">${esc(DATA.svgPaths[s.svg])}</a></div>` : ''}</div>`;
+  if (kind === 'map') st.innerHTML = renderMap(s);
+  else if (kind === 'svg') st.innerHTML = `<div class="sheet">${DATA.svgs[s.svg]}${DATA.svgPaths?.[s.svg] ? `<div class="cap">From <a href="${M.repo || ''}${esc(DATA.svgPaths[s.svg])}">${esc(DATA.svgPaths[s.svg])}</a></div>` : ''}</div>`;
   else {
     const src = s.mermaid || s.ph.mermaid;
-    if (src && s.stage !== 'card-plain') {
+    if (src && kind !== 'card-plain') {
       st.innerHTML = `<div class="sheet flow"><div class="cap">Phase ${s.phase} at a glance${s.flowNode ? ': this step is outlined' : ''}</div><div id="flow-host"></div></div>`;
       renderFlow(src, s.flowNode, $('flow-host'));
     } else {
@@ -750,7 +812,7 @@ function checkbox(stepId, key, label) {
 }
 function stepLink(num) { const i = steps.findIndex(s => s.num === num); return i >= 0 ? `<a href="#${steps[i].id}">Step ${num}</a>` : `Step ${num}`; }
 const NOTE = {warn: 'Careful', caution: 'Caution', important: 'Important', tip: 'Tip', note: 'Note', variant: 'Your build'};
-const kindColor = k => { const c = (KINDS[k] || {}).ink; return !c || c === 'ink' ? 'var(--accent)' : c.startsWith('#') ? c : `var(--${c})`; };
+const kindColor = k => { const c = (KINDS[k] || {}).ink; return !c || c === 'ink' ? (KINDS[k]?.keep ? 'var(--ink)' : 'var(--accent)') : c.startsWith('#') ? c : `var(--${c})`; };
 
 function renderCard() {
   const s = steps[stepIndex], body = $('step-body');
@@ -760,12 +822,13 @@ function renderCard() {
   if (s.state && STATES[s.state]) { const st = STATES[s.state]; chips.push(`<span class="state ${st.tone}">${ICON[st.tone] || ''}${esc(st.label)}</span>`); }
   for (const w of s.wires || []) chips.push(`<span class="wire">${esc(w)}</span>`);
   if (chips.length) h += `<div class="chips">${chips.join('')}</div>`;
-  if (s.finale) h += `<div class="finale"><b>${esc(s.finaleTitle || 'Build complete')}</b><span>${parts.filter(enabled).length} parts in the drawing</span></div>`;
+  if (s.finale) h += `<div class="finale"><b>${esc(s.finaleTitle || 'Build complete')}</b><span>${parts.filter(p => enabled(p) && !p.loose).length} parts in the drawing</span></div>`;
   const note = n => `<div class="callout ${n.k}"><b>${esc(n.title || NOTE[n.k] || '')}</b><span>${n.t}</span></div>`;
   for (const n of on(s.notes)) if (n.first) h += note(n);   // a warning that must be read before the action
   for (const t of on(s.text)) h += `<p>${txt(t)}</p>`;
   const list = on(s.list);
   if (list.length) h += `<ol class="do">${list.map(t => `<li><span>${txt(t)}</span></li>`).join('')}</ol>`;
+  if (s.scenes) h += `<div class="scenes" role="group" aria-label="Views of this step">${s.scenes.map((x, i) => `<button type="button" data-scene="${i}" aria-pressed="${x === sceneOf(s)}"><i>${i + 1}</i><b>${esc(x.label)}</b><em>${esc(x.expect || '')}</em></button>`).join('')}</div>`;
   if (s.table) h += `<div class="tablewrap"><table><thead><tr>${s.table.head.map(x => `<th>${x}</th>`).join('')}</tr></thead><tbody>${on(s.table.rows).map(r => `<tr>${(Array.isArray(r) ? r : r.cells).map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
   for (const d of on(s.decisions)) {
     const cur = prefs.opt[d.key], res = d.options.find(o => o.value === cur);
@@ -775,7 +838,7 @@ function renderCard() {
   if (cl.length) h += `<div style="display:grid;gap:7px">${cl.map(([t, i]) => checkbox(s.id, 'c' + i, txt(t))).join('')}</div>`;
   for (const n of on(s.notes)) if (!n.first) h += note(n);
   const counts = new Map();
-  for (const m of activeMovers(stepIndex)) { const p = byId.get(m.id); const e = counts.get(p.name) || {n: 0, p}; e.n++; counts.set(p.name, e); }
+  for (const m of activeMovers(stepIndex)) { const p = byId.get(m.id); if (p.loose) continue; const e = counts.get(p.name) || {n: 0, p}; e.n++; counts.set(p.name, e); }
   for (const x of on(s.extras)) counts.set(x.name, {n: x.qty, extra: true});
   if (counts.size) h += `<div class="items"><h3>In this step</h3><ul>${[...counts].map(([k, e]) => `<li><span class="qty">${e.n}×</span><span class="sw" style="background:${e.p ? kindColor(e.p.kind) : 'transparent'};${e.extra ? 'border:1px dashed var(--ink-soft)' : ''}"></span><span>${esc(k)}${e.p?.approx ? ' ≈' : ''}</span>${e.extra ? '<span class="flag" title="In the parts list, not in the drawing">not drawn</span>' : ''}</li>`).join('')}</ul></div>`;
   if (s.gate) {
@@ -797,8 +860,8 @@ function renderCard() {
     const href = a.getAttribute('href');
     if (!/^(#|https?:|mailto:)/.test(href)) { a.href = (M.repo || '') + href; a.target = '_blank'; a.rel = 'noopener'; }
   }
-  $('count').textContent = `${s.num} · ${stepIndex + 1} of ${steps.length}`;
-  $('prev').disabled = stepIndex === 0; $('next').disabled = stepIndex === steps.length - 1;
+  $('count').innerHTML = `${esc(s.num)} · ${stepIndex + 1} of ${steps.length}${s.scenes ? `<span class="view"> · view ${s.scenes.indexOf(sceneOf(s)) + 1}/${s.scenes.length}</span>` : ''}`;
+  $('prev').disabled = stepIndex === 0 && !sceneIndex; $('next').disabled = stepIndex === steps.length - 1 && !(s.scenes && sceneIndex < s.scenes.length - 1);
   renderRail();
 }
 function renderRail() {
@@ -820,6 +883,7 @@ function updateScrub() {
 function goStep(i, opts = {}) {
   mode = 'steps'; document.body.dataset.mode = 'steps';
   stepIndex = Math.max(0, Math.min(steps.length - 1, i)); selected = null;
+  sceneIndex = Math.max(0, Math.min((steps[stepIndex].scenes?.length || 1) - 1, opts.scene || 0));
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   time = reduce ? 1e9 : 0; playing = !reduce && duration(stepIndex) > 0;
   spin = !!steps[stepIndex].finale && !reduce;
@@ -827,6 +891,12 @@ function goStep(i, opts = {}) {
   if (prefs.follow || opts.frame) frameCurrent(opts.instant);
   if (location.hash.slice(1) !== steps[stepIndex].id) history.replaceState(null, '', '#' + steps[stepIndex].id);
   updateScrub();
+}
+// Next and Back walk a step's scenes first, then the steps.
+function advance(d) {
+  const k = sceneIndex + d, n = steps[stepIndex].scenes?.length || 1;
+  if (mode === 'steps' && k >= 0 && k < n) goStep(stepIndex, {scene: k});
+  else goStep(stepIndex + d, {scene: d < 0 ? 99 : 0});
 }
 function goExplore(instant) {
   mode = 'explore'; document.body.dataset.mode = 'explore'; selected = null; spin = false; playing = false;
@@ -841,7 +911,7 @@ function goExplore(instant) {
 function renderParts() {
   const groups = new Map();
   for (const p of parts) {
-    if (!enabled(p)) continue;
+    if (!enabled(p) || (p.loose && !p.visible)) continue;
     const g = (KINDS[p.kind] || KINDS.printed).label;
     if (!groups.has(g)) groups.set(g, new Map());
     const m = groups.get(g), e = m.get(p.name) || {ids: [], approx: p.approx}; e.ids.push(p.id); m.set(p.name, e);
@@ -854,7 +924,7 @@ function select(ids) {
   if (selected) {
     const p = byId.get(ids[0]), at = installAt.get(p.base);
     d.hidden = false;
-    d.innerHTML = `<div class="callout note"><b>${esc((KINDS[p.kind] || KINDS.printed).label)}</b><span>${esc(p.name)}${p.approx ? ' · stand-in shape' : ''}</span>${at !== undefined ? `<span>Fitted in <a href="#${steps[at].id}">Step ${steps[at].num}</a></span>` : ''}</div>`;
+    d.innerHTML = `<div class="callout note"><b>${esc((KINDS[p.kind] || KINDS.printed).label)}</b><span>${esc(p.name)}${p.approx ? ' · stand-in shape' : ''}</span>${at !== undefined ? `<span>${p.loose ? 'Used' : 'Fitted'} in <a href="#${steps[at].id}">Step ${steps[at].num}</a></span>` : ''}</div>`;
   } else d.hidden = true;
   restyle(); renderParts();
 }
@@ -872,6 +942,7 @@ document.addEventListener('click', e => {
   if (t) { togglePanel(t.dataset.panel); return; }
   if (!e.target.closest('.panel')) for (const el of document.querySelectorAll('.panel')) if (!el.hidden) togglePanel(el.id.slice(6));
   const tick = e.target.closest('[data-step]'); if (tick) goStep(+tick.dataset.step);
+  const sb = e.target.closest('[data-scene]'); if (sb) goStep(stepIndex, {scene: +sb.dataset.scene});
   const dec = e.target.closest('[data-decide], [data-opt]');
   if (dec) { const k = dec.dataset.decide || dec.dataset.opt; prefs.opt[k] = dec.dataset.value; save(); configChanged(); }
   const pb = e.target.closest('#plist [data-ids]'); if (pb) { const ids = pb.dataset.ids.split(','); select(selected && ids.every(i => selected.has(i)) ? null : ids); }
@@ -899,8 +970,8 @@ for (const k of ['fill', 'fade', 'trails', 'labels', 'follow']) $('opt-' + k).on
 $('reset-checks').onclick = () => { prefs.checks = {}; save(); if (mode === 'steps') renderCard(); };
 $('start').onclick = () => goStep(0);
 $('overview').onclick = () => goExplore();
-$('prev').onclick = () => goStep(stepIndex - 1);
-$('next').onclick = () => goStep(stepIndex + 1);
+$('prev').onclick = () => advance(-1);
+$('next').onclick = () => advance(1);
 $('play').onclick = () => {
   if (mode !== 'steps') return;
   if (playing) playing = false; else { if (time >= duration(stepIndex)) time = 0; playing = duration(stepIndex) > 0; }
@@ -913,8 +984,8 @@ document.addEventListener('keydown', e => {
   if (e.target.matches('input, textarea')) return;
   if (e.key === 'Escape') { for (const el of document.querySelectorAll('.panel')) if (!el.hidden) togglePanel(el.id.slice(6)); select(null); }
   if (mode !== 'steps') return;
-  if (e.key === 'ArrowRight') goStep(stepIndex + 1);
-  if (e.key === 'ArrowLeft') goStep(stepIndex - 1);
+  if (e.key === 'ArrowRight') advance(1);
+  if (e.key === 'ArrowLeft') advance(-1);
   if (e.key === ' ') { e.preventDefault(); $('play').click(); }
 });
 addEventListener('hashchange', () => { const i = stepById.get(location.hash.slice(1)); if (i !== undefined && (mode !== 'steps' || i !== stepIndex)) goStep(i); else if (!location.hash && mode === 'steps') goExplore(); });
@@ -930,13 +1001,13 @@ canvas.addEventListener('pointerup', e => {
   const tip = $('tip');
   if (!hit) { tip.hidden = true; select(null); return; }
   const p = byId.get(hit.object.userData.id), at = installAt.get(p.base);
-  tip.innerHTML = `<b>${esc(p.name)}${p.approx ? ' ≈' : ''}</b><small>${esc((KINDS[p.kind] || KINDS.printed).label)}${at !== undefined ? ` · fitted in Step ${steps[at].num}` : ''}</small>`;
+  tip.innerHTML = `<b>${esc(p.name)}${p.approx ? ' ≈' : ''}</b><small>${esc((KINDS[p.kind] || KINDS.printed).label)}${at !== undefined ? ` · ${p.loose ? 'used' : 'fitted'} in Step ${steps[at].num}` : ''}</small>`;
   tip.hidden = false;
   tip.style.left = Math.min(innerWidth - 270, e.clientX + 12) + 'px'; tip.style.top = (e.clientY + 12) + 'px';
   select([p.id]);
 });
 controls.addEventListener('change', () => { dirty = true; });
-const reTheme = () => { readTokens(); restyle(); applyPose(); if (mode === 'steps' && steps[stepIndex].stage !== '3d') renderStage(); };
+const reTheme = () => { readTokens(); restyle(); applyPose(); if (mode === 'steps' && stageOf(steps[stepIndex]) !== '3d') renderStage(); };
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', reTheme);
 new MutationObserver(reTheme).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
 
@@ -978,6 +1049,7 @@ async function boot() {
   const buf = await unpack();
   $('load-state').textContent = 'Drawing the lines…';
   await new Promise(r => setTimeout(r, 16));
+  if (META.parts.some(p => p.labels)) await Promise.race([document.fonts.load('600 40px Barlow'), new Promise(r => setTimeout(r, 2000))]).catch(() => {});
   parts = META.parts.map(p => buildPart(p, buf));
   byId = new Map(parts.map(p => [p.id, p]));
   variants = new Map();
@@ -985,7 +1057,7 @@ async function boot() {
   expandMovers();
   resize();
   const i = stepById.get(location.hash.slice(1));
-  if (i !== undefined) goStep(i, {instant: true, frame: true}); else goExplore(true);
+  if (i !== undefined) goStep(i, {instant: true, frame: true, scene: sceneIndex}); else goExplore(true);
   $('loading').hidden = true;
   requestAnimationFrame(loop);
 }

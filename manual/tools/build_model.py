@@ -67,8 +67,8 @@ def shift(m: tuple, d: list) -> tuple:
             [[s[0] + d[0], s[1] + d[1], s[2] + d[2], s[3] + d[0], s[4] + d[1], s[5] + d[2]] for s in S])
 
 
-def rotate(m: tuple, axis: list, deg: float) -> tuple:
-    """Rotate about an axis through the origin (Rodrigues)."""
+def turner(axis: list, deg: float):
+    """Function that rotates a point about an axis through the origin (Rodrigues)."""
     k = [x / (math.sqrt(sum(y * y for y in axis)) or 1) for x in axis]
     c, s = math.cos(math.radians(deg)), math.sin(math.radians(deg))
 
@@ -77,6 +77,11 @@ def rotate(m: tuple, axis: list, deg: float) -> tuple:
         kdp = sum(k[i] * p[i] for i in range(3))
         return [p[i] * c + kxp[i] * s + k[i] * kdp * (1 - c) for i in range(3)]
 
+    return r
+
+
+def rotate(m: tuple, axis: list, deg: float) -> tuple:
+    r = turner(axis, deg)
     V, T, S = m
     return [r(v) for v in V], T, [r(s_[:3]) + r(s_[3:]) for s_ in S]
 
@@ -113,6 +118,8 @@ def cyl(axis: str, c: list, r: float, a0: float, a1: float, seg: int = 28) -> tu
     for i in range(seg):
         j = (i + 1) % seg
         T += [[ca, j, i], [cb, seg + i, seg + j]]
+    if ax == 1:   # x, z is a left-handed pair: turn the faces outwards again
+        T = [[i, k, j] for i, j, k in T]
     S = [V[base + i] + V[base + (i + 1) % seg] for base in (0, seg) for i in range(seg)]
     return V, T, S
 
@@ -126,7 +133,98 @@ def bolt(axis: str, c: list, head_face: float, sgn: int, d: float, length: float
     return merge([shank, head, sock])
 
 
-PRIMS = {"box": box, "cyl": cyl, "bolt": bolt}
+def tube(points: list, r: float | list, seg: int = 14) -> tuple:
+    """Round tube through points. One radius: a wire, smoothed between the points. A list (one radius per point):
+    straight segments of changing radius, for probes, plugs and arrow heads."""
+    P = [list(map(float, p)) for p in points]
+    if isinstance(r, list):
+        R = [float(x) for x in r]
+    else:
+        if len(P) > 2:   # Catmull-Rom through the points
+            Q, out = [P[0]] + P + [P[-1]], []
+            for i in range(1, len(Q) - 2):
+                p0, p1, p2, p3 = Q[i - 1:i + 3]
+                out += [[0.5 * (2 * p1[k] + (p2[k] - p0[k]) * u + (2 * p0[k] - 5 * p1[k] + 4 * p2[k] - p3[k]) * u ** 2
+                                + (3 * p1[k] - p0[k] - 3 * p2[k] + p3[k]) * u ** 3) for k in range(3)] for u in (j / 6 for j in range(6))]
+            P = out + [P[-1]]
+        R = [float(r)] * len(P)
+
+    def unit(v: list) -> list:
+        n = math.sqrt(sum(x * x for x in v)) or 1.0
+        return [x / n for x in v]
+
+    def cross(a: list, b: list) -> list:
+        return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
+
+    n, V, T, u = len(P), [], [], None
+    for i, p in enumerate(P):
+        a, b = P[max(0, i - 1)], P[min(n - 1, i + 1)]
+        t = unit([b[k] - a[k] for k in range(3)])
+        if u is None:
+            u = [0.0, 0.0, 1.0] if abs(t[2]) < 0.9 else [1.0, 0.0, 0.0]
+        d = sum(u[k] * t[k] for k in range(3))
+        u = unit([u[k] - d * t[k] for k in range(3)])   # carry the frame along: no twist
+        w = cross(t, u)
+        V += [[p[k] + R[i] * (math.cos(2 * math.pi * j / seg) * u[k] + math.sin(2 * math.pi * j / seg) * w[k]) for k in range(3)] for j in range(seg)]
+    for i in range(n - 1):
+        for j in range(seg):
+            a, b = i * seg + j, i * seg + (j + 1) % seg
+            T += [[a, b, b + seg], [a, b + seg, a + seg]]
+    ca, cb, last = len(V), len(V) + 1, (n - 1) * seg
+    V += [P[0], P[-1]]
+    for j in range(seg):
+        k = (j + 1) % seg
+        T += [[ca, k, j], [cb, last + j, last + k]]
+    rings = range(n) if isinstance(r, list) else (0, n - 1)
+    return V, T, [V[i * seg + j] + V[i * seg + (j + 1) % seg] for i in rings for j in range(seg)]
+
+
+def prism(axis: str, pts: list, a0: float, a1: float) -> tuple:
+    """Simple polygon (convex or not) extruded along 'x'|'y'|'z' from a0 to a1; pts in the other two axes, in order."""
+    ax = "xyz".index(axis)
+    o1, o2 = [i for i in range(3) if i != ax]
+    P = [tuple(map(float, p)) for p in pts]
+    n = len(P)
+    if sum(P[i][0] * P[(i + 1) % n][1] - P[(i + 1) % n][0] * P[i][1] for i in range(n)) < 0:
+        P.reverse()
+
+    def turn(a: tuple, b: tuple, c: tuple) -> float:
+        return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+
+    idx, caps = list(range(n)), []   # ear clipping
+    while len(idx) > 3:
+        for k in range(len(idx)):
+            a, b, c = idx[k - 1], idx[k], idx[(k + 1) % len(idx)]
+            if turn(P[a], P[b], P[c]) > 1e-9 and not any(
+                    min(turn(P[a], P[b], P[q]), turn(P[b], P[c], P[q]), turn(P[c], P[a], P[q])) >= 0 for q in idx if q not in (a, b, c)):
+                caps.append((a, b, c))
+                idx.pop(k)
+                break
+        else:
+            idx.pop(0)   # collinear leftovers
+    caps.append(tuple(idx))
+    V = []
+    for a in (a0, a1):
+        for p in P:
+            v = [0.0, 0.0, 0.0]
+            v[ax], v[o1], v[o2] = a, p[0], p[1]
+            V.append(v)
+    T = [[c, b, a] for a, b, c in caps] + [[a + n, b + n, c + n] for a, b, c in caps]
+    S = []
+    for i in range(n):
+        j = (i + 1) % n
+        T += [[i, j, j + n], [i, j + n, i + n]]
+        S += [V[i] + V[j], V[i + n] + V[j + n]]
+        a, b, c = P[i - 1], P[i], P[j]
+        la, lb = math.hypot(b[0] - a[0], b[1] - a[1]) or 1.0, math.hypot(c[0] - b[0], c[1] - b[1]) or 1.0
+        if abs(turn(a, b, c)) / (la * lb) > 0.5:   # sharp corner: draw its edge
+            S.append(V[i] + V[i + n])
+    if ax == 1:   # as in cyl
+        T = [[i, k, j] for i, j, k in T]
+    return V, T, S
+
+
+PRIMS = {"box": box, "cyl": cyl, "bolt": bolt, "tube": tube, "prism": prism}
 
 
 # ---------------------------------------------------------------- hole search (heat inserts)
@@ -214,17 +312,40 @@ def record_mesh(r: dict, edges: str, crease_deg: float) -> tuple:
     return V, T, crease_segments(V, T, crease_deg)
 
 
-def part_mesh(spec: dict, recs: list) -> tuple:
-    meshes = []
+def part_mesh(spec: dict, recs: list, decor: dict | None = None) -> tuple:
+    """Merged mesh of a part. Two pseudo-shapes only fill `decor`: ["color", "#hex"] paints the shapes after it, and
+    ["label", text, [x,y,z], height, "#hex", right, up] letters a surface (centre, cap height, reading and up directions)."""
+    meshes, color, tris = [], None, 0
+    decor = {} if decor is None else decor
     for src in spec.get("from", []):
         meshes += [record_mesh(r, spec.get("edges", "auto"), spec.get("crease_deg", CREASE_DEG)) for r in match(recs, src)]
     for prim in spec.get("shapes", []):
+        if prim[0] == "color":
+            color = prim[1]
+            continue
+        if prim[0] == "label":
+            decor.setdefault("labels", []).append([*prim[1:5], *(prim[5:] or ([1, 0, 0], [0, 1, 0]))])
+            continue
         meshes.append(PRIMS[prim[0]](*prim[1:]))
+        n = len(meshes[-1][1])
+        if color:
+            tints = decor.setdefault("tints", [])
+            if tints and tints[-1][2] == color and tints[-1][0] + tints[-1][1] == tris * 3:
+                tints[-1][1] += n * 3
+            else:
+                tints.append([tris * 3, n * 3, color])
+        tris += n
     m = merge(meshes)
+    if decor and spec.get("from"):
+        raise SystemExit(f"{spec['id']}: colours and labels work only on parts made of shapes")
     if "rotate" in spec:
-        m = rotate(m, *spec["rotate"])
+        m, r = rotate(m, *spec["rotate"]), turner(*spec["rotate"])
+        decor["labels"] = [[t, r(at), h, c, r(right), r(up)] for t, at, h, c, right, up in decor.get("labels", [])]
     if "translate" in spec:
-        m = shift(m, spec["translate"])
+        m, d = shift(m, spec["translate"]), spec["translate"]
+        decor["labels"] = [[t, [at[i] + d[i] for i in range(3)], *rest] for t, at, *rest in decor.get("labels", [])]
+    if not decor.get("labels"):
+        decor.pop("labels", None)
     return m
 
 
@@ -235,10 +356,19 @@ def size_of(r: float, sizes: list) -> dict | None:
     return None
 
 
+def load_manifest(path: str) -> dict:
+    """Read the manifest; "include" lists JSON files (relative to it) whose "parts" are added, e.g. generated bench tools."""
+    with open(path, encoding="utf-8") as f:
+        man = json.load(f)
+    for rel in man.get("include", []):
+        with open(os.path.join(os.path.dirname(os.path.abspath(path)), rel), encoding="utf-8") as f:
+            man["parts"] += json.load(f)["parts"]
+    return man
+
+
 def list_holes(manifest_path: str, part_id: str, r_min: float = 1.0, r_max: float = 25.0) -> None:
     base = os.path.dirname(os.path.abspath(manifest_path))
-    with open(manifest_path) as f:
-        man = json.load(f)
+    man = load_manifest(manifest_path)
     spec = next((p for p in man["parts"] if p["id"] == part_id), None)
     if spec is None:
         raise SystemExit(f"no part '{part_id}' in {manifest_path}")
@@ -255,8 +385,7 @@ def main() -> None:
         return
     manifest_path, out_dir = sys.argv[1], sys.argv[2]
     base = os.path.dirname(os.path.abspath(manifest_path))
-    with open(manifest_path) as f:
-        man = json.load(f)
+    man = load_manifest(manifest_path)
     recs = load_records([os.path.join(base, p) for p in man["inputs"]])
     parts = []
     by_id = {}
@@ -268,10 +397,11 @@ def main() -> None:
         parts.append(meta)
         by_id[meta["id"]] = meta
 
-    keys = ("name", "kind", "when", "parent", "variantOf", "approx", "dir", "group")
+    keys = ("name", "kind", "when", "parent", "variantOf", "approx", "dir", "group", "loose")
     for spec in man["parts"]:
-        mesh = part_mesh(spec, recs)
-        meta = {k: spec.get(k) for k in keys}
+        decor: dict = {}
+        mesh = part_mesh(spec, recs, decor)
+        meta = {**{k: spec.get(k) for k in keys}, **decor}
         copies = spec.get("copies")
         if copies:
             for i, d in enumerate(copies, 1):
@@ -332,6 +462,9 @@ def main() -> None:
         xs, ys, zs = [v[0] for v in V], [v[1] for v in V], [v[2] for v in V]
         tris += len(T)
         p["box"] = [[round(min(xs), 2), round(min(ys), 2), round(min(zs), 2)], [round(max(xs), 2), round(max(ys), 2), round(max(zs), 2)]]
+        if p.get("tints"):   # 1/256 mm steps: invisible, and the packed model shrinks
+            V = [[round(c * 256) / 256 for c in v] for v in V]
+            S = [[round(c * 256) / 256 for c in s] for s in S]
         p["pos"] = put(array("f", [c for v in V for c in v]))
         p["idx"] = put(array("I", [i for t in T for i in t]))
         p["seg"] = put(array("f", [c for s in S for c in s]))

@@ -3,7 +3,7 @@
 ## 1. Project Overview
 
 - **Vision:** Convert a manual Lee APP reloading press into an automated decapping machine: a NEMA 23 stepper on a ball screw, driven by a TMC5160 with sensorless (StallGuard) homing and jam detection, controlled from a 1.47" ESP32-C6 touchscreen and a built-in web panel.
-- **Current Phase:** Firmware v1.32 (released, tag `v1.32`). Hardware has two supported power versions, 36 V (recommended) and 24 V, which run the **same firmware**. Active work is on hardware documentation (wiring, BOM, build order) and the CAD/mechanical side (a 300 mm ball-screw variant, a FreeCAD assembly generator).
+- **Current Phase:** Firmware v1.33 (documentation release; no behaviour changes since v1.32). Hardware has two supported power versions, 36 V (recommended) and 24 V, which run the **same firmware**. Active work is on hardware documentation (wiring, BOM, build order) and the CAD/mechanical side (a 300 mm ball-screw variant, a FreeCAD assembly generator).
 - **Key Architecture:** One Arduino sketch (`AutoLee/`) compiled as a single translation unit. `AutoLee.ino` holds the shared globals and includes `config.h` → `motion.h` → `ui_touch.h` → `wifi_ota.h` → `web_server.h`, in that order. Everything runs cooperatively in `loop()`. Web (AsyncTCP task) and touch handlers only set `volatile` request flags, which `loop()` consumes. There are no ISRs, no FreeRTOS tasks of our own and no mutexes.
 - **Development Strategy:** Small, versioned firmware increments. Every behaviour change bumps `FW_VERSION` and adds a CHANGELOG row. Hardware docs are derived from the wiring diagram, the firmware and vendor datasheets; anything unverified goes in `docs/open-questions.md`.
 

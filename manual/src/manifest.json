@@ -225,6 +225,11 @@
    "id": "psu-lid",
    "name": "36v PSU Enclosure Lid",
    "kind": "printed",
+   "translate": [
+    0,
+    -3,
+    -25
+   ],
    "parent": "psu-enclosure",
    "from": [
     {
@@ -363,41 +368,6 @@
     {
      "doc": "v2",
      "label": "B: Coupler"
-    }
-   ]
-  },
-  {
-   "id": "motor",
-   "name": "NEMA 23 stepper motor",
-   "kind": "hardware",
-   "approx": true,
-   "when": "screw=250",
-   "from": [
-    {
-     "doc": "stock",
-     "label": "A: NEMA 23"
-    },
-    {
-     "doc": "stock",
-     "label": "A: Motor shaft"
-    }
-   ]
-  },
-  {
-   "id": "motor@300",
-   "variantOf": "motor",
-   "name": "NEMA 23 stepper motor",
-   "kind": "hardware",
-   "approx": true,
-   "when": "screw=300",
-   "from": [
-    {
-     "doc": "v2",
-     "label": "B: NEMA 23"
-    },
-    {
-     "doc": "v2",
-     "label": "B: Motor shaft"
     }
    ]
   },
@@ -550,54 +520,6 @@
      3
     ]
    ]
-  },
-  {
-   "id": "tmc",
-   "name": "BTT TMC5160T Plus",
-   "kind": "electronics",
-   "approx": true,
-   "from": [
-    {
-     "doc": "stock",
-     "label": "A: TMC5160T Plus driver"
-    }
-   ]
-  },
-  {
-   "id": "buck-a",
-   "name": "Buck A · LM2596HVS (36 → 24 V)",
-   "kind": "electronics",
-   "approx": true,
-   "from": [
-    {
-     "doc": "stock",
-     "label": "A: Buck A "
-    }
-   ]
-  },
-  {
-   "id": "buck-b",
-   "name": "Buck B · LM2596S (24 → 5 V)",
-   "kind": "electronics",
-   "approx": true,
-   "from": [
-    {
-     "doc": "stock",
-     "label": "A: Buck B "
-    }
-   ]
-  },
-  {
-   "id": "fan",
-   "name": "Fan 40 × 40 × 20 mm, 24 V",
-   "kind": "electronics",
-   "approx": true,
-   "from": [
-    {
-     "doc": "stock",
-     "label": "A: Fan 40x40x20"
-    }
-   ]
   }
  ],
  "inserts": {
@@ -666,5 +588,8 @@
    "M5": 8,
    "M3": 9
   }
- }
+ },
+ "include": [
+  "../build/components.json"
+ ]
 }

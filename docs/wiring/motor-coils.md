@@ -1,6 +1,6 @@
 # Motor coil wiring
 
-NEMA 23, 4-wire bipolar stepper (2.4 Nm, 4.0 A per the [BOM](../../BOM.md#mechanical)) into the driver's MOTOR terminal.
+NEMA 23, 4-wire, 4.0 A, into the driver's MOTOR terminal with ferrules.
 
 ```mermaid
 flowchart LR
@@ -36,15 +36,13 @@ flowchart LR
 
 ## Verify the coil pairs
 
-Green + black is one coil, red + blue is the other (colours follow the wiring diagram). Confirm with an ohmmeter: wires of the same coil read about 1 Ω or less, and there is no continuity between the two pairs. Motor colour codes vary by manufacturer, so trust the meter over the colours.
+Green + black is one coil, red + blue the other. Colours vary by maker, so trust the meter: wires of one coil read about 1 Ω or less, and there is no continuity between the two coils.
 
 ## If the press moves the wrong way
 
-During Calibrate, if the carriage goes the wrong direction, swap the two wires of **one** coil (for example 1A ↔ 2A). Do not change the firmware: direction is fixed at `AutoLee/AutoLee.ino:576`.
+Swap the two wires of **one** coil, for example 1A ↔ 2A. Do not change the firmware.
 
 ## Rules
 
-- Never connect or disconnect the motor while powered (BTT warning).
-- Terminate with ferrules into the screw terminal.
-- Route away from the logic harness; the motor leads carry 3.5 A chopped at 36 V. Cross at 90° if they must meet.
-- Run current defaults to 3,500 mA; above 4,000 mA the UI warns (exceeds motor rating).
+- Never connect or disconnect the motor while powered.
+- Keep the leads away from the logic harness; cross it at 90° if they must meet.

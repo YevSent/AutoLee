@@ -7,6 +7,7 @@ SITE := $(PYTHON) manual/tools/build_site.py manual/src/steps.json manual/build 
 
 # Model, then the page and its markdown twin (docs/manual/, docs/wiring/build-order.md).
 manual:
+	$(PYTHON) manual/src/components.py manual/build/components.json
 	$(PYTHON) manual/tools/build_model.py manual/src/manifest.json manual/build
 	$(SITE) --md
 

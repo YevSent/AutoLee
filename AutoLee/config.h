@@ -4,7 +4,7 @@
 // ============================================================================
 #pragma once
 
-#define FW_VERSION "1.32"
+#define FW_VERSION "1.33"
 
 static const char *DEFAULT_AP_SSID = "AutoLee-Setup";
 

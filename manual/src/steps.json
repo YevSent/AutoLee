@@ -3094,16 +3094,16 @@
    "list": [
     "Screw the C14 inlet into the opening in the casing's lid: 2 × M3 screws into the lid's M3 inserts.",
     "Cut three mains-rated wires, <b>18 AWG</b> (BOM item 19), long enough for the lid to lie open in front of the PSU: green/yellow, blue and brown.",
-    "Crimp a fully insulated female spade on one end of each wire and an insulated fork on the other.",
-    "Connect them as in the table, ground first. Go by the marks printed on <b>your</b> inlet and <b>your</b> PSU, not by position: the order can differ from the drawing.",
-    "Tighten the three screws and tug every wire."
+    "Crimp a fully insulated female spade on one end of each wire, for the inlet, and an insulated fork on the other, for the PSU. Size the spades to the inlet's flat tabs, typically 4.8 or 6.3 mm wide.",
+    "Connect them as in the table, ground first. <b>At the inlet</b>, push each spade onto its tab as far as it goes, until its sleeve covers all the metal: no screw, no solder. <b>At the PSU</b>, put each fork under its screw. Go by the marks printed on <b>your</b> inlet and <b>your</b> PSU, not by position: the order can differ from the drawing.",
+    "Tighten the three PSU screws, then tug every wire at both ends. A spade that slides off is the wrong size for the tab or not fully on."
    ],
    "table": {
     "head": [
      "Wire",
      "Size",
-     "C14 inlet tab",
-     "PSU screw"
+     "C14 inlet tab (spade)",
+     "PSU screw (fork)"
     ],
     "rows": [
      [
@@ -3304,6 +3304,20 @@
     }
    ],
    "callouts": [
+    {
+     "part": "mains-n",
+     "at": [
+      150.95,
+      -19.7,
+      32
+     ],
+     "text": "Push-on spade",
+     "scene": 0,
+     "off": [
+      -190,
+      10
+     ]
+    },
     {
      "part": "mains-e",
      "at": [

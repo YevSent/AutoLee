@@ -535,11 +535,11 @@ The short version of the README rules: protective ground always connected, strai
 
 1. Screw the C14 inlet into the opening in the casing's lid: 2 × M3 screws into the lid's M3 inserts.
 2. Cut three mains-rated wires, **18 AWG** (BOM item 19), long enough for the lid to lie open in front of the PSU: green/yellow, blue and brown.
-3. Crimp a fully insulated female spade on one end of each wire and an insulated fork on the other.
-4. Connect them as in the table, ground first. Go by the marks printed on **your** inlet and **your** PSU, not by position: the order can differ from the drawing.
-5. Tighten the three screws and tug every wire.
+3. Crimp a fully insulated female spade on one end of each wire, for the inlet, and an insulated fork on the other, for the PSU. Size the spades to the inlet's flat tabs, typically 4.8 or 6.3 mm wide.
+4. Connect them as in the table, ground first. **At the inlet**, push each spade onto its tab as far as it goes, until its sleeve covers all the metal: no screw, no solder. **At the PSU**, put each fork under its screw. Go by the marks printed on **your** inlet and **your** PSU, not by position: the order can differ from the drawing.
+5. Tighten the three PSU screws, then tug every wire at both ends. A spade that slides off is the wrong size for the tab or not fully on.
 
-| Wire | Size | C14 inlet tab | PSU screw |
+| Wire | Size | C14 inlet tab (spade) | PSU screw (fork) |
 |---|---|---|---|
 | **Green/yellow** (ground) | 18 AWG | ⏚, the middle tab | ⏚ |
 | **Blue** (neutral) | 18 AWG | N | N |

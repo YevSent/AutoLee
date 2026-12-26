@@ -23,7 +23,8 @@ Ordered by how much damage they can do.
 19. **The driver's 12-way housing holds by friction only.** Tie the harness down close to the driver.
 20. **GPIO8 is a boot pin.** BOOT-button flashing may fail with housing B plugged in ([esp32-c6.md](components/esp32-c6.md#rules)).
 21. **The Dupont crimper may not grip 26 AWG.** Test-crimp a spare lead and tug it.
+22. **The web page has no login.** Anyone on the same network can start the press or upload firmware. While `AutoLee-Setup` is on, that means anyone nearby. Use only a network you trust, or keep WiFi off.
 
 ## Mechanical and mains safety
 
-The machine can crush fingers; StallGuard only detects brass jams, not hands. Never run it unattended. Mains wiring on the 36 V version is lethal if done wrongly. See the warnings in the main [README](../README.md).
+The machine can crush fingers; StallGuard only detects brass jams, not hands. The on-screen STOP first sends the ram back to the top; only the E-stop stops it at once. Never run it unattended. Mains wiring on the 36 V version is lethal if done wrongly. See the warnings in the main [README](../README.md).

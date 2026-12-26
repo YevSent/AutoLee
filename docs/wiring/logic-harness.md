@@ -118,7 +118,7 @@ The driver's 12-pin cable has the same 1.5 mm housing on both ends, for BTT's ow
 With everything unpowered and the harness plugged in at both ends:
 
 1. Beep each driver position through to its ESP pin.
-2. Neighbouring positions are not shorted, at either end.
+2. Neighbouring positions are not shorted, at either end. Only the two grounds in housing C (positions 2 and 3) beep.
 3. 3V3 to GND is not a short (housing C).
 4. S11 reaches only the Buck B IN+ pad.
 5. Bottom positions 3 and 11 are empty.
@@ -126,5 +126,7 @@ With everything unpowered and the harness plugged in at both ends:
 The firmware does not test the SPI link at boot, so a **successful calibration** is the first full test of the harness ([Step 7.3](build-order.md#step-73-first-calibration)).
 
 ## Routing
+
+From the driver housing through the notch at the top of the backplane, then along the groove in Frame-Top's top face to the display. The groove is about 8 mm wide and 5.6 mm deep, and the motor mount closes it, so fit housings A, B and C only after the leads are through.
 
 Keep the harness **≤ 300 mm**: the SPI bus runs at 4 MHz and is shared with the display. Bundle S2–S5 with the S9 ground wire, keep it away from the motor leads, and tie it down close to the driver, where the housing holds by friction only.

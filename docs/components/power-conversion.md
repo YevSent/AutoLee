@@ -6,7 +6,7 @@ Both are adjustable LM2596-family modules. **Set each one with a multimeter, wit
 |---|---|---|
 | Module | **LM2596HVS**, 53 V maximum input | LM2596S, 3.2–35 V input |
 | Input | 36 V from the driver's HVIN terminals (P5, G3) | 24 V from Buck A (P8, G6) |
-| Set to | **24.0 V** | **5.0 V** |
+| Set to | **24.0 V** (23.5–24.0, never above) | **5.0 V** (4.9–5.1) |
 | Feeds | Buck B, the driver's 24V pin (S11) and, through the driver, the fan | ESP32 VBUS (P9, G7) |
 | Mounting | 2 × M3×8 into 2 × M3 inserts | same, directly above Buck A |
 
@@ -33,7 +33,7 @@ If Buck A fails or is set wrong, up to 36 V reaches the driver's 24V pin, which 
 
 | Module | Input | Output | Verdict |
 |---|---|---|---|
-| Pololu #5267 (original design) | 5.05–72 V | 0.5–1.5 A | works, fixed 5 V, best margin |
+| Pololu #5267 (original design) | 5.05–72 V | 0.5–1.5 A | works, but doesn't fit the housing's screw holes |
 | Traco TSR 1-2450 | 6.5–36 V | 1 A | works |
 | Pololu D36V28F5 | 5.3–50 V | 3.2 A | works, more than needed |
 | RECOM R-78HB5.0-0.5/W | 9–72 V | 0.5 A | at the edge of the ESP's worst case |

@@ -55,7 +55,7 @@ The stall detection and jam protection features are designed to detect brass get
 
 ### Motion & Calibration
 - **Sensorless calibration** — automatically finds the UP and DOWN mechanical stops using TMC5160 StallGuard, no limit switches needed
-- **Adjustable endpoints** — fine-tune UP and DOWN positions in ±1/10/100 step increments after calibration
+- **Adjustable endpoints** — fine-tune UP and DOWN positions in ±1/10/100 step increments after calibration. Every calibration resets them
 - **Fast ramp profile** — 800,000 steps/s² accel/decel (`RUN_DECEL`) for maximum cruise time and StallGuard coverage
 - **Safe return-home** — after a jam or stall, creeps back to the UP stop at calibration speed with stall detection
 - **Calibrate after every power-up** — calibration is deliberately not saved, because the motor's position reference is lost when power is removed (including after an E-stop)
@@ -96,7 +96,7 @@ The stall detection and jam protection features are designed to detect brass get
 - **Resettable** from touch UI or web interface
 
 ### Settings Persistence
-- Profile, SG trips, run current, work zone, endpoint offsets, batch target, counter and WiFi on/off are saved to flash automatically
+- Profile, SG trips, run current, work zone, batch target, counter and WiFi on/off are saved to flash automatically
 - Saves happen only while idle, so a continuous run never writes flash
 
 ### Touch UI and Web Interface
@@ -105,6 +105,7 @@ The stall detection and jam protection features are designed to detect brass get
 - **Status warnings** — NOT CALIBRATED, RUN AUTO SG and JAM DETECT LIMITED
 
 ### WiFi & Networking
+- **⚠️ No login** — anyone on the same network can start the press from the web page or upload firmware. Use only a network you trust, or keep WiFi off
 - **Off by default on a new install** — turn it on from the touchscreen (Settings → Config → WiFi Info → **WiFi On**). Turning WiFi on reboots the device (~2 s); turning it off is immediate
 - **Auto-connect** — attempts saved credentials on boot, falls back to AP if it fails
 - **Captive portal** — open AP mode (`AutoLee-Setup`, no password) with DNS redirect so any device gets the setup page automatically
@@ -181,7 +182,7 @@ The full parts list (electronics, mechanical, controls, cooling, wiring supplies
 | 24→5 V step-down OUT → ESP32-C6 5 V | Logic power |
 | GND | Common ground between all boards |
 
-> **⚠️ Set the 36 V → 24 V step-down before connecting anything to it.** The module is adjustable and may not arrive set to 24 V. Power it from 36 V with **no load connected**, measure the output with a multimeter, turn the trim pot until it reads **24.0 V**, and only then connect the 24→5 V step-down and the TMC5160 24V pin (which also powers the fan). A mis-set step-down can put up to 36 V on parts rated for 24 V.
+> **⚠️ Set the 36 V → 24 V step-down before connecting anything to it.** The module is adjustable and may not arrive set to 24 V. Power it from 36 V with **no load connected**, measure the output with a multimeter, turn the trim pot until it reads **24.0 V**, and only then connect the 24→5 V step-down and the TMC5160 24V pin (which also powers the fan). A mis-set step-down can put up to 36 V on parts rated for 24 V. Then set the 24 V → 5 V step-down to **5.0 V** the same way, before you connect the ESP32-C6.
 >
 > **⚠️ TMC5160 24V pin:** BIGTREETECH specifies that the voltage on the driver's control-connector 24V pin must not exceed 24 V, whatever the motor supply voltage — exceeding it damages the driver. Only the HVIN terminal takes 36 V.
 
@@ -268,14 +269,28 @@ Check the release notes first: some updates require re-running Auto SG.
 
 ## First-Time Setup
 
-1. **(36 V version)** Set the PSU's input voltage selector to your mains voltage (230 V Europe / 110 V US), and set the 36 V → 24 V step-down to 24.0 V **before** connecting its loads — see [Power — 36 V Version](#power--36-v-version-recommended).
+1. **(36 V version)** Set the PSU's input voltage selector to your mains voltage (230 V Europe / 110 V US), and set the step-downs to 24.0 V and 5.0 V **before** connecting their loads — see [Power — 36 V Version](#power--36-v-version-recommended).
 2. **Power on.** The main screen shows **NOT CALIBRATED**.
-3. **Enable WiFi (optional).** WiFi is off on a new install. Go to Settings → Config → WiFi Info → **WiFi On** — the device reboots and starts the `AutoLee-Setup` captive portal if no network is saved. Connect to it and choose your network.
+3. **Enable WiFi (optional).** WiFi is off on a new install. Go to Settings → Config → WiFi Info → **WiFi On** — the device reboots and starts the `AutoLee-Setup` captive portal if no network is saved. Connect to it and choose your network. Then open the IP address shown on the WiFi Info screen in a browser.
 4. **Calibrate.** Settings → **Calibrate**. The press finds its UP and DOWN stops. Repeat it after **every** power-up.
 5. **Run Auto SG.** **Empty the press first** — nothing is detecting while it measures. Settings → **Auto SG** (or the Configuration page on the web). It takes about a minute and sets the jam detection trip for all three profiles. The press stays locked until this has been done once.
-6. **Run.**
+6. **Test the jam detection** on every profile with a wood block, as in [Step 7.5](docs/wiring/build-order.md#step-75-test-run) of the build tutorial.
+7. **Run.**
 
 **Re-run Auto SG** whenever you change the supply voltage (e.g. converting from 24 V to 36 V), the run current, the work zone, or the mechanics.
+
+---
+
+## Everyday Use
+
+Fired, empty cases only: never live primers or loaded rounds. Wear eye protection.
+
+1. **Start.** Press empty, switch ON, Settings → **Calibrate**. Do this after every power-up and every E-stop.
+2. **Set the end points if needed.** Settings → Config → **Endpoints**. Calibration resets them every time, so set them again after it. DOWN starts at −500 steps, about 0.8 mm above the calibrated bottom. If primers aren't pushed right out, add 100 steps (about 0.16 mm) at a time. Don't go above 0: the ram would run into the stop.
+3. **Run.** **RUN** for continuous work, or **Batch Run** → set the count → **Start Batch**.
+4. **Stop.** **STOP** doesn't stop the ram at once: it first goes back up to the top. In an emergency, press the **E-stop**.
+5. **After a jam.** The press stops, backs off about 1.6 mm and shows **JAM**. Keep your hands out and press **Return Home**. Then press the E-stop, clear the brass, release it and calibrate again. If the ram can't return home, press the E-stop straight away.
+6. **Before you reach in, for any reason:** E-stop pressed or switch OFF.
 
 ---
 

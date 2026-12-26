@@ -35,16 +35,16 @@ The BF12's bearing can sit anywhere inside its 20 mm housing, so any Δ from 46.
 Coordinates are Frame-Top's own in the 3MF, in mm from the centre of its bounding box: **x** is width, **y** is height and **z** is depth (negative towards the backplane). **Move parts only along +y:** any x or z shift puts the BK12 out of line with the BF12.
 
 1. **Split the part** with a horizontal plane at **y = −15**.
-2. **Keep the back strip where it is:** everything in the upper piece at **z < −32** (y 24…59). It holds the tongue that slots into the backplane's channel, the 4 × M4 inserts at y 34 and y 49, and the exit of the motor-wire groove.
+2. **Keep the back strip where it is:** everything in the upper piece at **z < −32** (y 24…59). It holds the tongue that slots into the backplane's channel, the 4 × M4 inserts at y 34 and y 49, and the exit of the display-harness groove.
 3. **Move the rest of the upper piece up by Δ.** That carries:
     - the BK12 pocket (61 × 32 mm with its 34 mm notch) and its 4 × M5 inserts (46 × 18.4 mm pattern)
     - the Ø32 coupler bore and the Ø10 side hole used to reach the coupler screws
     - the two motor-mount inserts at x ±20.3, z 22.5
-    - the display-mount insert at y 12.8 and the motor-wire groove on the top face
+    - the display-mount insert at y 12.8 and the display-harness groove on the top face
 4. **Fill the front-column gap** with a solid block: x ±32.27, y −15…−15 + Δ, z 26.5…50.5.
 5. **Add the back column:** x ±32.27, y 59…59 + Δ, **z −60.5…−32**. It joins the back strip to the raised arm. Its back face is flush with the backplane's, so the motor mount rests on it.
 6. **Re-add the third motor-mount insert** in the new top face: Ø5.5 mm, 13 mm deep, at x 0.9, z −46.5. The old hole ends up inside the part.
-7. **Add a vertical cable channel**, about 8 mm wide (x −12.3…−4.3), through the back column. It runs from the raised top-face groove down to the old groove exit at y 53.75…59, so the motor wires drop into the backplane's top notch and on to the driver housing.
+7. **Add a vertical cable channel**, about 8 mm wide (x −12.3…−4.3), through the back column. It runs from the raised top-face groove down to the old groove exit at y 53.75…59, so the display harness drops into the backplane's top notch and on to the driver housing.
 
 ## Motor, motion and firmware
 
@@ -71,7 +71,7 @@ flowchart TD
   F --> G["6 · Bench assembly, off the press<br/>backplane + Frame-Bottom + Frame-Top v2<br/>screw in BK12 / BF12<br/>BF12 bearing inside its housing?"]
   G --> G1{"Turn the screw by hand<br/>through full travel:<br/>smooth, no tight spots?"}
   G1 -->|tight| G2["Look for an x/z shift in the edit<br/>or a tilted support"] --> D
-  G1 -->|smooth| H["7 · Mount on the press<br/>motor, motor mount, coupler through the side hole<br/>motor wires down the new channel"]
+  G1 -->|smooth| H["7 · Mount on the press<br/>sled onto the posts, then the frame<br/>motor mount, coupler, motor<br/>display harness down the new channel"]
   H --> H1{"Display harness route<br/>≤ 300 mm?"}
   H1 -->|no| H2["350 mm leads bundled with GND<br/>SPI errors → 2 MHz fallback"] --> I
   H1 -->|yes| I["8 · Power on, Calibrate<br/>check travel= in the log"]

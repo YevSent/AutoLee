@@ -24,7 +24,7 @@ flowchart LR
 ## Rules
 
 - Use the E-stop's **normally closed (NC)** contact, so the circuit opens when it is pressed or when a wire falls off.
-- Check the switch's and E-stop's **DC** ratings: AC-rated contacts break far less current on DC.
+- The switch and the E-stop need contacts rated at least 40 V **DC** and 10 A, the PSU's maximum: AC-rated contacts break far less current on DC.
 - The mains side (C14 inlet to PSU L/N/⏚) is inside the PSU casing only. Never power the PSU open, always connect protective ground, use strain relief and insulated terminals. See the [mains warning](../../README.md#-mains-voltage-warning--36-v-version).
 - Calibrate again after every E-stop.
 

@@ -25,8 +25,8 @@ Parts for both AutoLee power versions. See [README: Two power versions](README.m
 
 | # | Component | Specs | Link |
 |---|-----------|-------|------|
-| 6 | On/Off Switch | Panel mount | [Amazon.se](https://www.amazon.se/dp/B07GDCNXKP?tag=kldesign-21) · [Amazon.com](https://www.amazon.com/dp/B078KBC5VH?tag=kldesign00-20) |
-| 7 | Emergency Stop | Button | [Amazon.se](https://www.amazon.se/dp/B0FFMTCFLK?tag=kldesign-21) · [Amazon.com](https://www.amazon.com/dp/B0FFMTCFLK?tag=kldesign00-20) |
+| 6 | On/Off Switch | Panel mount, 12 mm hole. Contacts rated at least 40 V DC and 10 A | [Amazon.se](https://www.amazon.se/dp/B07GDCNXKP?tag=kldesign-21) · [Amazon.com](https://www.amazon.com/dp/B078KBC5VH?tag=kldesign00-20) |
+| 7 | Emergency Stop | Button with a **normally closed** contact, 16 mm hole. Contacts rated at least 40 V DC and 10 A | [Amazon.se](https://www.amazon.se/dp/B0FFMTCFLK?tag=kldesign-21) · [Amazon.com](https://www.amazon.com/dp/B0FFMTCFLK?tag=kldesign00-20) |
 
 ### Cooling
 
@@ -38,8 +38,8 @@ Parts for both AutoLee power versions. See [README: Two power versions](README.m
 
 | # | Component | Specs | Link |
 |---|-----------|-------|------|
-| 9 | Silicone Wire | 18 AWG, power wiring (PSU → driver, step-downs) | [Amazon.com](https://www.amazon.com/Silicone-Electrical-Conductor-Parallel-Flexible/dp/B07FMRDP87?tag=kldesign00-20) |
-| 10 | Silicone Wire | 24 AWG, flexible stranded, signal wiring | [Amazon.com](https://www.amazon.com/TUOFENG-Wire-Stranded-Flexible-Silicone-Different/dp/B07G2BWBX8?tag=kldesign00-20) |
+| 9 | Silicone Wire | 18 AWG, power wiring (PSU → driver, step-downs). Red and black | [Amazon.com](https://www.amazon.com/Silicone-Electrical-Conductor-Parallel-Flexible/dp/B07FMRDP87?tag=kldesign00-20) |
+| 10 | Silicone Wire | 24 AWG, flexible stranded, low-current wiring (step-downs → ESP32). Red, black and orange | [Amazon.com](https://www.amazon.com/TUOFENG-Wire-Stranded-Flexible-Silicone-Different/dp/B07G2BWBX8?tag=kldesign00-20) |
 | 11 | Dupont Connector Kit + Crimping Tool | 2.54 mm connectors, housings, and ratcheting crimper | [Amazon.com](https://www.amazon.com/Crimping-Connector-Assortment-Ratcheting-0-25-1-5mm%C2%B2/dp/B0FJ8LCZ9W?tag=kldesign00-20) |
 | 12 | Ferrule Connector Kit + Crimping Tool | For power and motor wires to the TMC5160 clamp terminals | [Amazon.com](https://www.amazon.com/Preciva-Hexagonal-Self-adjustable-Terminals-Connectors/dp/B0D3D65VZT?tag=kldesign00-20) |
 | 12b | Insulated Fork Terminals + Female Spade Connectors (36 V version) | Forks for the PSU screw terminals (size to the terminal screw; flanged/locking type recommended). Fully insulated female spades for the C14 inlet tabs (size to the tabs, typically 4.8 or 6.3 mm) | [Amazon.se](https://www.amazon.se/dp/B0H7WBF4PW?tag=kldesign-21) · [Amazon.com](https://www.amazon.com/dp/B0DMRWTW7J?tag=kldesign00-20) |
@@ -54,7 +54,7 @@ Parts for both AutoLee power versions. See [README: Two power versions](README.m
 | 16 | XT60 Connector, male panel-mount | Mounts in the AutoLee as the power input. **Buy together with 16b** | [Amazon.com](https://www.amazon.com/XT60E-M-Battery-Connector-Mountable-Aircraft/dp/B0BC1TPNSK?tag=kldesign00-20) |
 | 16b | XT60 Connector, female | Goes on the end of the PSU lead and plugs into the male connector (16). **Buy together with 16** | [Amazon.com](https://www.amazon.com/ELFCULB-Terminal-Connector-Battery-Portable/dp/B0C9D7YY2T?tag=kldesign00-20) |
 | 17 | Step-down 36 V → 24 V (Buck A) | LM2596HVS adjustable buck module (53 V maximum input; a 35 V LM2596S is out of rating) — **must be set to 24 V before connecting loads** | [Amazon.se](https://www.amazon.se/dp/B0DK6M63YL?tag=kldesign-21) · [Amazon.com](https://www.amazon.com/dp/B0D7ZWVSFW?tag=kldesign00-20) |
-| 18 | Step-down 24 V → 5 V (Buck B) | LM2596S adjustable buck module, 43.3 × 21.2 mm, set to 5.0 V. The links are for the alternative, a Pololu #5267 (fixed 5 V) | [Electrokit](https://www.electrokit.com/en/switchregulator-step-down-5-72v-in-/-5v-ut) · [DigiKey](https://www.digikey.com/en/products/detail/pololu/5267/28723067) |
+| 18 | Step-down 24 V → 5 V (Buck B) | LM2596S adjustable buck module, 43.3 × 21.2 mm, set to 5.0 V | — |
 | 19 | Mains-rated wire | C14 inlet → PSU L/N/⏚ inside the casing. Flexible stranded, 18 AWG, mains-rated: type and voltage rating in [cable-schedule.md: Wire gauges](docs/wiring/cable-schedule.md#wire-gauges). Either three single-core wires in brown (L), blue (N) and green/yellow (⏚), or 3-core jacketed cable (Amazon.com link, 18 AWG, 600 V): **red (L), black (N), yellow (⏚)** | [Amazon.com](https://www.amazon.com/CONEPY-Conductor-Electrical-Waterproof-Automotive/dp/B0DZXPWMLF?tag=kldesign00-20) |
 
 > **XT60 orientation:** put the **female** XT60 on the PSU lead (the side that is live) and the **male** panel connector on the AutoLee, so no live pins are ever exposed.
@@ -106,16 +106,19 @@ Not counted in the tables above:
 
 | Qty | What | Used For |
 |-----|------|----------|
+| 1 | Lee APP press | The machine you convert |
+| — | PLA filament, black and red | Printed parts. The slicer shows how much |
 | 3 pcs | M4 washer, about 12 mm wide | Motor mount to Frame-Top |
-| 6 pcs | Screws for the ball nut's flange, to fit your bracket | Ball nut to its bracket |
+| 6 pcs | M5 screws for the ball nut's 5.5 mm flange holes, length to fit your bracket | Ball nut to its bracket |
 | 2 pcs | Screws for 3 mm holes | Panel XT60 to the driver housing |
 | 2 pcs | Screws for 8 mm holes, size not known | Frame-Bottom to the press's base |
+| 4 pcs | M5 washer, 1 mm thick | BK12 to Frame-Top |
+| 4 + 4 + 1 pcs | M5 x 30mm, M3 x 6mm, M4 x 12mm | Shorter screws for the BF12, the two step-downs (36 V version) and the display mount: [Screw lengths to check](docs/open-questions.md#screw-lengths-to-check) |
 | 2 + 2 pcs | M3 screws and M3 heat inserts (36 V version) | PSU casing lid |
+| 2 + 2 pcs | M3 screws and M3 heat inserts (36 V version) | C14 inlet to the PSU casing lid |
 | 2 pcs + spares | Twin ferrules, 2 × 18 AWG (36 V version) | HVIN terminals ([mm² sizes](docs/wiring/cable-schedule.md#wire-gauges)); the ferrule kit may not include them |
 | 1 set | Logic harness housing and leads | [logic-harness.md: Parts](docs/wiring/logic-harness.md#parts) |
 | — | Solder, flux, heat-shrink | XT60 and converter pads |
-
-Before you order, see [Screw lengths to check](docs/open-questions.md#screw-lengths-to-check): some bolts look too long for their holes.
 
 ### 36 V Version — Additional Fasteners
 

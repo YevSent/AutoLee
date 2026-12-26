@@ -381,11 +381,11 @@
     ],
     [
      "3.2",
-     "Mount the frame on the press"
+     "Build the frame and ball screw on the bench"
     ],
     [
      "3.3",
-     "Fit the ball screw and sled"
+     "Fit the sled and mount the frame"
     ],
     [
      "3.4",
@@ -404,7 +404,7 @@
      "Route and measure the cable paths"
     ]
    ],
-   "mermaid": "flowchart TD\n  A[\"3.1 Heat inserts<br/>M3 · M4 · M5\"] --> B[\"3.2 Frame onto the press<br/>backplane · Frame-Top · Frame-Bottom\"]\n  B --> C[\"3.3 Ball screw and sled<br/>BK12 · BF12 · nut\"]\n  C --> CG{\"Turn the screw by hand<br/>through full travel:<br/>smooth?\"}\n  CG -->|\"tight spot\"| CX[\"Supports out of line:<br/>re-seat BK12 / BF12\"] --> C\n  CG -->|smooth| D[\"3.4 Motor mount,<br/>motor, coupler\"]\n  D --> E[\"3.5 Driver housing<br/>driver · fan\"]\n  E --> F[\"3.6 Control panel<br/>XT60 · switch · E-stop\"]\n  F --> M[\"3.7 Route and<br/>measure cable paths\"]\n  M --> MG{\"Display harness<br/>route ≤ 300 mm?\"}\n  MG -->|yes| N([\"Phase 4\"])\n  MG -->|no| MX[\"Longer leads, bundled<br/>with ground; see 3.7\"] --> N",
+   "mermaid": "flowchart TD\n  A[\"3.1 Heat inserts<br/>M3 · M4 · M5\"] --> B[\"3.2 On the bench: frame and ball screw<br/>Frame-Top · backplane · Frame-Bottom\"]\n  B --> CG{\"Turn the screw by hand<br/>through full travel:<br/>smooth?\"}\n  CG -->|\"tight spot\"| CX[\"Supports out of line:<br/>re-seat BK12 / BF12\"] --> B\n  CG -->|smooth| C[\"3.3 Sled onto the posts,<br/>frame onto the press\"]\n  C --> D[\"3.4 Motor mount,<br/>coupler, motor\"]\n  D --> E[\"3.5 Driver housing<br/>driver · fan\"]\n  E --> F[\"3.6 Control panel<br/>XT60 · switch · E-stop\"]\n  F --> M[\"3.7 Route and<br/>measure cable paths\"]\n  M --> MG{\"Display harness<br/>route ≤ 300 mm?\"}\n  MG -->|yes| N([\"Phase 4\"])\n  MG -->|no| MX[\"Longer leads, bundled<br/>with ground; see 3.7\"] --> N",
    "intro": [
     "`▰▰▰▰▱▱▱▱▱` Phase 3 of 8",
     "> [!NOTE]\n> The [MakerWorld listing](https://makerworld.com/en/models/2529369-autolee-conversion-kit) has photos of how the parts sit."
@@ -443,11 +443,11 @@
    "steps": [
     [
      "5.1",
-     "Set Buck A to 24.0 V on the bench"
+     "Wire the power entry"
     ],
     [
      "5.2",
-     "Wire the power entry"
+     "Set Buck A to 24.0 V"
     ],
     [
      "5.3",
@@ -471,7 +471,7 @@
     "Build the chain from the input outwards, and set each converter before anything is connected to its output.",
     "**Build maps** at the end of Phases 5 and 6 show the wiring so far. Orange: added in that phase. Green: done earlier. Grey dashed: not yet."
    ],
-   "mermaid": "flowchart TD\n  A[\"5.1 Buck A → 24.0 V<br/>on the bench, 36 V in, no load\"] --> B[\"5.2 Power entry<br/>P1 · P2 · P3 · G1\"]\n  B --> BG{\"Continuity:<br/>ON + released = closed<br/>E-stop pressed = open\"}\n  BG -->|fail| B\n  BG -->|pass| C[\"5.3 HVIN twin ferrules<br/>P3 + P5 · G1 + G3\"]\n  C --> D[\"5.4 +24 V net<br/>P8 · G6 · Buck B OUT empty<br/>both converters into the housing\"]\n  D --> E{\"⚡ 5.5 Power on:<br/>Buck A OUT = 24.0 V?\"}\n  E -->|no| A\n  E -->|yes| F[\"⚡ 5.6 Trim Buck B → 5.0 V\"]\n  F --> FG{\"5.0 V?\"}\n  FG -->|no| F\n  FG -->|yes| G([\"🔌 Switch off, unplug<br/>Phase 6\"])\n\n  classDef live fill:#fff3bf,stroke:#f08c00,color:#5c3d00\n  class A,E,F live",
+   "mermaid": "flowchart TD\n  A[\"5.1 Power entry<br/>P1 · P2 · P3 · G1\"] --> BG{\"Continuity:<br/>ON + released = closed<br/>E-stop pressed = open\"}\n  BG -->|fail| A\n  BG -->|pass| B[\"⚡ 5.2 Buck A → 24.0 V<br/>through the switch and E-stop, no load\"]\n  B --> C[\"5.3 HVIN twin ferrules<br/>P3 + P5 · G1 + G3\"]\n  C --> D[\"5.4 +24 V net<br/>P8 · G6 · Buck B OUT empty<br/>both converters into the housing\"]\n  D --> E{\"⚡ 5.5 Power on:<br/>Buck A OUT = 24.0 V?\"}\n  E -->|no| D2[\"Trim Buck A again<br/>where it is\"] --> E\n  E -->|yes| F[\"⚡ 5.6 Trim Buck B → 5.0 V\"]\n  F --> FG{\"5.0 V?\"}\n  FG -->|no| F\n  FG -->|yes| G([\"🔌 Switch off, unplug<br/>Phase 6\"])\n\n  classDef live fill:#fff3bf,stroke:#f08c00,color:#5c3d00\n  class B,E,F live",
    "outro": [
     "**Build map at the end of Phase 5:**",
     "```mermaid\nflowchart TB\n  XT[\"XT60 panel\"] -->|\"P1\"| SW[\"ON/OFF\"]\n  SW -->|\"P2\"| ES[\"E-stop NC\"]\n  ES -->|\"P3\"| HV[\"TMC HVIN\"]\n  XT -->|\"G1\"| HV\n  HV -->|\"P5 · G3\"| BA[\"Buck A<br/>24.0 V ✓\"]\n  BA -->|\"P8 · G6\"| BB[\"Buck B<br/>5.0 V ✓\"]\n  BB -->|\"S11\"| TL[\"TMC 12-pin\"]\n  TL -->|\"S1–S10 · S12\"| ESP[\"ESP32-C6\"]\n  BB -->|\"P9 · G7\"| ESP\n  FAN[\"Fan\"] -->|\"plug\"| FH[\"TMC FAN header\"]\n  MOT[\"Motor\"] -->|\"M1–M4\"| TM[\"TMC MOTOR\"]\n\n  classDef done fill:#d3f9d8,stroke:#2f9e44,color:#0b3d17\n  classDef new fill:#ffe8cc,stroke:#e8590c,stroke-width:3px,color:#5c2400\n  classDef todo fill:#f8f9fa,stroke:#adb5bd,stroke-dasharray:4 3,color:#868e96\n  class XT,SW,ES,HV,BA,BB new\n  class TL,ESP,FAN,FH,MOT,TM todo\n  linkStyle 0,1,2,3,4,5 stroke:#e8590c,stroke-width:3px\n  linkStyle 6,7,8,9,10 stroke:#adb5bd,stroke-dasharray:4 3\n```"
@@ -544,7 +544,7 @@
    "intro": [
     "`▰▰▰▰▰▰▰▰▱` Phase 7 of 8"
    ],
-   "mermaid": "flowchart TD\n  A[\"⚡ 7.1 First power-on<br/>LEDs · fan · display\"] --> AG{\"All as expected?\"}\n  AG -->|no| AX[\"🔌 Switch off<br/>table in Step 7.1\"]\n  AG -->|yes| B[\"7.2 WiFi (optional)\"]\n  B --> C[\"⚡ 7.3 Calibrate<br/>press empty · hand on E-stop\"]\n  C --> CG{\"Searched UP, then DOWN,<br/>parked at the top?\"}\n  CG -->|no| CX[\"🔌 Switch off<br/>chart in Step 7.3\"]\n  CG -->|yes| D[\"⚡ 7.4 Auto SG<br/>press empty\"]\n  D --> E[\"⚡ 7.5 Test run\"]\n\n  classDef live fill:#fff3bf,stroke:#f08c00,color:#5c3d00\n  class A,C,D,E live"
+   "mermaid": "flowchart TD\n  A[\"⚡ 7.1 First power-on<br/>LEDs · fan · display\"] --> AG{\"All as expected?\"}\n  AG -->|no| AX[\"🔌 Switch off<br/>table in Step 7.1\"]\n  AG -->|yes| B[\"7.2 WiFi (optional)\"]\n  B --> C[\"⚡ 7.3 Calibrate<br/>press empty · hand on E-stop\"]\n  C --> CG{\"Searched UP, then DOWN,<br/>parked at the top?\"}\n  CG -->|no| CX[\"🔌 Switch off<br/>table in Step 7.3\"]\n  CG -->|yes| D[\"⚡ 7.4 Auto SG<br/>press empty\"]\n  D --> E[\"⚡ 7.5 Test run\"]\n\n  classDef live fill:#fff3bf,stroke:#f08c00,color:#5c3d00\n  class A,C,D,E live"
   },
   {
    "n": 8,
@@ -569,7 +569,7 @@
    "num": "0.1",
    "stage": "card",
    "text": [
-    "Read the two README warnings below, then skim <a href=\"docs/risks.md\">risks.md</a>: 21 electrical risks, worst first."
+    "Read the two README warnings below, then skim <a href=\"docs/risks.md\">risks.md</a>: the electrical risks, worst first."
    ],
    "notes": [
     {
@@ -671,11 +671,11 @@
    "num": "0.3",
    "stage": "card",
    "text": [
-    "Before you buy the switch and the E-stop, check their <b>DC</b> rating and their terminal type (<a href=\"docs/components/power-entry.md#rules\">power-entry.md: Rules</a>).",
+    "Order the driver, the PSU, the C14 inlet, the switch and the E-stop first: the harness housing, the forks and the spades are sized to them. Before you buy the switch and the E-stop, check their <b>DC</b> rating (at least 40 V and 10 A), their terminal type and their mounting hole (12 mm and 16 mm), and that the E-stop has a <b>normally closed</b> contact (<a href=\"docs/components/power-entry.md#rules\">power-entry.md: Rules</a>).",
     "Order everything in the <a href=\"BOM.md\">BOM</a>: the common parts, the <b>36 V additional parts</b>, and the fasteners and heat inserts. Then go through this list:"
    ],
    "checklist": [
-    "<b>Parts the BOM tables don't count</b>, such as the twin ferrules and the logic harness: <a href=\"BOM.md#also-needed\">BOM: Also needed</a>.",
+    "<b>Parts the BOM tables don't count</b>, such as the twin ferrules, the logic harness and the shorter screws: <a href=\"BOM.md#also-needed\">BOM: Also needed</a>.",
     "<b>Harness housing:</b> before you buy it, measure the driver's 12-pin connector with calipers. The outer pin centres are 16.5 mm apart at 1.5 mm pitch (<a href=\"docs/wiring/logic-harness.md#parts\">logic-harness.md: Parts</a>).",
     "<b>Fork terminals</b> sized to the screws on your switch, E-stop and PSU, and <b>fully insulated female spades</b> sized to the C14 tabs (BOM item 12b).",
     "<b>Wire:</b> colours and lengths are in the <a href=\"docs/wiring/cable-schedule.md#shopping-totals-with-spare\">shopping totals</a>."
@@ -683,7 +683,7 @@
    "notes": [
     {
      "k": "note",
-     "t": "Buck A (BOM item 17) must be an LM2596HVS: a 35 V LM2596S is out of rating (<a href=\"docs/components/power-conversion.md#input-rating-lm2596hvs-53-v-maximum\">power-conversion.md</a>). For Buck B (BOM item 18), a fixed 5 V Pololu #5267 <a href=\"docs/components/power-conversion.md#alternatives-considered-for-buck-b\">also works</a>; <a href=\"#step-56-trim-buck-b-to-50-v\">Step 5.6</a> is then a measurement only."
+     "t": "Buck A (BOM item 17) must be an LM2596HVS: a 35 V LM2596S is out of rating (<a href=\"docs/components/power-conversion.md#input-rating-lm2596hvs-53-v-maximum\">power-conversion.md</a>)."
     }
    ],
    "refs": [
@@ -707,6 +707,10 @@
     ],
     "rows": [
      [
+      "Slicer, and FreeCAD to export the redesigned parts",
+      "Steps 1.1 and 1.2"
+     ],
+     [
       "Multimeter with continuity beep, DC volts and ohms",
       "Phases 2, 4, 5 and 6"
      ],
@@ -715,12 +719,16 @@
       "XT60 cups, converter pads (Phases 4–6)"
      ],
      [
+      "Wire strippers and side cutters",
+      "Phases 2 and 4–6"
+     ],
+     [
       "Ferrule crimper (BOM item 12)",
       "HVIN and MOTOR terminals (Steps 2.5, 5.3, 6.1)"
      ],
      [
       "Crimper for insulated fork and spade terminals",
-      "Steps 4.1, 4.3, 5.2"
+      "Steps 4.1, 4.3, 5.1"
      ],
      [
       "Dupont crimper (BOM item 11); its smallest die has to grip 26 AWG",
@@ -732,19 +740,23 @@
      ],
      [
       "Calipers",
-      "Pitch check (Step 0.3)"
+      "Connector pitch (Step 0.3), bought parts (Step 1.1)"
      ],
      [
-      "Two insulated clip leads",
-      "Step 5.1"
+      "Four insulated clip leads: two for power, two to hold the meter's probes",
+      "Steps 5.2, 5.5, 5.6"
      ],
      [
       "Small insulated screwdriver",
-      "Buck trim pots (Steps 5.1, 5.6)"
+      "Buck trim pots (Steps 5.2, 5.6)"
      ],
      [
       "Hex keys and screwdrivers for M2–M5 and the screw terminals",
       "Phases 3–6 and 8"
+     ],
+     [
+      "Wrench for the hex fixings on the press's guide posts",
+      "Step 3.3"
      ],
      [
       "USB-C data cable, Chrome or Edge",
@@ -753,6 +765,10 @@
      [
       "Hot glue or cable ties",
       "Strain relief (Steps 5.4, 6.3, 6.5, 8.1)"
+     ],
+     [
+      "Tape, marker and a piece of string",
+      "Steps 2.3, 3.7 and 6.2"
      ],
      [
       "USB power meter (optional)",
@@ -769,11 +785,15 @@
    "num": "1.1",
    "stage": "card",
    "text": [
-    "Open <code>model/AutoLeeConcept-v1.32-36v.3mf</code> (or the MakerWorld download)."
+    "Measure the bought parts before you print the parts that hold them:"
    ],
    "list": [
+    "PSU: the casing is 113 × 50 mm inside.",
+    "Motor: the E-STOP housing is 56.2 mm wide inside.",
+    "Buck A and Buck B: the housing's screw holes are 29 mm apart one way and 15.5 mm the other.",
+    "Then open <code>model/AutoLeeConcept-v1.32-36v.3mf</code> (or the MakerWorld download).",
     {
-     "t": "<b>On an H2S:</b> print as saved.",
+     "t": "<b>On an H2S:</b> print as saved, except plate 7 (<a href=\"#step-12-print-and-tick-off-the-plates\">Step 1.2</a>).",
      "if": "printer=h2s"
     },
     {
@@ -781,7 +801,7 @@
      "if": "printer=x2d"
     },
     {
-     "t": "<b>With a 300 mm screw:</b> Frame-Top v2 (Δ = 50 mm) replaces plate 2 (<a href=\"docs/mechanical/ballscrew-300mm.md#step-0-extra-length-from-the-kit-drawing\">ballscrew-300mm.md</a>).",
+     "t": "<b>With a 300 mm screw:</b> Frame-Top v2 (Δ = 50 mm) replaces plate 2. Export it from <a href=\"model/freecad/AutoLee-Frame-Top-v2.FCStd\">AutoLee-Frame-Top-v2.FCStd</a> (<a href=\"docs/mechanical/ballscrew-300mm.md#step-0-extra-length-from-the-kit-drawing\">ballscrew-300mm.md</a>).",
      "if": "screw=300"
     }
    ],
@@ -827,7 +847,7 @@
     "4 · Controlpanel mount",
     "5 · Sled (2 parts)",
     "6 · E-STOP Housing (two colours)",
-    "7 · DriverHousing 36v",
+    "7 · DriverHousing 36v: print the redesigned one instead, see below",
     "8 · DriverHousingLid 36v",
     "9 · Frame – Backplane 36v (two colours; fits the X2D only diagonally)",
     "10 · 36v PSU Enclosure (230 mm tall, the most likely to wobble)",
@@ -841,7 +861,7 @@
     },
     {
      "k": "important",
-     "t": "For plate 7, print the redesigned driver housing in <a href=\"model/freecad/AutoLee-DriverHousing-BuckB.FCStd\">AutoLee-DriverHousing-BuckB.FCStd</a> instead (export it to STL or 3MF first). It adds the bosses for Buck B's inserts."
+     "t": "For plate 7, print the redesigned driver housing in <a href=\"model/freecad/AutoLee-DriverHousing-BuckB.FCStd\">AutoLee-DriverHousing-BuckB.FCStd</a> instead (export it to STL or 3MF first). It adds the bosses for Buck B's inserts. It hasn't been test-fitted yet."
     }
    ],
    "gate": {
@@ -1467,7 +1487,7 @@
       },
       {
        "value": "bucka",
-       "label": "much more than 0.2 A, or leads too short",
+       "label": "much more than 0.2 A, plug doesn't fit, or leads too short",
        "result": "Fallback: solder to Buck A OUT±, Step 5.4"
       }
      ]
@@ -1585,6 +1605,10 @@
      "title": "Drawing",
      "t": "Not to scale.",
      "on": "web"
+    },
+    {
+     "k": "note",
+     "t": "If a crimp pulls out, try the crimper's next smaller die on another offcut before you touch the real leads."
     }
    ],
    "view": {
@@ -2077,15 +2101,6 @@
   {
    "num": "3.1",
    "stage": "3d",
-   "bench": [
-    "frame-top",
-    "frame-bottom",
-    "motor-mount",
-    "backplane",
-    "lettering",
-    "driver-housing",
-    "frame-top-new"
-   ],
    "view": {
     "az": -48,
     "el": 24
@@ -2093,32 +2108,38 @@
    "movers": [
     {
      "ids": "insert-frame-top-*",
-     "dir": 16,
+     "dir": 26,
      "delay": 0,
-     "stagger": 0.06
+     "stagger": 0.06,
+     "scene": 1
     },
     {
      "ids": "insert-frame-bottom-*",
-     "dir": 16,
-     "delay": 0.5,
-     "stagger": 0.06
+     "dir": 26,
+     "delay": 0,
+     "stagger": 0.06,
+     "scene": 2
     },
     {
      "ids": "insert-motor-mount-*",
-     "dir": 16,
-     "delay": 0.9,
-     "stagger": 0.06
+     "dir": 26,
+     "delay": 0,
+     "stagger": 0.06,
+     "scene": 3
     },
     {
      "ids": "insert-backplane-*",
-     "dir": 16,
-     "delay": 1.2
+     "dir": 26,
+     "delay": 0,
+     "stagger": 0.06,
+     "scene": 4
     },
     {
      "ids": "insert-driver-housing-*",
-     "dir": 16,
-     "delay": 1.3,
-     "stagger": 0.06
+     "dir": 26,
+     "delay": 0,
+     "stagger": 0.06,
+     "scene": 5
     }
    ],
    "text": [
@@ -2158,67 +2179,6 @@
      ]
     ]
    },
-   "callouts": [
-    {
-     "text": "Frame – Top: 8 × M4, 4 × M5",
-     "part": "frame-top",
-     "at": [
-      -32,
-      -30,
-      20
-     ],
-     "atIf": {
-      "screw=300": [
-       -32,
-       -30,
-       70
-      ]
-     }
-    },
-    {
-     "text": "Frame – Bottom: 4 × M4, 4 × M5",
-     "part": "frame-bottom",
-     "at": [
-      -32,
-      0,
-      -190
-     ]
-    },
-    {
-     "text": "Motor mount: 4 × M4",
-     "part": "motor-mount",
-     "at": [
-      -32,
-      -12,
-      90
-     ],
-     "atIf": {
-      "screw=300": [
-       -32,
-       -12,
-       140
-      ]
-     }
-    },
-    {
-     "text": "Driver housing: 8 × M3",
-     "part": "driver-housing",
-     "at": [
-      30,
-      100,
-      -40
-     ]
-    },
-    {
-     "text": "Backplane: 1 × M3",
-     "part": "backplane",
-     "at": [
-      0,
-      60,
-      -70
-     ]
-    }
-   ],
    "refs": [
     [
      "BOM: Hardware",
@@ -2228,7 +2188,79 @@
    "notes": [
     {
      "k": "note",
-     "t": "Press two more M3 inserts into the PSU casing's lid, one on each side, for <a href=\"#step-44-close-the-casing-and-measure-the-output\">Step 4.4</a>."
+     "t": "Press four more M3 inserts into the PSU casing's lid: two beside the C14 opening for <a href=\"#step-41-mains-wiring-inside-the-psu-casing\">Step 4.1</a> and one on each side for <a href=\"#step-44-close-the-casing-and-measure-the-output\">Step 4.4</a>."
+    }
+   ],
+   "scenes": [
+    {
+     "label": "All parts",
+     "expect": "",
+     "bench": [
+      "frame-top",
+      "frame-bottom",
+      "motor-mount",
+      "backplane",
+      "lettering",
+      "driver-housing",
+      "frame-top-new"
+     ]
+    },
+    {
+     "label": "Frame – Top",
+     "expect": "8 × M4, 4 × M5",
+     "bench": [
+      "frame-top",
+      "frame-top-new"
+     ],
+     "view": {
+      "az": 128,
+      "el": -38
+     }
+    },
+    {
+     "label": "Frame – Bottom",
+     "expect": "4 × M4, 4 × M5",
+     "bench": [
+      "frame-bottom"
+     ],
+     "view": {
+      "az": 130,
+      "el": 62
+     }
+    },
+    {
+     "label": "Motor mount",
+     "expect": "4 × M4",
+     "bench": [
+      "motor-mount"
+     ],
+     "view": {
+      "az": -48,
+      "el": 40
+     }
+    },
+    {
+     "label": "Backplane",
+     "expect": "1 × M3",
+     "bench": [
+      "backplane",
+      "lettering"
+     ],
+     "view": {
+      "az": 128,
+      "el": 12
+     }
+    },
+    {
+     "label": "Driver housing",
+     "expect": "8 × M3",
+     "bench": [
+      "driver-housing"
+     ],
+     "view": {
+      "az": 68,
+      "el": 20
+     }
     }
    ]
   },
@@ -2236,175 +2268,19 @@
    "num": "3.2",
    "stage": "3d",
    "view": {
-    "az": -38,
-    "el": 16
-   },
-   "movers": [
-    {
-     "ids": "backplane",
-     "vec": [
-      0,
-      110,
-      0
-     ],
-     "delay": 0,
-     "scene": 0
-    },
-    {
-     "ids": "frame-top",
-     "vec": [
-      0,
-      0,
-      80
-     ],
-     "delay": 0.35,
-     "scene": 0
-    },
-    {
-     "ids": "frame-bottom",
-     "vec": [
-      0,
-      0,
-      -80
-     ],
-     "delay": 0.35,
-     "scene": 0
-    },
-    {
-     "ids": "bolt-backplane-*",
-     "dir": 34,
-     "delay": 0,
-     "stagger": 0.07,
-     "scene": 1
-    },
-    {
-     "ids": "post-nut-*",
-     "dir": 22,
-     "delay": 1.0,
-     "stagger": 0.12,
-     "scene": 0
-    }
-   ],
-   "text": [
-    "Fit the backplane, Frame-Top and Frame-Bottom to the Lee APP. Frame-Top's post clamp sits on the tops of the press's guide posts, and its back tongue slots into the backplane's channel.",
-    "Bolt the backplane on from behind with 8 × M4×16: 4 into Frame-Top and 4 into Frame-Bottom.",
-    "Fix the post clamp to the tops of the two guide posts with the press's own hex fixings, through the opening in Frame-Top's front."
-   ],
-   "callouts": [
-    {
-     "text": "Post clamp sits on the guide posts",
-     "part": "frame-top",
-     "at": [
-      11,
-      -39.5,
-      -59
-     ],
-     "scene": 0
-    }
-   ],
-   "refs": [
-    [
-     "ballscrew-300mm.md: Frame-Top",
-     "docs/mechanical/ballscrew-300mm.md#why-frame-top-and-not-a-longer-backplane"
-    ]
-   ],
-   "extras": [
-    {
-     "name": "Screw, Frame-Bottom to the press's base",
-     "qty": 2
-    }
-   ],
-   "notes": [
-    {
-     "k": "note",
-     "t": "The screws for the two 8 mm holes in Frame-Bottom's front corners aren't confirmed; see the <a href=\"https://makerworld.com/en/models/2529369-autolee-conversion-kit\">MakerWorld listing</a>."
-    }
-   ],
-   "scenes": [
-    {
-     "label": "Frame and post clamp",
-     "expect": ""
-    },
-    {
-     "label": "Backplane screws",
-     "expect": "from behind",
-     "view": {
-      "az": 128,
-      "el": 12
-     },
-     "focus": [
-      "backplane"
-     ]
-    }
-   ]
-  },
-  {
-   "num": "3.3",
-   "stage": "3d",
-   "view": {
     "az": -62,
     "el": 10
    },
    "movers": [
     {
-     "ids": "bk12",
+     "ids": "bk12|ballscrew|ballnut|nut-bracket",
      "vec": [
       0,
-      -90,
-      0
+      0,
+      -90
      ],
      "delay": 0,
      "scene": 0
-    },
-    {
-     "ids": "ballscrew",
-     "vec": [
-      0,
-      -90,
-      0
-     ],
-     "delay": 0,
-     "scene": 0
-    },
-    {
-     "ids": "bf12",
-     "vec": [
-      0,
-      -90,
-      0
-     ],
-     "delay": 0,
-     "scene": 0
-    },
-    {
-     "ids": "ballnut|nut-bracket",
-     "vec": [
-      0,
-      -90,
-      0
-     ],
-     "delay": 0,
-     "scene": 0
-    },
-    {
-     "ids": "sled-top",
-     "vec": [
-      0,
-      -80,
-      0
-     ],
-     "delay": 0,
-     "scene": 1
-    },
-    {
-     "ids": "sled-bottom",
-     "vec": [
-      0,
-      0,
-      -40
-     ],
-     "delay": 0.5,
-     "scene": 1
     },
     {
      "ids": "bolt-bk12-*",
@@ -2414,44 +2290,72 @@
      "scene": 0
     },
     {
+     "ids": "backplane",
+     "vec": [
+      0,
+      110,
+      0
+     ],
+     "delay": 0,
+     "scene": 1
+    },
+    {
+     "ids": "frame-bottom",
+     "vec": [
+      0,
+      0,
+      -90
+     ],
+     "delay": 0.5,
+     "scene": 1
+    },
+    {
+     "ids": "bf12",
+     "vec": [
+      0,
+      0,
+      -45
+     ],
+     "delay": 0.5,
+     "scene": 1
+    },
+    {
      "ids": "bolt-bf12-*",
      "dir": 46,
-     "delay": 1.3,
+     "delay": 1.2,
      "stagger": 0.08,
+     "scene": 1
+    },
+    {
+     "ids": "bolt-backplane-*",
+     "dir": 34,
+     "delay": 0,
+     "stagger": 0.07,
+     "scene": 2
+    },
+    {
+     "ids": "frame-top",
+     "vec": [
+      0,
+      0,
+      0
+     ],
      "scene": 0
-    },
-    {
-     "ids": "bolt-sled-*",
-     "dir": 40,
-     "delay": 0.8,
-     "stagger": 0.08,
-     "scene": 1
-    },
-    {
-     "ids": "bolt-clamp-*",
-     "dir": 46,
-     "delay": 1.3,
-     "stagger": 0.08,
-     "scene": 1
-    },
-    {
-     "ids": "nut-clamp-*",
-     "dir": 20,
-     "delay": 1.7,
-     "stagger": 0.08,
-     "scene": 1
     }
    ],
+   "text": [
+    "Do this on the bench, away from the press: on the press there is no room to get the screw in."
+   ],
    "list": [
-    "Ball nut into its bracket: 6 screws through the nut's flange.",
-    "BK12 (the fixed support) into Frame-Top's pocket: 4 × M5×40 from below, up into the M5 inserts.",
-    "BF12 into Frame-Bottom's pocket: 4 × M5×40 from above, down into the M5 inserts.",
-    "Sled onto the ball nut bracket: 4 × M5×25 from the front.",
-    "Sled clamp: 3 × M5×40 from above, with M5 lock nuts underneath."
+    "Ball nut bracket up to the nut's flange: flange up, 6 screws through it.",
+    "BK12 (the fixed support), with the screw in it, into Frame-Top's pocket: 4 × M5×40 from below, up into the M5 inserts.",
+    "Backplane onto Frame-Top, with Frame-Top's back tongue in the backplane's channel: 4 × M4×16 from behind.",
+    "BF12 onto the screw's lower end and into Frame-Bottom's pocket: 4 × M5×40 from above, down into the M5 inserts.",
+    "Frame-Bottom to the backplane: 4 × M4×16 from behind."
    ],
    "extras": [
     {
-     "name": "Ball nut flange screw",
+     "name": "M5 screw, ball nut flange",
      "qty": 6
     }
    ],
@@ -2471,8 +2375,16 @@
    ],
    "notes": [
     {
+     "k": "warn",
+     "t": "Never let the ball nut run off the end of the screw: its balls fall out."
+    },
+    {
+     "k": "note",
+     "t": "If the kit came in pieces: the BK12's nut goes on the screw's M12 thread and holds the screw in its bearings. The BF12's bearing goes on the lower end, held by the retaining ring in the groove (<a href=\"docs/mechanical/ballscrew-300mm.md#step-0-extra-length-from-the-kit-drawing\">kit drawing</a>)."
+    },
+    {
      "k": "important",
-     "t": "Try the BF12's M5×40 screws before you tighten them. By the CAD they are about 10 mm too long and M5×30 fits (<a href=\"docs/open-questions.md#screw-lengths-to-check\">open-questions.md: Screw lengths</a>)."
+     "t": "Try the supports' screws before you tighten them. By the CAD, the BF12's M5×40 are about 10 mm too long and M5×30 fits; the BK12's M5×40 need a 1 mm washer (<a href=\"docs/open-questions.md#screw-lengths-to-check\">open-questions.md: Screw lengths</a>)."
     },
     {
      "k": "variant",
@@ -2483,7 +2395,27 @@
    ],
    "scenes": [
     {
-     "label": "Ball screw and supports",
+     "label": "Ball screw into Frame-Top",
+     "expect": "",
+     "bench": [
+      "frame-top",
+      "frame-top-new",
+      "bk12",
+      "ballscrew",
+      "ballnut",
+      "nut-bracket",
+      "bolt-bk12-1",
+      "bolt-bk12-2",
+      "bolt-bk12-3",
+      "bolt-bk12-4"
+     ],
+     "view": {
+      "az": -62,
+      "el": -14
+     }
+    },
+    {
+     "label": "Backplane and Frame-Bottom",
      "expect": "",
      "bench": [
       "backplane",
@@ -2491,7 +2423,6 @@
       "frame-top",
       "frame-top-new",
       "frame-bottom",
-      "press",
       "bk12",
       "bf12",
       "ballscrew",
@@ -2507,22 +2438,228 @@
       "bolt-bf12-4"
      ],
      "view": {
-      "az": -66,
-      "el": 4
+      "az": -62,
+      "el": 8
      }
     },
     {
-     "label": "Sled",
+     "label": "Backplane screws",
+     "expect": "from behind",
+     "bench": [
+      "backplane",
+      "lettering",
+      "frame-top",
+      "frame-top-new",
+      "frame-bottom",
+      "bk12",
+      "bf12",
+      "ballscrew",
+      "ballnut",
+      "nut-bracket",
+      "bolt-bk12-1",
+      "bolt-bk12-2",
+      "bolt-bk12-3",
+      "bolt-bk12-4",
+      "bolt-bf12-1",
+      "bolt-bf12-2",
+      "bolt-bf12-3",
+      "bolt-bf12-4",
+      "bolt-backplane-1",
+      "bolt-backplane-2",
+      "bolt-backplane-3",
+      "bolt-backplane-4",
+      "bolt-backplane-5",
+      "bolt-backplane-6",
+      "bolt-backplane-7",
+      "bolt-backplane-8"
+     ],
+     "view": {
+      "az": 128,
+      "el": 12
+     }
+    }
+   ]
+  },
+  {
+   "num": "3.3",
+   "stage": "3d",
+   "view": {
+    "az": -52,
+    "el": 14
+   },
+   "movers": [
+    {
+     "ids": "sled-bottom",
+     "vec": [
+      0,
+      0,
+      130
+     ],
+     "delay": 0,
+     "scene": 0
+    },
+    {
+     "ids": "sled-top",
+     "vec": [
+      0,
+      0,
+      130
+     ],
+     "delay": 0.7,
+     "scene": 0
+    },
+    {
+     "ids": "bolt-clamp-*",
+     "dir": 46,
+     "delay": 1.5,
+     "stagger": 0.08,
+     "scene": 0
+    },
+    {
+     "ids": "nut-clamp-*",
+     "dir": 20,
+     "delay": 1.9,
+     "stagger": 0.08,
+     "scene": 0
+    },
+    {
+     "ids": "post-nut-*",
+     "dir": 22,
+     "delay": 0,
+     "stagger": 0.12,
+     "scene": 1
+    },
+    {
+     "ids": "bolt-sled-*",
+     "dir": 40,
+     "delay": 0,
+     "stagger": 0.08,
+     "scene": 2
+    }
+   ],
+   "text": [
+    "The sled's holes are closed, so it goes onto the press's guide posts from the top, before the frame."
+   ],
+   "list": [
+    "Remove the press's linkage. Undo the hex fixings on the tops of the two guide posts and keep them. Lift the press's own carriage off the posts.",
+    "Back onto the posts, in this order: sled bottom, carriage, sled top. The sled's pocket closes around the carriage.",
+    "Clamp the sled: 3 × M5×40 from above, with M5 lock nuts underneath.",
+    "Hold the sled halfway up. Bring the frame in from behind, slightly raised, and lower Frame-Top's post clamp over the ends of the posts.",
+    "Refit the two hex fixings through the opening in Frame-Top's front.",
+    "Frame-Bottom to the press's base: 2 screws through the 8 mm holes in its front corners.",
+    "Turn the screw until the ball nut bracket is level with the sled, then bolt them together: 4 × M5×25 from the front."
+   ],
+   "extras": [
+    {
+     "name": "Screw, Frame-Bottom to the press's base",
+     "qty": 2
+    }
+   ],
+   "gate": {
+    "text": "turn the screw by hand through the full travel again, now with the sled. It must run smoothly, with no tight spots.",
+    "fail": "Loosen the sled's four front screws. If the screw then turns freely, the sled and the posts are out of line: tighten them again a little at a time."
+   },
+   "refs": [
+    [
+     "ballscrew-300mm.md: Frame-Top",
+     "docs/mechanical/ballscrew-300mm.md#why-frame-top-and-not-a-longer-backplane"
+    ]
+   ],
+   "notes": [
+    {
+     "k": "important",
+     "t": "This order comes from the CAD and the designer's photos and hasn't been tried on a press. The linkage comes off first; what else has to come off, such as the handle, isn't confirmed (<a href=\"docs/open-questions.md#mechanical\">open-questions.md</a>).",
+     "first": true
+    },
+    {
+     "k": "note",
+     "t": "The screws for the two 8 mm holes in Frame-Bottom's front corners aren't confirmed; see the <a href=\"https://makerworld.com/en/models/2529369-autolee-conversion-kit\">MakerWorld listing</a>."
+    },
+    {
+     "k": "note",
+     "title": "Drawing",
+     "t": "The press's carriage isn't drawn. It sits between the two sled halves.",
+     "on": "web"
+    }
+   ],
+   "scenes": [
+    {
+     "label": "Sled onto the posts",
      "expect": "",
+     "bench": [
+      "press",
+      "sled-top",
+      "sled-bottom",
+      "bolt-clamp-1",
+      "bolt-clamp-2",
+      "bolt-clamp-3",
+      "nut-clamp-1",
+      "nut-clamp-2",
+      "nut-clamp-3"
+     ],
+     "view": {
+      "az": -52,
+      "el": 20
+     }
+    },
+    {
+     "label": "Frame onto the posts",
+     "expect": "from behind, then down",
+     "bench": [
+      "press",
+      "sled-top",
+      "sled-bottom",
+      "bolt-clamp-1",
+      "bolt-clamp-2",
+      "bolt-clamp-3",
+      "nut-clamp-1",
+      "nut-clamp-2",
+      "nut-clamp-3",
+      "backplane",
+      "lettering",
+      "frame-top",
+      "frame-top-new",
+      "frame-bottom",
+      "bk12",
+      "bf12",
+      "ballscrew",
+      "ballnut",
+      "nut-bracket",
+      "post-nut-1",
+      "post-nut-2",
+      "frame-in",
+      "frame-down"
+     ],
+     "view": {
+      "az": -14,
+      "el": 12
+     }
+    },
+    {
+     "label": "Sled to the ball screw",
+     "expect": "",
+     "bench": [
+      "press",
+      "sled-top",
+      "sled-bottom",
+      "bolt-clamp-1",
+      "bolt-clamp-2",
+      "bolt-clamp-3",
+      "nut-clamp-1",
+      "nut-clamp-2",
+      "nut-clamp-3",
+      "ballscrew",
+      "ballnut",
+      "nut-bracket",
+      "bolt-sled-high-1",
+      "bolt-sled-high-2",
+      "bolt-sled-low-1",
+      "bolt-sled-low-2"
+     ],
      "view": {
       "az": -52,
       "el": 14
-     },
-     "focus": [
-      "sled-top",
-      "sled-bottom",
-      "nut-bracket"
-     ]
+     }
     }
    ]
   },
@@ -2581,9 +2718,9 @@
    ],
    "list": [
     "Motor mount onto Frame-Top's arm: 3 × M4×16, each with a 12 mm wide washer.",
-    "Motor onto the mount: 4 × M4×16.",
-    "8 → 10 mm coupler between the motor shaft and the screw. Tighten its screws through the Ø10 side hole in Frame-Top.",
-    "Lead the motor wires down the groove in Frame-Top's top face, into the backplane's top notch and on towards the driver housing."
+    "8 → 10 mm coupler onto the screw's end, through the mount's top opening. Leave it loose: it doesn't go in once the motor is on.",
+    "Motor onto the mount, wires to the back and the shaft into the coupler: 4 × M4×16.",
+    "Tighten the coupler: its lower screw through the Ø10 side hole in Frame-Top, its upper screw through the window in the motor mount."
    ],
    "notes": [
     {
@@ -2746,16 +2883,16 @@
     "The <b>male</b> panel XT60 into the keyed slot in the driver housing's end wall, beside the fan: 2 screws through the 3 mm holes.",
     "ON/OFF switch into the 12 mm hole next to it, lever outside.",
     "E-stop into the 16 mm hole in the E-STOP housing's angled face.",
-    "Slide the E-STOP housing down over the motor until it sits on the motor mount: E-stop face to the front, cable duct towards the driver housing."
+    "Lead the motor's wires into the E-STOP housing's cable duct, then slide the housing down over the motor until it sits on the motor mount: E-stop face to the front, cable duct over the driver housing."
    ],
    "notes": [
     {
      "k": "tip",
-     "t": "If the XT60's cups will be hard to reach, solder P1 and G1 (<a href=\"#step-52-wire-the-power-entry\">Step 5.2</a>) before you mount it."
+     "t": "If the XT60's cups will be hard to reach, solder P1 and G1 (<a href=\"#step-51-wire-the-power-entry\">Step 5.1</a>) before you mount it."
     },
     {
      "k": "note",
-     "t": "The E-STOP housing goes on now to measure the cable paths. It comes off again in <a href=\"#step-52-wire-the-power-entry\">Step 5.2</a>."
+     "t": "The E-STOP housing goes on now to measure the cable paths. It comes off again in <a href=\"#step-51-wire-the-power-entry\">Step 5.1</a>."
     },
     {
      "k": "note",
@@ -2842,14 +2979,14 @@
     "el": 14
    },
    "text": [
-    "The lengths in the cable schedule are estimates. Run a piece of string along each real route and measure:"
+    "The lengths in the cable schedule are estimates. Run a piece of string along each real route, write the length down and cut to it:"
    ],
    "list": [
-    "motor connector to the driver terminals",
-    "driver housing to the front of Frame-Top, where the display goes",
-    "ON/OFF switch to the E-stop (P2), through the E-STOP housing's cable duct",
+    "motor to the driver terminals, down the E-STOP housing's cable duct",
+    "driver housing to the display: through the notch at the top of the backplane and the groove in Frame-Top's top face, under the motor mount",
+    "ON/OFF switch to the E-stop (P2), up the cable duct",
     "E-stop to the driver (P3), back the same way",
-    "fan to the driver (does the fan's lead reach the FAN header?)"
+    "fan to the driver. If its lead doesn't reach the FAN header, use the fallback in <a href=\"#step-54-build-the-24-v-net\">Step 5.4</a>"
    ],
    "gate": {
     "text": "the display harness route is <b>300 mm or less</b>. If it's longer, use 350 mm leads bundled with their ground wire (<a href=\"docs/mechanical/ballscrew-300mm.md#risks-and-open-checks\">ballscrew-300mm.md: Risks</a>)."
@@ -2863,7 +3000,57 @@
      "open-questions.md: Wire lengths",
      "docs/open-questions.md#wire-lengths"
     ]
-   ]
+   ],
+   "scenes": [
+    {
+     "label": "To the display",
+     "expect": "300 mm or less",
+     "bench": [
+      "frame-top",
+      "frame-top-new",
+      "backplane",
+      "lettering",
+      "driver-housing",
+      "tmc",
+      "buck-a",
+      "buck-b",
+      "route-display"
+     ],
+     "focus": [
+      "route-display"
+     ],
+     "view": {
+      "az": -24,
+      "el": 52
+     }
+    },
+    {
+     "label": "Motor, P2 and P3",
+     "expect": "cable duct",
+     "bench": [
+      "frame-top",
+      "frame-top-new",
+      "backplane",
+      "lettering",
+      "driver-housing",
+      "tmc",
+      "motor-mount",
+      "motor",
+      "estop-housing",
+      "estop",
+      "switch",
+      "route-duct"
+     ],
+     "focus": [
+      "route-duct"
+     ],
+     "view": {
+      "az": 118,
+      "el": 16
+     }
+    }
+   ],
+   "movers": []
   },
   {
    "num": "4.1",
@@ -2884,6 +3071,10 @@
      "title": "MAINS VOLTAGE WARNING — 36 V VERSION",
      "t": "<p><b>The 36 V version uses an open-frame power supply with exposed screw terminals for 230 V AC mains. Mains voltage can kill you. Mistakes in this wiring can cause electric shock, fire, and death.</b></p><ul><li><b>Only do the mains wiring if you know exactly what you are doing.</b> If you are in any doubt, have a qualified electrician do it.</li><li><b>Follow all local laws and regulations</b> for mains wiring where you live.</li><li><b>Never work on the PSU while it is plugged in.</b> Unplug it and wait before touching anything — open-frame supplies can hold a dangerous charge in their capacitors after being disconnected.</li><li><b>Always connect protective ground</b> to the PSU's ground (⏚) terminal.</li><li><b>Never power the PSU unless it is fully closed inside its printed casing.</b> Never run it open on the bench.</li><li>Use strain relief on the mains cable. Crimp ferrules on clamp terminals, insulated fork or ring terminals on screw terminals, and fully insulated female spade connectors on the C14 inlet tabs — no bare, tinned or loose strands.</li><li><b>Set the PSU's input voltage selector to match your mains before first power-on</b> — 230 V in Europe, 110 V in the US. Set to 110 V and plugged into 230 V, the PSU will be destroyed.</li><li>Double-check every connection before plugging in for the first time.</li></ul>",
      "on": "web"
+    },
+    {
+     "k": "important",
+     "t": "The 3-core cable from the BOM's Amazon.com link has other colours: <b>red</b> is L, <b>black</b> is N, <b>yellow</b> is ⏚. Mark both ends of each wire L, N or ⏚, so that you can't take them for the red and black 36 V wires."
     }
    ],
    "refs": [
@@ -2901,7 +3092,7 @@
     ]
    ],
    "list": [
-    "Screw the C14 inlet into the opening in the casing's lid.",
+    "Screw the C14 inlet into the opening in the casing's lid: 2 × M3 screws into the lid's M3 inserts.",
     "Cut three mains-rated wires, <b>18 AWG</b> (BOM item 19), long enough for the lid to lie open in front of the PSU: green/yellow, blue and brown.",
     "Crimp a fully insulated female spade on one end of each wire and an insulated fork on the other.",
     "Connect them as in the table, ground first. Go by the marks printed on <b>your</b> inlet and <b>your</b> PSU, not by position: the order can differ from the drawing.",
@@ -3225,6 +3416,12 @@
       -60
      ]
     }
+   ],
+   "extras": [
+    {
+     "name": "M3 screw, C14 inlet",
+     "qty": 2
+    }
    ]
   },
   {
@@ -3282,8 +3479,8 @@
    "state": "psu-off",
    "list": [
     "18 AWG red and black, fork terminals on the PSU's V+ and V− screws.",
-    "Pass both wires out through the slot in the casing's lid, beside the C14 inlet, <b>before</b> you solder the XT60: the XT60 doesn't fit through the slot.",
-    "<b>Female</b> XT60 on the PSU end, soldered, with heat-shrink over the cups. The female side is the live side, so no live pins are ever exposed.",
+    "Pass both wires out through the slot in the casing's lid, beside the C14 inlet, <b>before</b> you solder the XT60: the XT60 doesn't fit through the slot. Put a cable tie around both just inside the slot, so that a pull on the lead can't reach the PSU's screws.",
+    "<b>Female</b> XT60 on the lead's end: red to <b>+</b>, black to <b>−</b>, as marked on the connector. Slide the heat-shrink onto the wires first, solder, then shrink it over the cups. The female side is the live side, so no live pins are ever exposed.",
     "Length: whatever your bench needs; 0.5–1.0 m is typical."
    ],
    "refs": [
@@ -3508,10 +3705,12 @@
    "text": [
     "With the PSU unplugged from the wall, slide it into the casing with its terminals at the open end. Fold the wires in behind the lid so that none is pinched.",
     "Close the casing and fasten the lid with one M3 screw on each side, into the lid's heat inserts.",
-    "Plug the PSU in and measure the no-load DC voltage at the female XT60. Write the value down."
+    "Plug the PSU in and measure the no-load DC voltage at the female XT60. Write the value down.",
+    "Unplug the PSU again and wait until the meter reads close to 0 V before you touch the lead."
    ],
    "gate": {
-    "text": "the measured voltage is about 34–38 V. Never open the casing while it is plugged in."
+    "text": "the meter shows about 34–38 V, <b>without a minus sign</b>. Never open the casing while it is plugged in.",
+    "fail": "Unplug it first. A minus sign means that red and black are swapped in the lead: that would destroy the driver, so fix it. Any other voltage: stop, the PSU is faulty or the wrong supply."
    },
    "refs": [
     [
@@ -3699,229 +3898,6 @@
   },
   {
    "num": "5.1",
-   "state": "live-bucka",
-   "wires": [
-    "P5",
-    "G3"
-   ],
-   "stage": "svg",
-   "svg": "build-buck-trim",
-   "list": [
-    "Cut P5 (red) and G3 (black), both 18 AWG, to their start lengths (<a href=\"docs/wiring/cable-schedule.md#schedule\">cable-schedule.md</a>) and solder them to Buck A's IN+ and IN− pads.",
-    "With the PSU unplugged from the wall, connect the free ends of P5 and G3 to the PSU's 36 V lead with insulated clip leads: red to P5, black to G3. Don't crimp those free ends yet.",
-    "Nothing on Buck A's output. Multimeter on OUT+ and OUT−, set to DC volts.",
-    "Plug the PSU in, turn the trim pot until the meter reads <b>24.0 V</b>, unplug."
-   ],
-   "notes": [
-    {
-     "k": "warn",
-     "t": "An adjustable buck may not arrive set to 24 V. A mis-set Buck A can put up to 36 V on parts rated for 24 V, including the driver's 24V pin (<a href=\"docs/components/tmc5160t-plus.md#24-v-pin-rule\">tmc5160t-plus.md</a>)."
-    },
-    {
-     "k": "note",
-     "t": "Meter: set it before you plug the PSU in. <b>V⎓</b>, 200 V range. Leads as in <a href=\"#step-44-close-the-casing-and-measure-the-output\">Step 4.4</a>.",
-     "first": true
-    }
-   ],
-   "gate": {
-    "text": "Buck A reads 24.0 V with no load."
-   },
-   "refs": [
-    [
-     "power-conversion.md: Buck A",
-     "docs/components/power-conversion.md#buck-a-36-v--24-v"
-    ]
-   ],
-   "scenes": [
-    {
-     "label": "Wire it up",
-     "expect": "PSU unplugged"
-    },
-    {
-     "label": "Set the meter",
-     "expect": "V⎓, DC volts",
-     "stage": "3d",
-     "bench": [
-      "meter",
-      "knob-volt",
-      "mark-volt",
-      "lcd-volt-0",
-      "plug-red",
-      "plug-black",
-      "tail-red",
-      "tail-black"
-     ],
-     "view": {
-      "az": -84,
-      "el": 64
-     },
-     "focus": [
-      "meter"
-     ]
-    },
-    {
-     "label": "Measure and turn the trim pot",
-     "expect": "24.0 V",
-     "stage": "3d",
-     "bench": [
-      "meter",
-      "knob-volt",
-      "mark-volt",
-      "lcd-volt-24",
-      "plug-red",
-      "plug-black",
-      "bench-buck-a",
-      "mark-out",
-      "feed-red",
-      "feed-black",
-      "volt-out-r",
-      "volt-out-b"
-     ],
-     "view": {
-      "az": -76,
-      "el": 56
-     },
-     "focus": [
-      "meter",
-      "bench-buck-a",
-      "mark-out",
-      "feed-red",
-      "feed-black",
-      "volt-out-r",
-      "volt-out-b"
-     ]
-    }
-   ],
-   "callouts": [
-    {
-     "part": "bench-buck-a",
-     "at": [
-      156.1,
-      11.399999999999999,
-      12.6
-     ],
-     "text": "Trim pot",
-     "off": [
-      -90,
-      -70
-     ],
-     "scene": 2
-    },
-    {
-     "part": "mark-out",
-     "at": [
-      168.8,
-      12.8,
-      2
-     ],
-     "text": "OUT+",
-     "off": [
-      -10,
-      -70
-     ],
-     "scene": 2
-    },
-    {
-     "part": "mark-out",
-     "at": [
-      168.8,
-      -3.8,
-      2
-     ],
-     "text": "OUT−",
-     "off": [
-      -30,
-      70
-     ],
-     "scene": 2
-    },
-    {
-     "part": "meter",
-     "at": [
-      252.23937460860753,
-      20.6493195384919,
-      20.5
-     ],
-     "text": "Dial: DC volts",
-     "off": [
-      110,
-      -40
-     ],
-     "scene": 1
-    },
-    {
-     "part": "plug-black",
-     "at": [
-      236,
-      -47,
-      36
-     ],
-     "text": "Black lead: COM",
-     "off": [
-      -190,
-      40
-     ],
-     "scene": 1
-    },
-    {
-     "part": "plug-red",
-     "at": [
-      258,
-      -47,
-      36
-     ],
-     "text": "Red lead: VΩ",
-     "off": [
-      130,
-      20
-     ],
-     "scene": 1
-    }
-   ],
-   "movers": [
-    {
-     "ids": "volt-out-b",
-     "vec": [
-      2,
-      0,
-      12
-     ],
-     "delay": 0.0,
-     "scene": 2
-    },
-    {
-     "ids": "volt-out-r",
-     "vec": [
-      2,
-      0,
-      12
-     ],
-     "delay": 0.4,
-     "scene": 2
-    },
-    {
-     "ids": "plug-black|tail-black",
-     "vec": [
-      0,
-      0,
-      30
-     ],
-     "scene": 1
-    },
-    {
-     "ids": "plug-red|tail-red",
-     "vec": [
-      0,
-      0,
-      30
-     ],
-     "delay": 0.5,
-     "scene": 1
-    }
-   ]
-  },
-  {
-   "num": "5.2",
    "wires": [
     "P1",
     "P2",
@@ -3937,18 +3913,14 @@
      "p3",
      "g1"
     ],
-    "done": [
-     "p5"
-    ],
+    "done": [],
     "nodes": {
      "new": [
       "xt",
       "sw",
       "es"
      ],
-     "done": [
-      "ba"
-     ]
+     "done": []
     }
    },
    "table": {
@@ -3986,7 +3958,7 @@
     ]
    },
    "text": [
-    "Use the E-stop's <b>normally closed</b> contact, so the circuit opens when it's pressed or when a wire falls off. Heat-shrink the XT60 cups."
+    "Use the E-stop's <b>normally closed</b> contact, so the circuit opens when it's pressed or when a wire falls off: it beeps while the button is released. <b>+</b> and <b>−</b> are marked on the XT60. Slide the heat-shrink onto P1 and G1 before you solder them."
    ],
    "gate": {
     "text": "Continuity, with the XT60 unplugged.",
@@ -4141,8 +4113,321 @@
    ],
    "list": [
     "Lift the E-STOP housing off the motor to reach the E-stop's terminals.",
-    "Connect the four wires, all 18 AWG, as in the table. P2 and P3 run together through the E-STOP housing's cable duct; P1 and G1 stay in the driver housing.",
-    "When the gate below passes, slide the housing back over the motor without pinching a wire."
+    "Connect the four wires, all 18 AWG, as in the table, cut to the lengths from <a href=\"#step-37-route-and-measure-the-cable-paths\">Step 3.7</a>. P2 and P3 run together through the E-STOP housing's cable duct; P1 and G1 stay in the driver housing.",
+    "When the gate below passes, slide the housing back over the motor, with P2, P3 and the motor's wires in the duct. Don't pinch a wire."
+   ]
+  },
+  {
+   "num": "5.2",
+   "state": "live-bucka",
+   "wires": [
+    "P5",
+    "G3"
+   ],
+   "stage": "svg",
+   "svg": "build-buck-trim",
+   "list": [
+    "Cut P5 (red) and G3 (black), both 18 AWG, to their start lengths (<a href=\"docs/wiring/cable-schedule.md#schedule\">cable-schedule.md</a>) and solder them to Buck A's IN+ and IN− pads.",
+    "XT60 unplugged, switch OFF: join P5 to P3 and G3 to G1 with one insulated clip lead each. Keep the two joints apart, and don't crimp the free ends yet.",
+    "Nothing on Buck A's output. Hold the meter's probes on OUT+ and OUT− with the other two clip leads, so that both hands are free. DC volts.",
+    "Plug the PSU into the wall and its XT60 into the machine. One hand near the E-stop. Switch ON.",
+    "Turn the trim pot until the meter reads <b>24.0 V</b>. The pot takes many turns, and the first ones may change nothing.",
+    "Switch OFF, unplug the XT60, and wait until the meter reads close to 0 V before you take the clips off."
+   ],
+   "notes": [
+    {
+     "k": "warn",
+     "t": "An adjustable buck may not arrive set to 24 V. A mis-set Buck A can put up to 36 V on parts rated for 24 V, including the driver's 24V pin (<a href=\"docs/components/tmc5160t-plus.md#24-v-pin-rule\">tmc5160t-plus.md</a>)."
+    },
+    {
+     "k": "note",
+     "t": "Meter: set it before you switch on. <b>V⎓</b>, 200 V range. Leads as in <a href=\"#step-44-close-the-casing-and-measure-the-output\">Step 4.4</a>.",
+     "first": true
+    }
+   ],
+   "gate": {
+    "text": "Buck A reads 23.5–24.0 V with no load, never above 24.0 V."
+   },
+   "refs": [
+    [
+     "power-conversion.md: Buck A",
+     "docs/components/power-conversion.md#buck-a-36-v--24-v"
+    ]
+   ],
+   "scenes": [
+    {
+     "label": "Wire it up",
+     "expect": ""
+    },
+    {
+     "label": "Join with clip leads",
+     "expect": "switch OFF",
+     "stage": "3d",
+     "bench": [
+      "bench-buck-a",
+      "clip-own-red",
+      "clip-own-black",
+      "clip-lead-red",
+      "clip-lead-black",
+      "clip-far-red",
+      "clip-far-black"
+     ],
+     "view": {
+      "az": -84,
+      "el": 54
+     }
+    },
+    {
+     "label": "Set the meter",
+     "expect": "V⎓, DC volts",
+     "stage": "3d",
+     "bench": [
+      "meter",
+      "knob-volt",
+      "mark-volt",
+      "lcd-volt-0",
+      "plug-red",
+      "plug-black",
+      "tail-red",
+      "tail-black"
+     ],
+     "view": {
+      "az": -84,
+      "el": 64
+     },
+     "focus": [
+      "meter"
+     ]
+    },
+    {
+     "label": "Measure and turn the trim pot",
+     "expect": "24.0 V",
+     "stage": "3d",
+     "bench": [
+      "meter",
+      "knob-volt",
+      "mark-volt",
+      "lcd-volt-24",
+      "plug-red",
+      "plug-black",
+      "bench-buck-a",
+      "mark-out",
+      "feed-red",
+      "feed-black",
+      "volt-out-r",
+      "volt-out-b"
+     ],
+     "view": {
+      "az": -76,
+      "el": 56
+     },
+     "focus": [
+      "meter",
+      "bench-buck-a",
+      "mark-out",
+      "feed-red",
+      "feed-black",
+      "volt-out-r",
+      "volt-out-b"
+     ]
+    }
+   ],
+   "callouts": [
+    {
+     "part": "bench-buck-a",
+     "at": [
+      156.1,
+      11.399999999999999,
+      12.6
+     ],
+     "text": "Trim pot",
+     "off": [
+      -90,
+      -70
+     ],
+     "scene": 3
+    },
+    {
+     "part": "mark-out",
+     "at": [
+      168.8,
+      12.8,
+      2
+     ],
+     "text": "OUT+",
+     "off": [
+      -10,
+      -70
+     ],
+     "scene": 3
+    },
+    {
+     "part": "mark-out",
+     "at": [
+      168.8,
+      -3.8,
+      2
+     ],
+     "text": "OUT−",
+     "off": [
+      -30,
+      70
+     ],
+     "scene": 3
+    },
+    {
+     "part": "meter",
+     "at": [
+      252.23937460860753,
+      20.6493195384919,
+      20.5
+     ],
+     "text": "Dial: DC volts",
+     "off": [
+      110,
+      -40
+     ],
+     "scene": 2
+    },
+    {
+     "part": "plug-black",
+     "at": [
+      236,
+      -47,
+      36
+     ],
+     "text": "Black lead: COM",
+     "off": [
+      -190,
+      40
+     ],
+     "scene": 2
+    },
+    {
+     "part": "plug-red",
+     "at": [
+      258,
+      -47,
+      36
+     ],
+     "text": "Red lead: VΩ",
+     "off": [
+      130,
+      20
+     ],
+     "scene": 2
+    },
+    {
+     "part": "clip-own-red",
+     "at": [
+      100.19999999999999,
+      21.8,
+      4
+     ],
+     "text": "P5",
+     "off": [
+      20,
+      -50
+     ],
+     "scene": 1
+    },
+    {
+     "part": "clip-far-red",
+     "at": [
+      -19.80000000000001,
+      24.8,
+      4
+     ],
+     "text": "P3",
+     "off": [
+      -10,
+      -50
+     ],
+     "scene": 1
+    },
+    {
+     "part": "clip-own-black",
+     "at": [
+      100.19999999999999,
+      -12.8,
+      4
+     ],
+     "text": "G3",
+     "off": [
+      20,
+      50
+     ],
+     "scene": 1
+    },
+    {
+     "part": "clip-far-black",
+     "at": [
+      -19.80000000000001,
+      -15.8,
+      4
+     ],
+     "text": "G1",
+     "off": [
+      -10,
+      50
+     ],
+     "scene": 1
+    },
+    {
+     "part": "clip-lead-red",
+     "at": [
+      40.19999999999999,
+      27.8,
+      4
+     ],
+     "text": "Insulated clip leads",
+     "off": [
+      0,
+      -60
+     ],
+     "scene": 1
+    }
+   ],
+   "movers": [
+    {
+     "ids": "volt-out-b",
+     "vec": [
+      2,
+      0,
+      12
+     ],
+     "delay": 0.0,
+     "scene": 3
+    },
+    {
+     "ids": "volt-out-r",
+     "vec": [
+      2,
+      0,
+      12
+     ],
+     "delay": 0.4,
+     "scene": 3
+    },
+    {
+     "ids": "plug-black|tail-black",
+     "vec": [
+      0,
+      0,
+      30
+     ],
+     "scene": 2
+    },
+    {
+     "ids": "plug-red|tail-red",
+     "vec": [
+      0,
+      0,
+      30
+     ],
+     "delay": 0.5,
+     "scene": 2
+    }
    ]
   },
   {
@@ -4154,7 +4439,7 @@
    "stage": "svg",
    "svg": "driver-terminals",
    "list": [
-    "Disconnect the clip leads from Step 5.1.",
+    "Take off the clip leads from Step 5.2.",
     "P3 and P5 together into one twin ferrule, crimped, into <b>HVIN 8-60V</b>.",
     "G1 and G3 together into one twin ferrule into <b>HVIN GND</b>.",
     "Tug-test both. Tighten the screw on the ferrule's barrel, not on the insulation.",
@@ -4476,7 +4761,7 @@
      "t": "Fan fallback only (Step 2.4): fan + to Buck A OUT+, fan − to Buck A OUT− (<a href=\"docs/components/fan.md#fallback-solder-to-buck-a\">fan.md</a>).",
      "if": "fan=bucka"
     },
-    "A drop of hot glue or a cable tie next to each pad joint for strain relief. At most two wires per pad.",
+    "Strain relief on Buck A: a drop of hot glue or a cable tie next to each pad joint. Buck B gets its own in Step 6.5, after its last wires. At most two wires per pad.",
     "Buck A into the housing: 2 × M3×8 into the 2 M3 inserts.",
     "Buck B into the housing directly above Buck A, the same way round: 2 × M3×8 into 2 M3 inserts. Keep it away from the motor leads.",
     "<b>Nothing on Buck B's output.</b> S11 joins Buck B IN+ later, in Step 6.3."
@@ -4700,8 +4985,8 @@
     "Measure Buck A's output (at Buck B's IN pads)."
    ],
    "gate": {
-    "text": "24.0 V.",
-    "fail": "Switch off and go back to <a href=\"#step-51-set-buck-a-to-240-v-on-the-bench\">Step 5.1</a>."
+    "text": "23.5–24.0 V, never above 24.0 V.",
+    "fail": "Turn Buck A's trim pot where it is until it reads 24.0 V. Only Buck B hangs on its output so far, plus the fan if you soldered it there."
    },
    "refs": [
     [
@@ -4903,11 +5188,11 @@
    ],
    "list": [
     "Multimeter on Buck B's OUT+ and OUT−; its output pads stay empty.",
-    "Turn Buck B's trim pot until the meter reads <b>5.0 V</b>. With a fixed-output Pololu #5267 there is nothing to trim: just measure.",
-    "Switch OFF and unplug the XT60."
+    "Turn Buck B's trim pot until the meter reads <b>5.0 V</b>.",
+    "Switch OFF, unplug the XT60, and wait until the driver's <b>HV</b> LED is dark."
    ],
    "gate": {
-    "text": "Buck B reads 5.0 V with no load."
+    "text": "Buck B reads 4.9–5.1 V with no load."
    },
    "refs": [
     [
@@ -5340,11 +5625,11 @@
    "list": [
     "Click the 12 pre-crimped 26 AWG leads into the 12-way housing, position 1 at the DIAG1 end. The lead in position <i>n</i> is S<i>n</i>. Mark the position-1 end.",
     "If colours repeat, label every lead with its S-number at both ends.",
-    "Crimp female Dupont contacts on S1–S10 and S12. Insert them into housings A, B and C in the order on the card. Housing A takes driver pins 3–8 in reverse. Mark each housing's position-1 end.",
-    "Trim S11 to about 150 mm and leave it bare for soldering."
+    "Crimp female Dupont contacts on S1–S10 and S12. Leave housings A, B and C off: they don't fit through the groove to the display.",
+    "Leave S11 long and bare. You trim it in <a href=\"#step-63-fit-the-harness\">Step 6.3</a>."
    ],
    "gate": {
-    "text": "Beep every 12-way position to its Dupont cavity, per the card or the <a href=\"docs/wiring/logic-harness.md#pin-table\">pin table</a>, and check that no two neighbouring positions are shorted at either end."
+    "text": "Beep every 12-way position to the contact on its lead, per the card or the <a href=\"docs/wiring/logic-harness.md#pin-table\">pin table</a>, and check that no two neighbouring positions are shorted."
    },
    "refs": [
     [
@@ -5465,7 +5750,9 @@
    "svg": "build-esp-header",
    "list": [
     "Driver end into the driver's 12-pin connector, position 1 at DIAG1.",
-    "Solder <b>S11 to Buck B IN+</b>, never to the ESP or to the 36 V net.",
+    "Lead S11 to Buck B, trim it and solder it to <b>Buck B IN+</b>, never to the ESP or to the 36 V net.",
+    "Lead the other wires through the notch at the top of the backplane and the groove in Frame-Top's top face, out at the front.",
+    "Push the contacts into housings A, B and C in the order on the card from <a href=\"#step-62-build-the-logic-harness-on-the-bench\">Step 6.2</a>. Housing A takes driver pins 3–8 in reverse. Mark each housing's position-1 end.",
     "Pass housings A, B and C through the control-panel mount, in from the back and out at the front, <b>before</b> you plug them into the ESP. The board goes into the mount last (<a href=\"#step-67-mount-the-display\">Step 6.7</a>).",
     "Housing A onto top positions 1–6, housing B onto bottom 1–2.",
     "Housing C <b>last</b>, onto bottom 8–10. Check that it sits on 3V3 · GND · GND.",
@@ -5515,6 +5802,29 @@
      "view": {
       "az": -78,
       "el": 48
+     }
+    },
+    {
+     "label": "To the display",
+     "expect": "notch and groove",
+     "stage": "3d",
+     "bench": [
+      "frame-top",
+      "frame-top-new",
+      "backplane",
+      "lettering",
+      "driver-housing",
+      "tmc",
+      "buck-a",
+      "buck-b",
+      "route-display"
+     ],
+     "focus": [
+      "route-display"
+     ],
+     "view": {
+      "az": -24,
+      "el": 52
      }
     },
     {
@@ -5588,7 +5898,7 @@
       -40,
       90
      ],
-     "scene": 3
+     "scene": 4
     },
     {
      "part": "esp-pins",
@@ -5602,7 +5912,7 @@
       110,
       50
      ],
-     "scene": 3
+     "scene": 4
     }
    ],
    "movers": [
@@ -5622,7 +5932,7 @@
       0,
       24
      ],
-     "scene": 3
+     "scene": 4
     },
     {
      "ids": "harness-b",
@@ -5632,7 +5942,7 @@
       24
      ],
      "delay": 0.5,
-     "scene": 3
+     "scene": 4
     },
     {
      "ids": "harness-c",
@@ -5642,7 +5952,7 @@
       24
      ],
      "delay": 1.0,
-     "scene": 3
+     "scene": 4
     },
     {
      "ids": "harness-out",
@@ -5651,7 +5961,7 @@
       60,
       -60
      ],
-     "scene": 2
+     "scene": 3
     }
    ]
   },
@@ -5714,10 +6024,6 @@
    ],
    "scenes": [
     {
-     "label": "Wiring map",
-     "expect": ""
-    },
-    {
      "expect": "",
      "stage": "3d",
      "label": "Fan plug",
@@ -5726,6 +6032,13 @@
       "tmc-mode",
       "tmc-cfg",
       "tmc-fan",
+      "hv-plus",
+      "hv-minus",
+      "motor-m1",
+      "motor-m2",
+      "motor-m3",
+      "motor-m4",
+      "harness-driver",
       "fan-bench",
       "fan-buck-used",
       "fan-buck-t",
@@ -5739,6 +6052,36 @@
       "az": -66,
       "el": 50
      }
+    },
+    {
+     "label": "In the driver housing",
+     "expect": "",
+     "stage": "3d",
+     "bench": [
+      "driver-housing",
+      "tmc",
+      "buck-a",
+      "buck-b",
+      "fan",
+      "fanplug-in",
+      "fanplug-in-red",
+      "fanplug-in-black",
+      "fansolder-in-red",
+      "fansolder-in-black"
+     ],
+     "view": {
+      "az": 62,
+      "el": 24
+     },
+     "focus": [
+      "tmc",
+      "fan",
+      "buck-a"
+     ]
+    },
+    {
+     "label": "Wiring map",
+     "expect": ""
     }
    ],
    "callouts": [
@@ -5755,7 +6098,7 @@
       -60
      ],
      "if": "fan=header",
-     "scene": 1
+     "scene": 0
     },
     {
      "part": "fan-buck-used",
@@ -5770,6 +6113,65 @@
       -50
      ],
      "if": "fan=bucka",
+     "scene": 0
+    },
+    {
+     "part": "fanplug-in-red",
+     "at": [
+      -25.9,
+      84.0,
+      -46.4
+     ],
+     "text": "+ toward the LEDs",
+     "off": [
+      110,
+      -20
+     ],
+     "scene": 1,
+     "if": "fan=header"
+    },
+    {
+     "part": "fansolder-in-red",
+     "at": [
+      -19.8,
+      71.0,
+      21.0
+     ],
+     "text": "OUT+",
+     "off": [
+      100,
+      -30
+     ],
+     "scene": 1,
+     "if": "fan=bucka"
+    },
+    {
+     "part": "fansolder-in-black",
+     "at": [
+      -19.8,
+      71.0,
+      4.5
+     ],
+     "text": "OUT−",
+     "off": [
+      110,
+      20
+     ],
+     "scene": 1,
+     "if": "fan=bucka"
+    },
+    {
+     "part": "fan",
+     "at": [
+      10.0,
+      105.0,
+      -76.0
+     ],
+     "text": "Fan",
+     "off": [
+      -90,
+      40
+     ],
      "scene": 1
     }
    ],
@@ -5780,6 +6182,15 @@
       0,
       0,
       22
+     ],
+     "scene": 0
+    },
+    {
+     "ids": "fanplug-in|fanplug-in-red|fanplug-in-black",
+     "vec": [
+      0,
+      24,
+      0
      ],
      "scene": 1
     }
@@ -5850,10 +6261,7 @@
      ]
     ]
    },
-   "text": [
-    "Pass P9 and G7 (both 24 AWG) through the control-panel mount too, then plug them in.",
-    "Strain-relieve both pad joints. VBAT stays empty."
-   ],
+   "text": [],
    "md": [
     "**Build map at the end of Phase 6 (complete):**",
     "```mermaid\nflowchart TB\n  XT[\"XT60 panel\"] -->|\"P1\"| SW[\"ON/OFF\"]\n  SW -->|\"P2\"| ES[\"E-stop NC\"]\n  ES -->|\"P3\"| HV[\"TMC HVIN\"]\n  XT -->|\"G1\"| HV\n  HV -->|\"P5 · G3\"| BA[\"Buck A<br/>24.0 V ✓\"]\n  BA -->|\"P8 · G6\"| BB[\"Buck B<br/>5.0 V ✓\"]\n  BB -->|\"S11\"| TL[\"TMC 12-pin\"]\n  TL -->|\"S1–S10 · S12\"| ESP[\"ESP32-C6\"]\n  BB -->|\"P9 · G7\"| ESP\n  FAN[\"Fan\"] -->|\"plug\"| FH[\"TMC FAN header\"]\n  MOT[\"Motor\"] -->|\"M1–M4\"| TM[\"TMC MOTOR\"]\n\n  classDef done fill:#d3f9d8,stroke:#2f9e44,color:#0b3d17\n  classDef new fill:#ffe8cc,stroke:#e8590c,stroke-width:3px,color:#5c2400\n  classDef todo fill:#f8f9fa,stroke:#adb5bd,stroke-dasharray:4 3,color:#868e96\n  class XT,SW,ES,HV,BA,BB done\n  class TL,ESP,FAN,FH,MOT,TM new\n  linkStyle 0,1,2,3,4,5 stroke:#2f9e44,stroke-width:2px\n  linkStyle 6,7,8,9,10 stroke:#e8590c,stroke-width:3px\n```"
@@ -5878,90 +6286,370 @@
    ],
    "scenes": [
     {
-     "label": "Wiring map",
-     "expect": ""
-    },
-    {
+     "label": "Through the mount",
      "expect": "",
      "stage": "3d",
-     "label": "Buck B to the ESP",
      "bench": [
-      "esp-buck",
-      "esp-bench",
-      "esp-pins",
-      "harness-a",
-      "harness-b",
-      "harness-c",
-      "esp-p9",
-      "esp-g7"
+      "display-mount",
+      "esp-out",
+      "harness-out",
+      "p9-out",
+      "g7-out"
      ],
      "view": {
-      "az": -72,
-      "el": 52
+      "az": -10,
+      "el": 14
      }
+    },
+    {
+     "label": "Buck B to the ESP",
+     "expect": "",
+     "stage": "3d",
+     "bench": [
+      "tmc-bench",
+      "tmc-mode",
+      "tmc-cfg",
+      "tmc-fan",
+      "fan-bench",
+      "fanplug",
+      "fanplug-red",
+      "fanplug-black",
+      "fan-buck",
+      "fansolder-red",
+      "fansolder-black",
+      "ckt-housing-driver",
+      "ckt-housing-a",
+      "ckt-housing-b",
+      "ckt-housing-c",
+      "ckt-s1",
+      "ckt-s2",
+      "ckt-s3",
+      "ckt-s4",
+      "ckt-s5",
+      "ckt-s6",
+      "ckt-s7",
+      "ckt-s8",
+      "ckt-s9",
+      "ckt-s10",
+      "ckt-s11",
+      "ckt-s12",
+      "ckt-ties",
+      "ckt-p9",
+      "ckt-p9-end",
+      "ckt-g7",
+      "ckt-g7-end",
+      "ckt-buck-b",
+      "ckt-esp",
+      "ckt-p5",
+      "ckt-g3",
+      "ckt-p8",
+      "ckt-g6"
+     ],
+     "focus": [
+      "ckt-buck-b",
+      "ckt-esp",
+      "ckt-p9",
+      "ckt-p9-end",
+      "ckt-g7",
+      "ckt-g7-end"
+     ],
+     "view": {
+      "az": -100,
+      "el": 50
+     }
+    },
+    {
+     "label": "Everything connected",
+     "expect": "",
+     "stage": "3d",
+     "bench": [
+      "tmc-bench",
+      "tmc-mode",
+      "tmc-cfg",
+      "tmc-fan",
+      "motor-m1",
+      "motor-m2",
+      "motor-m3",
+      "motor-m4",
+      "fan-bench",
+      "fanplug",
+      "fanplug-red",
+      "fanplug-black",
+      "fan-buck",
+      "fansolder-red",
+      "fansolder-black",
+      "ckt-housing-driver",
+      "ckt-housing-a",
+      "ckt-housing-b",
+      "ckt-housing-c",
+      "ckt-s1",
+      "ckt-s2",
+      "ckt-s3",
+      "ckt-s4",
+      "ckt-s5",
+      "ckt-s6",
+      "ckt-s7",
+      "ckt-s8",
+      "ckt-s9",
+      "ckt-s10",
+      "ckt-s11",
+      "ckt-s12",
+      "ckt-ties",
+      "ckt-p9",
+      "ckt-p9-end",
+      "ckt-g7",
+      "ckt-g7-end",
+      "ckt-buck-b",
+      "ckt-esp",
+      "ckt-xt60",
+      "ckt-switch",
+      "ckt-estop",
+      "ckt-g1",
+      "ckt-p1",
+      "ckt-p2",
+      "ckt-p3",
+      "ckt-p5",
+      "ckt-g3",
+      "ckt-p8",
+      "ckt-g6"
+     ],
+     "view": {
+      "az": -84,
+      "el": 58
+     }
+    },
+    {
+     "label": "Wiring map",
+     "expect": ""
     }
    ],
    "callouts": [
     {
-     "part": "esp-p9",
+     "part": "p9-out",
      "at": [
-      -8.92,
-      9.65,
-      19.9
+      4.0,
+      -34.0,
+      31.0
+     ],
+     "text": "P9 and G7",
+     "off": [
+      110,
+      -50
+     ],
+     "scene": 0,
+     "atIf": {
+      "screw=300": [
+       4,
+       -34,
+       81
+      ]
+     }
+    },
+    {
+     "part": "ckt-p9",
+     "at": [
+      165.08,
+      -10.35,
+      22.95
      ],
      "text": "VBUS",
      "off": [
-      60,
-      -80
+      -110,
+      -30
      ],
      "scene": 1
     },
     {
-     "part": "esp-g7",
+     "part": "ckt-g7",
      "at": [
-      -8.92,
-      7.11,
-      19.9
+      165.08,
+      -12.89,
+      22.95
      ],
      "text": "GND",
      "off": [
-      110,
+      -110,
+      20
+     ],
+     "scene": 1
+    },
+    {
+     "part": "ckt-p9",
+     "at": [
+      192.8,
+      48.8,
+      3.0
+     ],
+     "text": "OUT+",
+     "off": [
+      60,
       -50
      ],
      "scene": 1
     },
     {
-     "part": "esp-p9",
+     "part": "ckt-g7",
      "at": [
-      -51.2,
-      10.8,
-      2
+      192.8,
+      32.2,
+      3.0
      ],
-     "text": "OUT+",
+     "text": "OUT−",
      "off": [
-      -30,
-      -70
+      70,
+      0
      ],
      "scene": 1
     },
     {
-     "part": "esp-g7",
+     "part": "ckt-esp",
      "at": [
-      -51.2,
-      -5.8,
-      2
+      182.87,
+      -10.35,
+      15.25
      ],
-     "text": "OUT−",
+     "text": "VBAT: leave empty",
      "off": [
-      -20,
-      70
+      80,
+      40
      ],
      "scene": 1
+    },
+    {
+     "part": "ckt-xt60",
+     "at": [
+      34.0,
+      122.0,
+      22.0
+     ],
+     "text": "XT60",
+     "off": [
+      -30,
+      -25
+     ],
+     "scene": 2
+    },
+    {
+     "part": "ckt-switch",
+     "at": [
+      82.0,
+      134.0,
+      16.0
+     ],
+     "text": "ON/OFF",
+     "off": [
+      -25,
+      -35
+     ],
+     "scene": 2
+    },
+    {
+     "part": "ckt-estop",
+     "at": [
+      124.0,
+      140.0,
+      29.0
+     ],
+     "text": "E-stop",
+     "off": [
+      35,
+      -20
+     ],
+     "scene": 2
+    },
+    {
+     "part": "tmc-bench",
+     "at": [
+      0.0,
+      8.0,
+      0.0
+     ],
+     "text": "Driver",
+     "off": [
+      -35,
+      25
+     ],
+     "scene": 2
+    },
+    {
+     "part": "fan-buck",
+     "at": [
+      103.0,
+      54.0,
+      6.0
+     ],
+     "text": "Buck A",
+     "off": [
+      20,
+      -30
+     ],
+     "scene": 2
+    },
+    {
+     "part": "ckt-buck-b",
+     "at": [
+      173.0,
+      50.0,
+      6.0
+     ],
+     "text": "Buck B",
+     "off": [
+      35,
+      -30
+     ],
+     "scene": 2
+    },
+    {
+     "part": "ckt-esp",
+     "at": [
+      186.0,
+      -30.0,
+      2.95
+     ],
+     "text": "ESP",
+     "off": [
+      35,
+      15
+     ],
+     "scene": 2
+    },
+    {
+     "part": "fan-bench",
+     "at": [
+      118.0,
+      -34.0,
+      18.0
+     ],
+     "text": "Fan",
+     "off": [
+      10,
+      35
+     ],
+     "scene": 2
     }
    ],
    "movers": [
     {
-     "ids": "esp-g7",
+     "ids": "g7-out",
+     "vec": [
+      0,
+      60,
+      -60
+     ],
+     "scene": 0
+    },
+    {
+     "ids": "p9-out",
+     "vec": [
+      0,
+      60,
+      -60
+     ],
+     "delay": 0.5,
+     "scene": 0
+    },
+    {
+     "ids": "ckt-g7|ckt-g7-end",
      "vec": [
       0,
       0,
@@ -5970,7 +6658,7 @@
      "scene": 1
     },
     {
-     "ids": "esp-p9",
+     "ids": "ckt-p9|ckt-p9-end",
      "vec": [
       0,
       0,
@@ -5979,12 +6667,18 @@
      "delay": 0.5,
      "scene": 1
     }
+   ],
+   "list": [
+    "Solder P9 and G7 (both 24 AWG) to Buck B's output pads.",
+    "Lead them the same way as the harness: notch, groove, then through the control-panel mount.",
+    "Crimp a female Dupont contact on each, fit the single housings and plug them in as in the table. VBAT stays empty.",
+    "Strain relief on all of Buck B's pad joints, S11 included: a drop of hot glue or a cable tie next to each."
    ]
   },
   {
    "num": "6.6",
    "state": "unplugged",
-   "stage": "card",
+   "stage": "3d",
    "gate": {
     "title": "Gate, Phase 6",
     "text": "All eleven checks pass.",
@@ -6001,7 +6695,7 @@
       "HVIN 8-60V to GND (36 V net)",
       "Ω",
       "no dead short (may climb)",
-      "5.2–5.3"
+      "5.1, 5.3"
      ],
      [
       "2",
@@ -6035,7 +6729,7 @@
       "6",
       "Neighbouring positions, both ends",
       "beep",
-      "silent",
+      "silent, except the two grounds in housing C (positions 2 and 3)",
       "6.2"
      ],
      [
@@ -6095,182 +6789,1384 @@
     {
      "k": "note",
      "t": "Meter: <b>Ω</b> for checks 1–4, <b>•)))</b> for checks 5–8."
+    },
+    {
+     "k": "note",
+     "title": "Drawing",
+     "t": "<b>not 0</b> on the meter stands for any reading that is not a short.",
+     "on": "web"
     }
    ],
    "scenes": [
     {
-     "label": "The checks",
-     "expect": ""
-    },
-    {
-     "label": "Meter for checks 1–4",
-     "expect": "Ω",
-     "stage": "3d",
+     "label": "HVIN 8-60V to GND",
+     "expect": "no dead short",
      "bench": [
+      "tmc-bench",
+      "tmc-mode",
+      "tmc-cfg",
+      "tmc-fan",
+      "motor-m1",
+      "motor-m2",
+      "motor-m3",
+      "motor-m4",
+      "fan-bench",
+      "fanplug",
+      "fanplug-red",
+      "fanplug-black",
+      "fan-buck",
+      "fansolder-red",
+      "fansolder-black",
+      "ckt-housing-driver",
+      "ckt-housing-a",
+      "ckt-housing-b",
+      "ckt-housing-c",
+      "ckt-s1",
+      "ckt-s2",
+      "ckt-s3",
+      "ckt-s4",
+      "ckt-s5",
+      "ckt-s6",
+      "ckt-s7",
+      "ckt-s8",
+      "ckt-s9",
+      "ckt-s10",
+      "ckt-s11",
+      "ckt-s12",
+      "ckt-ties",
+      "ckt-p9",
+      "ckt-p9-end",
+      "ckt-g7",
+      "ckt-g7-end",
+      "ckt-buck-b",
+      "ckt-esp",
+      "ckt-xt60",
+      "ckt-switch",
+      "ckt-estop",
+      "ckt-g1",
+      "ckt-p1",
+      "ckt-p2",
+      "ckt-p3",
+      "ckt-p5",
+      "ckt-g3",
+      "ckt-p8",
+      "ckt-g6",
+      "check1-mark",
       "meter",
       "knob-ohm",
       "mark-ohm",
-      "lcd-ohm-open",
+      "lcd-ohm-ok",
       "plug-red",
       "plug-black",
-      "tail-red",
-      "tail-black"
+      "check1-r",
+      "check1-b"
+     ],
+     "focus": [
+      "tmc-bench",
+      "meter"
      ],
      "view": {
-      "az": -84,
-      "el": 64
-     },
-     "focus": [
-      "meter"
-     ]
+      "az": -80,
+      "el": 56
+     }
     },
     {
-     "label": "Meter for checks 5–8",
-     "expect": "•))) continuity",
-     "stage": "3d",
+     "label": "Buck B IN+ to GND",
+     "expect": "no dead short",
      "bench": [
+      "tmc-bench",
+      "tmc-mode",
+      "tmc-cfg",
+      "tmc-fan",
+      "fan-bench",
+      "fanplug",
+      "fanplug-red",
+      "fanplug-black",
+      "fan-buck",
+      "fansolder-red",
+      "fansolder-black",
+      "ckt-housing-driver",
+      "ckt-housing-a",
+      "ckt-housing-b",
+      "ckt-housing-c",
+      "ckt-s1",
+      "ckt-s2",
+      "ckt-s3",
+      "ckt-s4",
+      "ckt-s5",
+      "ckt-s6",
+      "ckt-s7",
+      "ckt-s8",
+      "ckt-s9",
+      "ckt-s10",
+      "ckt-s11",
+      "ckt-s12",
+      "ckt-ties",
+      "ckt-p9",
+      "ckt-p9-end",
+      "ckt-g7",
+      "ckt-g7-end",
+      "ckt-buck-b",
+      "ckt-esp",
+      "ckt-p5",
+      "ckt-g3",
+      "ckt-p8",
+      "ckt-g6",
+      "check2-mark",
+      "meter",
+      "knob-ohm",
+      "mark-ohm",
+      "lcd-ohm-ok",
+      "plug-red",
+      "plug-black",
+      "check2-r",
+      "check2-b"
+     ],
+     "focus": [
+      "ckt-buck-b",
+      "meter"
+     ],
+     "view": {
+      "az": -80,
+      "el": 56
+     }
+    },
+    {
+     "label": "ESP VBUS to GND",
+     "expect": "no dead short",
+     "bench": [
+      "tmc-bench",
+      "tmc-mode",
+      "tmc-cfg",
+      "tmc-fan",
+      "fan-bench",
+      "fanplug",
+      "fanplug-red",
+      "fanplug-black",
+      "fan-buck",
+      "fansolder-red",
+      "fansolder-black",
+      "ckt-housing-driver",
+      "ckt-housing-a",
+      "ckt-housing-b",
+      "ckt-housing-c",
+      "ckt-s1",
+      "ckt-s2",
+      "ckt-s3",
+      "ckt-s4",
+      "ckt-s5",
+      "ckt-s6",
+      "ckt-s7",
+      "ckt-s8",
+      "ckt-s9",
+      "ckt-s10",
+      "ckt-s11",
+      "ckt-s12",
+      "ckt-ties",
+      "ckt-p9",
+      "ckt-p9-end",
+      "ckt-g7",
+      "ckt-g7-end",
+      "ckt-buck-b",
+      "ckt-esp",
+      "ckt-p5",
+      "ckt-g3",
+      "ckt-p8",
+      "ckt-g6",
+      "meter",
+      "knob-ohm",
+      "mark-ohm",
+      "lcd-ohm-ok",
+      "plug-red",
+      "plug-black",
+      "check3-r",
+      "check3-b"
+     ],
+     "focus": [
+      "ckt-esp",
+      "meter"
+     ],
+     "view": {
+      "az": -80,
+      "el": 52
+     }
+    },
+    {
+     "label": "3V3 to GND at housing C",
+     "expect": "no short",
+     "bench": [
+      "tmc-bench",
+      "tmc-mode",
+      "tmc-cfg",
+      "tmc-fan",
+      "fan-bench",
+      "fanplug",
+      "fanplug-red",
+      "fanplug-black",
+      "fan-buck",
+      "fansolder-red",
+      "fansolder-black",
+      "ckt-housing-driver",
+      "ckt-housing-a",
+      "ckt-housing-b",
+      "ckt-housing-c",
+      "ckt-s1",
+      "ckt-s2",
+      "ckt-s3",
+      "ckt-s4",
+      "ckt-s5",
+      "ckt-s6",
+      "ckt-s7",
+      "ckt-s8",
+      "ckt-s9",
+      "ckt-s10",
+      "ckt-s11",
+      "ckt-s12",
+      "ckt-ties",
+      "ckt-p9",
+      "ckt-p9-end",
+      "ckt-g7",
+      "ckt-g7-end",
+      "ckt-buck-b",
+      "ckt-esp",
+      "ckt-p5",
+      "ckt-g3",
+      "ckt-p8",
+      "ckt-g6",
+      "meter",
+      "knob-ohm",
+      "mark-ohm",
+      "lcd-ohm-ok",
+      "plug-red",
+      "plug-black",
+      "check4-r",
+      "check4-b"
+     ],
+     "focus": [
+      "ckt-esp",
+      "meter"
+     ],
+     "view": {
+      "az": -66,
+      "el": 50
+     }
+    },
+    {
+     "label": "Each harness lead",
+     "expect": "beep",
+     "bench": [
+      "tmc-bench",
+      "tmc-mode",
+      "tmc-cfg",
+      "tmc-fan",
+      "motor-m1",
+      "motor-m2",
+      "motor-m3",
+      "motor-m4",
+      "fan-bench",
+      "fanplug",
+      "fanplug-red",
+      "fanplug-black",
+      "fan-buck",
+      "fansolder-red",
+      "fansolder-black",
+      "ckt-housing-driver",
+      "ckt-housing-a",
+      "ckt-housing-b",
+      "ckt-housing-c",
+      "ckt-s1",
+      "ckt-s2",
+      "ckt-s3",
+      "ckt-s4",
+      "ckt-s5",
+      "ckt-s6",
+      "ckt-s7",
+      "ckt-s8",
+      "ckt-s9",
+      "ckt-s10",
+      "ckt-s11",
+      "ckt-s12",
+      "ckt-ties",
+      "ckt-p9",
+      "ckt-p9-end",
+      "ckt-g7",
+      "ckt-g7-end",
+      "ckt-buck-b",
+      "ckt-esp",
+      "ckt-xt60",
+      "ckt-switch",
+      "ckt-estop",
+      "ckt-g1",
+      "ckt-p1",
+      "ckt-p2",
+      "ckt-p3",
+      "ckt-p5",
+      "ckt-g3",
+      "ckt-p8",
+      "ckt-g6",
+      "meter",
+      "knob-beep",
+      "mark-beep",
+      "lcd-beep-on",
+      "plug-red",
+      "plug-black",
+      "check5-r",
+      "check5-b"
+     ],
+     "focus": [
+      "tmc-bench",
+      "ckt-esp",
+      "meter"
+     ],
+     "view": {
+      "az": -80,
+      "el": 52
+     }
+    },
+    {
+     "label": "Neighbouring positions",
+     "expect": "silent, except C's two grounds",
+     "bench": [
+      "tmc-bench",
+      "tmc-mode",
+      "tmc-cfg",
+      "tmc-fan",
+      "fan-bench",
+      "fanplug",
+      "fanplug-red",
+      "fanplug-black",
+      "fan-buck",
+      "fansolder-red",
+      "fansolder-black",
+      "ckt-housing-driver",
+      "ckt-housing-a",
+      "ckt-housing-b",
+      "ckt-housing-c",
+      "ckt-s1",
+      "ckt-s2",
+      "ckt-s3",
+      "ckt-s4",
+      "ckt-s5",
+      "ckt-s6",
+      "ckt-s7",
+      "ckt-s8",
+      "ckt-s9",
+      "ckt-s10",
+      "ckt-s11",
+      "ckt-s12",
+      "ckt-ties",
+      "ckt-p9",
+      "ckt-p9-end",
+      "ckt-g7",
+      "ckt-g7-end",
+      "ckt-buck-b",
+      "ckt-esp",
+      "ckt-p5",
+      "ckt-g3",
+      "ckt-p8",
+      "ckt-g6",
       "meter",
       "knob-beep",
       "mark-beep",
       "lcd-beep-open",
       "plug-red",
       "plug-black",
-      "tail-red",
-      "tail-black"
+      "check6-r",
+      "check6-b"
+     ],
+     "focus": [
+      "ckt-esp",
+      "meter"
      ],
      "view": {
       "az": -84,
-      "el": 64
-     },
+      "el": 48
+     }
+    },
+    {
+     "label": "S11",
+     "expect": "beep",
+     "bench": [
+      "tmc-bench",
+      "tmc-mode",
+      "tmc-cfg",
+      "tmc-fan",
+      "motor-m1",
+      "motor-m2",
+      "motor-m3",
+      "motor-m4",
+      "fan-bench",
+      "fanplug",
+      "fanplug-red",
+      "fanplug-black",
+      "fan-buck",
+      "fansolder-red",
+      "fansolder-black",
+      "ckt-housing-driver",
+      "ckt-housing-a",
+      "ckt-housing-b",
+      "ckt-housing-c",
+      "ckt-s1",
+      "ckt-s2",
+      "ckt-s3",
+      "ckt-s4",
+      "ckt-s5",
+      "ckt-s6",
+      "ckt-s7",
+      "ckt-s8",
+      "ckt-s9",
+      "ckt-s10",
+      "ckt-s11",
+      "ckt-s12",
+      "ckt-ties",
+      "ckt-p9",
+      "ckt-p9-end",
+      "ckt-g7",
+      "ckt-g7-end",
+      "ckt-buck-b",
+      "ckt-esp",
+      "ckt-xt60",
+      "ckt-switch",
+      "ckt-estop",
+      "ckt-g1",
+      "ckt-p1",
+      "ckt-p2",
+      "ckt-p3",
+      "ckt-p5",
+      "ckt-g3",
+      "ckt-p8",
+      "ckt-g6",
+      "check7-mark",
+      "meter",
+      "knob-beep",
+      "mark-beep",
+      "lcd-beep-on",
+      "plug-red",
+      "plug-black",
+      "check7-r",
+      "check7-b"
+     ],
      "focus": [
+      "tmc-bench",
+      "ckt-buck-b",
       "meter"
-     ]
+     ],
+     "view": {
+      "az": -80,
+      "el": 56
+     }
+    },
+    {
+     "label": "Ground path",
+     "expect": "beep",
+     "bench": [
+      "tmc-bench",
+      "tmc-mode",
+      "tmc-cfg",
+      "tmc-fan",
+      "motor-m1",
+      "motor-m2",
+      "motor-m3",
+      "motor-m4",
+      "fan-bench",
+      "fanplug",
+      "fanplug-red",
+      "fanplug-black",
+      "fan-buck",
+      "fansolder-red",
+      "fansolder-black",
+      "ckt-housing-driver",
+      "ckt-housing-a",
+      "ckt-housing-b",
+      "ckt-housing-c",
+      "ckt-s1",
+      "ckt-s2",
+      "ckt-s3",
+      "ckt-s4",
+      "ckt-s5",
+      "ckt-s6",
+      "ckt-s7",
+      "ckt-s8",
+      "ckt-s9",
+      "ckt-s10",
+      "ckt-s11",
+      "ckt-s12",
+      "ckt-ties",
+      "ckt-p9",
+      "ckt-p9-end",
+      "ckt-g7",
+      "ckt-g7-end",
+      "ckt-buck-b",
+      "ckt-esp",
+      "ckt-xt60",
+      "ckt-switch",
+      "ckt-estop",
+      "ckt-g1",
+      "ckt-p1",
+      "ckt-p2",
+      "ckt-p3",
+      "ckt-p5",
+      "ckt-g3",
+      "ckt-p8",
+      "ckt-g6",
+      "check8-mark",
+      "meter",
+      "knob-beep",
+      "mark-beep",
+      "lcd-beep-on",
+      "plug-red",
+      "plug-black",
+      "check8-r",
+      "check8-b"
+     ],
+     "focus": [
+      "ckt-xt60",
+      "tmc-bench",
+      "ckt-esp",
+      "meter"
+     ],
+     "view": {
+      "az": -84,
+      "el": 60
+     }
+    },
+    {
+     "label": "Bottom positions 3 and 11",
+     "expect": "empty",
+     "bench": [
+      "tmc-bench",
+      "tmc-mode",
+      "tmc-cfg",
+      "tmc-fan",
+      "fan-bench",
+      "fanplug",
+      "fanplug-red",
+      "fanplug-black",
+      "fan-buck",
+      "fansolder-red",
+      "fansolder-black",
+      "ckt-housing-driver",
+      "ckt-housing-a",
+      "ckt-housing-b",
+      "ckt-housing-c",
+      "ckt-s1",
+      "ckt-s2",
+      "ckt-s3",
+      "ckt-s4",
+      "ckt-s5",
+      "ckt-s6",
+      "ckt-s7",
+      "ckt-s8",
+      "ckt-s9",
+      "ckt-s10",
+      "ckt-s11",
+      "ckt-s12",
+      "ckt-ties",
+      "ckt-p9",
+      "ckt-p9-end",
+      "ckt-g7",
+      "ckt-g7-end",
+      "ckt-buck-b",
+      "ckt-esp",
+      "ckt-p5",
+      "ckt-g3",
+      "ckt-p8",
+      "ckt-g6",
+      "check9-mark"
+     ],
+     "focus": [
+      "ckt-esp"
+     ],
+     "view": {
+      "az": -30,
+      "el": 42
+     }
+    },
+    {
+     "label": "MODE and CFG headers",
+     "expect": "no caps",
+     "bench": [
+      "tmc-bench",
+      "tmc-mode",
+      "tmc-cfg",
+      "tmc-fan",
+      "motor-m1",
+      "motor-m2",
+      "motor-m3",
+      "motor-m4",
+      "fan-bench",
+      "fanplug",
+      "fanplug-red",
+      "fanplug-black",
+      "fan-buck",
+      "fansolder-red",
+      "fansolder-black",
+      "ckt-housing-driver",
+      "ckt-housing-a",
+      "ckt-housing-b",
+      "ckt-housing-c",
+      "ckt-s1",
+      "ckt-s2",
+      "ckt-s3",
+      "ckt-s4",
+      "ckt-s5",
+      "ckt-s6",
+      "ckt-s7",
+      "ckt-s8",
+      "ckt-s9",
+      "ckt-s10",
+      "ckt-s11",
+      "ckt-s12",
+      "ckt-ties",
+      "ckt-p9",
+      "ckt-p9-end",
+      "ckt-g7",
+      "ckt-g7-end",
+      "ckt-buck-b",
+      "ckt-esp",
+      "ckt-xt60",
+      "ckt-switch",
+      "ckt-estop",
+      "ckt-g1",
+      "ckt-p1",
+      "ckt-p2",
+      "ckt-p3",
+      "ckt-p5",
+      "ckt-g3",
+      "ckt-p8",
+      "ckt-g6",
+      "mark-mode",
+      "mark-cfg"
+     ],
+     "focus": [
+      "tmc-bench"
+     ],
+     "view": {
+      "az": -84,
+      "el": 56
+     }
+    },
+    {
+     "label": "Every ferrule and pad joint",
+     "expect": "holds",
+     "bench": [
+      "tmc-bench",
+      "tmc-mode",
+      "tmc-cfg",
+      "tmc-fan",
+      "motor-m1",
+      "motor-m2",
+      "motor-m3",
+      "motor-m4",
+      "fan-bench",
+      "fanplug",
+      "fanplug-red",
+      "fanplug-black",
+      "fan-buck",
+      "fansolder-red",
+      "fansolder-black",
+      "ckt-housing-driver",
+      "ckt-housing-a",
+      "ckt-housing-b",
+      "ckt-housing-c",
+      "ckt-s1",
+      "ckt-s2",
+      "ckt-s3",
+      "ckt-s4",
+      "ckt-s5",
+      "ckt-s6",
+      "ckt-s7",
+      "ckt-s8",
+      "ckt-s9",
+      "ckt-s10",
+      "ckt-s11",
+      "ckt-s12",
+      "ckt-ties",
+      "ckt-p9",
+      "ckt-p9-end",
+      "ckt-g7",
+      "ckt-g7-end",
+      "ckt-buck-b",
+      "ckt-esp",
+      "ckt-xt60",
+      "ckt-switch",
+      "ckt-estop",
+      "ckt-g1",
+      "ckt-p1",
+      "ckt-p2",
+      "ckt-p3",
+      "ckt-p5",
+      "ckt-g3",
+      "ckt-p8",
+      "ckt-g6",
+      "check11-pull"
+     ],
+     "focus": [
+      "tmc-bench",
+      "fan-buck",
+      "ckt-buck-b",
+      "ckt-xt60",
+      "ckt-esp"
+     ],
+     "view": {
+      "az": -84,
+      "el": 50
+     }
     }
    ],
    "callouts": [
     {
      "part": "meter",
      "at": [
-      266.8578709908894,
-      11.514669178206589,
+      261.86,
+      11.51,
       20.5
      ],
      "text": "Dial: Ω",
      "off": [
-      110,
-      -40
+      70,
+      -60
      ],
-     "scene": 1
+     "scene": 0
     },
     {
      "part": "plug-black",
      "at": [
-      236,
-      -47,
-      36
+      236.0,
+      -47.0,
+      36.0
      ],
      "text": "Black lead: COM",
      "off": [
-      -190,
-      40
+      -60,
+      70
      ],
-     "scene": 1
+     "scene": 0
     },
     {
      "part": "plug-red",
      "at": [
-      258,
-      -47,
-      36
+      258.0,
+      -47.0,
+      36.0
      ],
      "text": "Red lead: VΩ",
      "off": [
-      130,
-      20
+      70,
+      50
+     ],
+     "scene": 0
+    },
+    {
+     "part": "meter",
+     "at": [
+      261.86,
+      11.51,
+      20.5
+     ],
+     "text": "Dial: Ω",
+     "off": [
+      70,
+      -60
      ],
      "scene": 1
     },
     {
      "part": "meter",
      "at": [
-      272.1846488408812,
-      -4.879467316903025,
+      261.86,
+      11.51,
       20.5
      ],
-     "text": "Dial: continuity",
+     "text": "Dial: Ω",
      "off": [
-      110,
-      -40
+      70,
+      -60
      ],
      "scene": 2
+    },
+    {
+     "part": "meter",
+     "at": [
+      261.86,
+      11.51,
+      20.5
+     ],
+     "text": "Dial: Ω",
+     "off": [
+      70,
+      -60
+     ],
+     "scene": 3
+    },
+    {
+     "part": "meter",
+     "at": [
+      267.18,
+      -4.88,
+      20.5
+     ],
+     "text": "Dial: •)))",
+     "off": [
+      70,
+      -60
+     ],
+     "scene": 4
     },
     {
      "part": "plug-black",
      "at": [
-      236,
-      -47,
-      36
+      236.0,
+      -47.0,
+      36.0
      ],
      "text": "Black lead: COM",
      "off": [
-      -190,
-      40
+      -60,
+      70
      ],
-     "scene": 2
+     "scene": 4
     },
     {
      "part": "plug-red",
      "at": [
-      258,
-      -47,
-      36
+      258.0,
+      -47.0,
+      36.0
      ],
      "text": "Red lead: VΩ",
      "off": [
-      130,
+      70,
+      50
+     ],
+     "scene": 4
+    },
+    {
+     "part": "meter",
+     "at": [
+      267.18,
+      -4.88,
+      20.5
+     ],
+     "text": "Dial: •)))",
+     "off": [
+      70,
+      -60
+     ],
+     "scene": 5
+    },
+    {
+     "part": "meter",
+     "at": [
+      267.18,
+      -4.88,
+      20.5
+     ],
+     "text": "Dial: •)))",
+     "off": [
+      70,
+      -60
+     ],
+     "scene": 6
+    },
+    {
+     "part": "meter",
+     "at": [
+      267.18,
+      -4.88,
+      20.5
+     ],
+     "text": "Dial: •)))",
+     "off": [
+      70,
+      -60
+     ],
+     "scene": 7
+    },
+    {
+     "part": "check1-r",
+     "at": [
+      37.23,
+      44.75,
+      18.4
+     ],
+     "text": "8-60V",
+     "off": [
+      62,
+      75
+     ],
+     "scene": 0
+    },
+    {
+     "part": "check1-b",
+     "at": [
+      32.23,
+      44.75,
+      18.4
+     ],
+     "text": "GND",
+     "off": [
+      -70,
+      -60
+     ],
+     "scene": 0
+    },
+    {
+     "part": "check2-r",
+     "at": [
+      154.2,
+      48.8,
+      3.2
+     ],
+     "text": "IN+",
+     "off": [
+      50,
+      -80
+     ],
+     "scene": 1
+    },
+    {
+     "part": "check2-b",
+     "at": [
+      154.2,
+      32.2,
+      3.2
+     ],
+     "text": "IN−",
+     "off": [
+      -70,
+      40
+     ],
+     "scene": 1
+    },
+    {
+     "part": "check3-r",
+     "at": [
+      165.08,
+      -10.35,
+      22.95
+     ],
+     "text": "VBUS",
+     "off": [
+      -70,
+      -60
+     ],
+     "scene": 2
+    },
+    {
+     "part": "check3-b",
+     "at": [
+      165.08,
+      -12.89,
+      22.95
+     ],
+     "text": "GND",
+     "off": [
+      -90,
       20
      ],
      "scene": 2
+    },
+    {
+     "part": "check4-r",
+     "at": [
+      182.87,
+      -17.97,
+      22.95
+     ],
+     "text": "3V3",
+     "off": [
+      60,
+      -60
+     ],
+     "scene": 3
+    },
+    {
+     "part": "check4-b",
+     "at": [
+      182.87,
+      -15.43,
+      22.95
+     ],
+     "text": "GND",
+     "off": [
+      60,
+      40
+     ],
+     "scene": 3
+    },
+    {
+     "part": "check5-r",
+     "at": [
+      10.5,
+      1.9,
+      10.1
+     ],
+     "text": "S1 at the driver",
+     "off": [
+      50,
+      60
+     ],
+     "scene": 4
+    },
+    {
+     "part": "check5-b",
+     "at": [
+      182.87,
+      -35.75,
+      22.95
+     ],
+     "text": "S1 at the ESP",
+     "off": [
+      -60,
+      75
+     ],
+     "scene": 4
+    },
+    {
+     "part": "check7-r",
+     "at": [
+      25.5,
+      1.9,
+      10.1
+     ],
+     "text": "S11, position 11",
+     "off": [
+      -60,
+      60
+     ],
+     "scene": 6
+    },
+    {
+     "part": "check7-b",
+     "at": [
+      154.2,
+      48.8,
+      3.2
+     ],
+     "text": "Buck B IN+",
+     "off": [
+      50,
+      -80
+     ],
+     "scene": 6
+    },
+    {
+     "part": "check8-r",
+     "at": [
+      30.4,
+      119.6,
+      19.7
+     ],
+     "text": "XT60 −",
+     "off": [
+      20,
+      -55
+     ],
+     "scene": 7
+    },
+    {
+     "part": "check8-b",
+     "at": [
+      165.08,
+      -12.89,
+      22.95
+     ],
+     "text": "ESP GND",
+     "off": [
+      20,
+      120
+     ],
+     "scene": 7
+    },
+    {
+     "part": "check6-r",
+     "at": [
+      165.08,
+      -35.75,
+      22.95
+     ],
+     "text": "Position 1",
+     "off": [
+      -60,
+      60
+     ],
+     "scene": 5
+    },
+    {
+     "part": "check6-b",
+     "at": [
+      165.08,
+      -33.21,
+      22.95
+     ],
+     "text": "Position 2",
+     "off": [
+      -90,
+      -20
+     ],
+     "scene": 5
+    },
+    {
+     "part": "check8-mark",
+     "at": [
+      32.23,
+      44.75,
+      18.0
+     ],
+     "text": "HVIN GND",
+     "off": [
+      -45,
+      -45
+     ],
+     "scene": 7
+    },
+    {
+     "part": "check8-mark",
+     "at": [
+      84.2,
+      36.2,
+      1.7
+     ],
+     "text": "Buck A IN−/OUT−",
+     "off": [
+      -20,
+      70
+     ],
+     "scene": 7
+    },
+    {
+     "part": "check8-mark",
+     "at": [
+      154.2,
+      32.2,
+      1.7
+     ],
+     "text": "Buck B IN−/OUT−",
+     "off": [
+      40,
+      -90
+     ],
+     "scene": 7
+    },
+    {
+     "part": "check9-mark",
+     "at": [
+      182.87,
+      -30.67,
+      14.95
+     ],
+     "text": "Bottom 3 (GPIO9)",
+     "off": [
+      -20,
+      80
+     ],
+     "scene": 8
+    },
+    {
+     "part": "check9-mark",
+     "at": [
+      182.87,
+      -10.35,
+      14.95
+     ],
+     "text": "Bottom 11 (VBAT)",
+     "off": [
+      70,
+      30
+     ],
+     "scene": 8
+    },
+    {
+     "part": "mark-mode",
+     "at": [
+      50.68,
+      10.0,
+      8.0
+     ],
+     "text": "MODE",
+     "off": [
+      70,
+      40
+     ],
+     "scene": 9
+    },
+    {
+     "part": "mark-cfg",
+     "at": [
+      -1.2,
+      17.0,
+      8.0
+     ],
+     "text": "CFG",
+     "off": [
+      -70,
+      30
+     ],
+     "scene": 9
     }
    ],
    "movers": [
     {
-     "ids": "plug-black|tail-black",
+     "ids": "check1-b",
      "vec": [
+      2,
       0,
+      12
+     ],
+     "scene": 0
+    },
+    {
+     "ids": "check1-r",
+     "vec": [
+      2,
       0,
-      30
+      12
+     ],
+     "delay": 0.4,
+     "scene": 0
+    },
+    {
+     "ids": "check2-b",
+     "vec": [
+      2,
+      0,
+      12
      ],
      "scene": 1
     },
     {
-     "ids": "plug-red|tail-red",
+     "ids": "check2-r",
      "vec": [
+      2,
       0,
-      0,
-      30
+      12
      ],
-     "delay": 0.5,
+     "delay": 0.4,
      "scene": 1
     },
     {
-     "ids": "plug-black|tail-black",
+     "ids": "check3-b",
      "vec": [
+      2,
       0,
-      0,
-      30
+      12
      ],
      "scene": 2
     },
     {
-     "ids": "plug-red|tail-red",
+     "ids": "check3-r",
+     "vec": [
+      2,
+      0,
+      12
+     ],
+     "delay": 0.4,
+     "scene": 2
+    },
+    {
+     "ids": "check4-b",
+     "vec": [
+      2,
+      0,
+      12
+     ],
+     "scene": 3
+    },
+    {
+     "ids": "check4-r",
+     "vec": [
+      2,
+      0,
+      12
+     ],
+     "delay": 0.4,
+     "scene": 3
+    },
+    {
+     "ids": "check5-b",
+     "vec": [
+      2,
+      0,
+      12
+     ],
+     "scene": 4
+    },
+    {
+     "ids": "check5-r",
+     "vec": [
+      2,
+      0,
+      12
+     ],
+     "delay": 0.4,
+     "scene": 4
+    },
+    {
+     "ids": "check6-b",
+     "vec": [
+      2,
+      0,
+      12
+     ],
+     "scene": 5
+    },
+    {
+     "ids": "check6-r",
+     "vec": [
+      2,
+      0,
+      12
+     ],
+     "delay": 0.4,
+     "scene": 5
+    },
+    {
+     "ids": "check7-b",
+     "vec": [
+      2,
+      0,
+      12
+     ],
+     "scene": 6
+    },
+    {
+     "ids": "check7-r",
+     "vec": [
+      2,
+      0,
+      12
+     ],
+     "delay": 0.4,
+     "scene": 6
+    },
+    {
+     "ids": "check8-b",
+     "vec": [
+      2,
+      0,
+      12
+     ],
+     "scene": 7
+    },
+    {
+     "ids": "check8-r",
+     "vec": [
+      2,
+      0,
+      12
+     ],
+     "delay": 0.4,
+     "scene": 7
+    },
+    {
+     "ids": "check11-pull",
      "vec": [
       0,
       0,
-      30
+      -6
      ],
-     "delay": 0.5,
-     "scene": 2
+     "scene": 10
     }
    ]
   },
@@ -6430,7 +8326,7 @@
      [
       "Driver <b>HV</b> LED",
       "lit",
-      "Power entry or HVIN (5.2–5.3)"
+      "Power entry or HVIN (5.1, 5.3)"
      ],
      [
       "Driver <b>24V</b> LED",
@@ -6564,7 +8460,19 @@
     ]
    ],
    "text": [
-    "WiFi is off on a new install. Settings → Config → WiFi Info → <b>WiFi On</b>; the device reboots into the <code>AutoLee-Setup</code> captive portal. The web <b>Log</b> page then shows the calibration result."
+    "Recommended for Steps 7.3 to 7.5: only the web <b>Log</b> page shows why a calibration or Auto SG failed. The touchscreen shows just <b>Retry</b>."
+   ],
+   "state": "live",
+   "list": [
+    "On the touchscreen: Settings → Config → WiFi Info → <b>WiFi On</b>. The device reboots.",
+    "On your phone or computer, join the open network <code>AutoLee-Setup</code>. In the page that opens (or at <code>192.168.4.1</code>), choose your WiFi and save. It reboots again.",
+    "Back on your own WiFi, open the IP address shown on the WiFi Info screen in a browser."
+   ],
+   "notes": [
+    {
+     "k": "warn",
+     "t": "The web page has no login: anyone on your network can start the press. Use only a network you trust, and finish the setup straight away, because <code>AutoLee-Setup</code> is open to anyone nearby."
+    }
    ]
   },
   {
@@ -6594,15 +8502,52 @@
      "t": "1. short move DOWN (5,500 steps, about 9 mm)<br>2. search UP until StallGuard detects the top stop<br>3. stall: back off 300 steps, set zero<br>4. search DOWN until the bottom stop<br>5. stall: back off 300 steps<br>6. log <code>CAL: up=0 dn=… travel=…</code><br>7. park at the UP endpoint",
      "on": "web"
     },
-    "<b>The long first search must go UP.</b> If something else happens, find it in the chart.",
+    "<b>The long first search must go UP.</b> If something else happens, press the E-stop and find it in the table.",
     "Don't fix the direction in firmware: swap the wires of one coil.",
     "Calibration is not saved. Run it after <b>every</b> power-up, including after an E-stop."
    ],
-   "mermaid": "flowchart TD\n  S{\"What do you see?\"}\n  S -->|\"motor never holds,<br/>nothing moves\"| A[\"SPI writes not arriving<br/>check S2 CS · S3 SCK · S4 SDI · S6 EN\"]\n  S -->|\"drives into a stop and pushes;<br/>log: CAL: UP search failed\"| B[\"⛔ E-stop<br/>SDO (S5) broken: StallGuard reads flat\"]\n  S -->|\"long first search goes DOWN;<br/>parks at the bottom\"| C[\"Motor direction reversed<br/>🔌 swap the two wires of one coil: 1A ↔ 2A\"]\n  S -->|\"log: CAL: travel too short\"| D[\"Stalled early<br/>binding: repeat the hand-turn test, Step 3.3\"]\n  S -->|\"UP, then DOWN,<br/>parks at the top\"| OK[\"✓ Harness and motor OK<br/>go on to Step 7.4\"]\n  classDef bad fill:#ffe3e3,stroke:#c92a2a,color:#5c0000\n  classDef good fill:#d3f9d8,stroke:#2f9e44,color:#0b3d17\n  class B bad\n  class OK good",
    "md": [
-    "```mermaid\nsequenceDiagram\n  autonumber\n  participant You\n  participant ESP as ESP32-C6 + driver\n  participant Ram as Press ram\n  You->>ESP: Settings → Calibrate\n  ESP->>Ram: short move DOWN (5,500 steps, about 9 mm)\n  ESP->>Ram: search UP until StallGuard detects the top stop\n  Ram-->>ESP: stall: back off 300 steps, set zero\n  ESP->>Ram: search DOWN until the bottom stop\n  Ram-->>ESP: stall: back off 300 steps\n  ESP-->>You: log \"CAL: up=0 dn=… travel=…\"\n  ESP->>Ram: park at the UP endpoint\n```",
-    "```mermaid\nflowchart TD\n  S{\"What do you see?\"}\n  S -->|\"motor never holds,<br/>nothing moves\"| A[\"SPI writes not arriving<br/>check S2 CS · S3 SCK · S4 SDI · S6 EN\"]\n  S -->|\"drives into a stop and pushes;<br/>log: CAL: UP search failed\"| B[\"⛔ E-stop<br/>SDO (S5) broken: StallGuard reads flat\"]\n  S -->|\"long first search goes DOWN;<br/>parks at the bottom\"| C[\"Motor direction reversed<br/>🔌 swap the two wires of one coil: 1A ↔ 2A\"]\n  S -->|\"log: CAL: travel too short\"| D[\"Stalled early<br/>binding: repeat the hand-turn test, Step 3.3\"]\n  S -->|\"UP, then DOWN,<br/>parks at the top\"| OK[\"✓ Harness and motor OK<br/>go on to Step 7.4\"]\n  classDef bad fill:#ffe3e3,stroke:#c92a2a,color:#5c0000\n  classDef good fill:#d3f9d8,stroke:#2f9e44,color:#0b3d17\n  class B bad\n  class OK good\n```"
-   ]
+    "```mermaid\nsequenceDiagram\n  autonumber\n  participant You\n  participant ESP as ESP32-C6 + driver\n  participant Ram as Press ram\n  You->>ESP: Settings → Calibrate\n  ESP->>Ram: short move DOWN (5,500 steps, about 9 mm)\n  ESP->>Ram: search UP until StallGuard detects the top stop\n  Ram-->>ESP: stall: back off 300 steps, set zero\n  ESP->>Ram: search DOWN until the bottom stop\n  Ram-->>ESP: stall: back off 300 steps\n  ESP-->>You: log \"CAL: up=0 dn=… travel=…\"\n  ESP->>Ram: park at the UP endpoint\n```"
+   ],
+   "table": {
+    "head": [
+     "What you see",
+     "Cause",
+     "Fix"
+    ],
+    "rows": [
+     [
+      "UP, then DOWN, parks at the top",
+      "Harness and motor are good",
+      "Go on to Step 7.4"
+     ],
+     [
+      "Motor never holds, nothing moves",
+      "The driver gets no commands",
+      "Check S2, S3, S4 and S6"
+     ],
+     [
+      "Drives into a stop and pushes. Log: <code>CAL: UP search failed</code>",
+      "StallGuard reads flat",
+      "<b>E-stop now.</b> Check S5"
+     ],
+     [
+      "Long first search goes DOWN, parks at the bottom",
+      "Motor direction reversed",
+      "Unplug, then swap the two wires of one coil: 1A ↔ 2A"
+     ],
+     [
+      "Stops early. Log: <code>CAL: travel too short</code>",
+      "Binding",
+      "Repeat the hand-turn test, Step 3.3"
+     ],
+     [
+      "Every search stops almost at once. Log: <code>CAL: travel too short</code>",
+      "StallGuard may read zero all the time",
+      "Check S2–S5 and S10"
+     ]
+    ]
+   }
   },
   {
    "num": "7.4",
@@ -6623,7 +8568,8 @@
     "Re-run Auto SG whenever the supply voltage, run current, work zone or mechanics change."
    ],
    "gate": {
-    "text": "all three trips are set and the main screen no longer shows <b>RUN AUTO SG</b>. A profile flagged <b>JAM DETECT LIMITED</b> only read SG at the floor, so jam detection on that profile is limited."
+    "text": "all three trips are set and the main screen no longer shows <b>RUN AUTO SG</b>. A profile flagged <b>JAM DETECT LIMITED</b> only read SG at the floor, so jam detection on that profile is limited.",
+    "fail": "Auto SG stopped early and kept the old trips. The web Log says why. Empty the press and run it again."
    },
    "mermaid": "flowchart LR\n  A([\"Auto SG\"]) --> S[\"Slow<br/>12 strokes\"]\n  A --> N[\"Normal<br/>12 strokes\"]\n  A --> F[\"Fast<br/>12 strokes\"]\n  S & N & F --> T[\"Each profile's trip =<br/>highest SG reading + 1\"]\n  T --> U([\"Press unlocked\"])",
    "md": [
@@ -6638,12 +8584,28 @@
     [
      "README: Features",
      "README.md#features"
+    ],
+    [
+     "README: Everyday Use",
+     "README.md#everyday-use"
     ]
    ],
    "list": [
-    "Empty press, <b>Slow</b> profile, a few strokes. Then <b>Normal</b> and <b>Fast</b>.",
-    "On the web Configuration page, check the last stroke's minimum and maximum SG against each trip.",
-    "Then with brass, and a short batch run. Hands away from the machine the whole time."
+    "Empty press, <b>Slow</b> profile (Settings → Config → <b>Speed</b>), a few strokes. Then <b>Normal</b> and <b>Fast</b>.",
+    "With WiFi on, check the last stroke's minimum and maximum SG against each trip on the web Configuration page.",
+    "Test the jam detection before any brass: <b>Slow</b> profile, a soft wood block under the ram, hands clear, one hand on the E-stop. The block must meet the ram at least 7 mm below the top of its stroke and 9 mm above the bottom: outside that range the firmware ignores jams. The press must stop and show <b>JAM</b>. Press the E-stop before you take the block out, then calibrate again. Repeat on <b>Normal</b> and <b>Fast</b>. If it pushes on, press the E-stop and don't use that profile.",
+    "Then with brass, a few cases first. If the primers aren't pushed right out, lower the DOWN end point (<a href=\"README.md#everyday-use\">README: Everyday Use</a>). Then a short batch run. Hands away from the machine the whole time."
+   ],
+   "notes": [
+    {
+     "k": "warn",
+     "t": "<b>Fired, empty cases only.</b> Never live primers or loaded rounds. Wear eye protection.",
+     "first": true
+    },
+    {
+     "k": "important",
+     "t": "<b>STOP doesn't stop the ram at once:</b> it first goes back up to the top. In an emergency, press the E-stop."
+    }
    ]
   },
   {
@@ -6687,7 +8649,13 @@
      "docs/risks.md"
     ]
    ],
-   "state": "unplugged"
+   "state": "unplugged",
+   "notes": [
+    {
+     "k": "note",
+     "t": "By the CAD the lid's screws go into Ø3.7 mm holes without inserts, so M3 may not hold (<a href=\"docs/open-questions.md#mechanical\">open-questions.md</a>)."
+    }
+   ]
   },
   {
    "num": "8.2",
@@ -6701,6 +8669,7 @@
    "checklist": [
     "With the machine idle, press the E-stop: everything goes dark, display included. Release it and calibrate again.",
     "Calibrate after every power-up.",
+    "You know how to stop it, set the end points and clear a jam: <a href=\"README.md#everyday-use\">README: Everyday Use</a>.",
     "Re-run Auto SG after a change of supply voltage, run current, work zone or mechanics, and after any firmware update whose release notes say so.",
     "USB only with the machine off. Later updates go through the web <b>Firmware</b> page with the <code>_update.bin</code> file (<a href=\"README.md#updating-firmware-later\">README</a>).",
     "Never run it unattended. Hands away whenever it's powered."
@@ -6719,7 +8688,7 @@
    "md": "⚡"
   },
   "live-bucka": {
-   "label": "Live, 36 V (PSU to Buck A only)",
+   "label": "Live, 36 V (power entry and Buck A)",
    "tone": "warn",
    "md": "⚡"
   },

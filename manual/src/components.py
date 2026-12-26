@@ -8,95 +8,20 @@ motor and converters from BOM.md and docs/components; multimeter, crimps and XT6
 
 Draw only what a builder looks for, connects or checks. Chip markings, unused pin names and small board parts are left out.
 """
-import json
 import math
 import sys
+from pathlib import Path
 
-Shapes = list
-PARTS: list = []
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+from drawings import (COLLAR, COPPER, FERRULE, GOLD, HILITE, INK, IVORY, SILK, SILVER, WIRE, Meter, Shapes, arrow, box, cyl,
+                      dupont, ferrule, fork, jumper, outline, paint, part, save, slab_x, slab_y, slab_z, solder, strands,
+                      text, tube, xt60_female, xt60_male)
 
-SILVER, GOLD, CHIP, PCB, IVORY = "#c4cacf", "#d9b04c", "#2a2e33", "#30363b", "#ece8dc"
-SILK, HOLE, PLASTIC, FRAME, HILITE = "#f2f4f4", "#14171a", "#212528", "#ff7a2e", "#e8590c"
-SOLDER, FERRULE, COLLAR, COPPER, PAPER_INK = "#cfd4d8", "#d5dadd", "#e9e6dd", "#c98b4a", "#202428"
-WIRE = {"green": "#2f9e44", "black": "#26292c", "red": "#d3302a", "blue": "#2563eb", "orange": "#ff8c00"}
-
-
-# ---------- shape helpers (primitives of build_model.py) ----------
-def part(pid: str, name: str, kind: str, shapes: Shapes, at: list | None = None, turn: list | None = None, **extra) -> None:
-    """Add a part. Bench parts are the default; machine parts pass loose=False. `turn` is [axis, degrees], then `at`."""
-    p = {"id": pid, "name": name, "kind": kind, "approx": True, "loose": True, "shapes": shapes, **extra}
-    if not p["loose"]:
-        del p["loose"]
-    if turn:
-        p["rotate"] = turn
-    if at:
-        p["translate"] = at
-    PARTS.append(p)
-
-
-def paint(color: str) -> list:
-    return ["color", color]
-
-
-def box(x0: float, x1: float, y0: float, y1: float, z0: float, z1: float) -> list:
-    return ["box", x0, x1, y0, y1, z0, z1]
-
-
-def cyl(axis: str, centre: list, r: float, a0: float, a1: float, seg: int = 40) -> list:
-    return ["cyl", axis, centre, r, a0, a1, seg]
-
-
-def tube(points: list, r: float | list, seg: int = 18) -> list:
-    return ["tube", points, r, seg]
-
-
-def rounded(x0: float, x1: float, y0: float, y1: float, r: float, n: int = 6) -> list:
-    """Outline of a rectangle with rounded corners."""
-    out = []
-    for cx, cy, a in ((x1 - r, y0 + r, -90), (x1 - r, y1 - r, 0), (x0 + r, y1 - r, 90), (x0 + r, y0 + r, 180)):
-        out += [[round(cx + r * math.cos(math.radians(a + 90 * i / n)), 3),
-                 round(cy + r * math.sin(math.radians(a + 90 * i / n)), 3)] for i in range(n + 1)]
-    return out
-
-
-def slab_x(y0: float, y1: float, z0: float, z1: float, x0: float, x1: float, r: float) -> list:
-    return ["prism", "x", rounded(y0, y1, z0, z1, r), x0, x1]
-
-
-def slab_y(x0: float, x1: float, z0: float, z1: float, y0: float, y1: float, r: float) -> list:
-    return ["prism", "y", rounded(x0, x1, z0, z1, r), y0, y1]
-
-
-def slab_z(x0: float, x1: float, y0: float, y1: float, z0: float, z1: float, r: float) -> list:
-    return ["prism", "z", rounded(x0, x1, y0, y1, r), z0, z1]
-
-
-def text(t: str, x: float, y: float, z: float, h: float, color: str = SILK, right: tuple = (1, 0, 0), up: tuple = (0, 1, 0)) -> list:
-    return ["label", t, [x, y, z], h, color, list(right), list(up)]
+CHIP, PCB, HOLE, PLASTIC, FRAME = "#2a2e33", "#30363b", "#14171a", "#212528", "#ff7a2e"
 
 
 def text_up(t: str, x: float, y: float, z: float, h: float, color: str = SILK) -> list:
     return text(t, x, y, z, h, color, (0, 1, 0), (-1, 0, 0))
-
-
-def solder(x: float, y: float) -> Shapes:
-    return [paint(SOLDER), tube([[x, y, 1.7], [x, y, 2.4], [x, y, 3.4]], [1.6, 1.3, .5], 20)]
-
-
-def strands(x0: float, x1: float, y: float, z: float, r: float) -> Shapes:
-    """Bare stranded copper along x."""
-    out = [paint(COPPER)]
-    for k in range(7):
-        a, d = math.radians(60 * k), 0 if k == 6 else r * .62
-        out.append(tube([[x0, y + d * math.cos(a), z + d * math.sin(a)],
-                         [x1, y + d * math.cos(a + .5), z + d * math.sin(a + .5)]], r * .42, 10))
-    return out
-
-
-def outline(x0: float, x1: float, y0: float, y1: float, z: float, w: float = .9, color: str = FRAME) -> Shapes:
-    """Highlight frame lying on a surface."""
-    return [paint(color), box(x0 - w, x1 + w, y0 - w, y0, z, z + .5), box(x0 - w, x1 + w, y1, y1 + w, z, z + .5),
-            box(x0 - w, x0, y0, y1, z, z + .5), box(x1, x1 + w, y0, y1, z, z + .5)]
 
 
 # ---------- ESP32-C6-Touch-LCD-1.47: rear side up, USB end at +y ----------
@@ -246,7 +171,7 @@ def motor() -> Shapes:
         for z in (4.93, 52.07):
             s += [paint("#17191b"), cyl("x", [0, y, z], 2.5, -41.05, -41), cyl("x", [0, y, z], 2.2, 41, 41.4)]
     return s + [paint("#ded9cc"), slab_x(-9, 9, 2, 11, 41, 46, 1.5), paint("#e6e8e8"), slab_z(-18, 20, -13, 13, 55.7, 55.8, 1.5),
-                text("NEMA 23", 1, 0, 55.82, 5.5, PAPER_INK)]
+                text("NEMA 23", 1, 0, 55.82, 5.5, INK)]
 
 
 # ---------- LM2596 module, 43 x 21, components up ----------
@@ -283,7 +208,7 @@ def pad_rings(at: list, *names: str) -> Shapes:
     s: Shapes = []
     for n in names:
         x, y, _ = pad(at, n)
-        s += outline(x - 1.7, x + 1.7, y - 1.7, y + 1.7, 1.62, .7, HILITE)
+        s += outline(x - 1.7, x + 1.7, y - 1.7, y + 1.7, 1.62, .7)
     return s
 
 
@@ -308,7 +233,7 @@ def fan() -> Shapes:
     s += [blade(k) for k in range(7)]
     s += [paint("#33393e"), cyl("z", c, 8.6, 18.1, 19.8, 48), paint("#0e1012")]
     s += [cyl("z", [x, y, 0], 2.1, 18, 18.1) for x in (4, 36) for y in (4, 36)]
-    return s + [paint("#eef0f0"), cyl("z", c, 7.4, 19.8, 19.85, 48), text("24 V", 20, 20, 19.87, 2.6, PAPER_INK)]
+    return s + [paint("#eef0f0"), cyl("z", c, 7.4, 19.8, 19.85, 48), text("24 V", 20, 20, 19.87, 2.6, INK)]
 
 
 # ==================== the components on the machine ====================
@@ -395,21 +320,15 @@ for i, x in enumerate((-11, 11), 1):
 
 # ==================== XT60, ON/OFF switch and E-stop (3.6) ====================
 # XT60: 27.1 x 9.1 x 16.7 mm (seller's figures) on the driver housing's keyed slot; its holes are 20.5 mm apart in the print.
-XT60_SHELL = [[-8, -1.6], [-5.4, -4.1], [8, -4.1], [8, 4.1], [-5.4, 4.1], [-8, 1.6]]
-xt60_male = [paint("#e6b422"), slab_z(-13.5, 13.5, -4.55, 4.55, -2.5, 0, 4.4), ["prism", "z", XT60_SHELL, -9.5, -2.5], ["prism", "z", XT60_SHELL, 0, 7.2],
-             paint("#5b460c"), ["prism", "z", [[x * .86, y * .78] for x, y in XT60_SHELL], -9.55, -9.5]]
-for x in (-10.25, 10.25):
-    xt60_male += [paint("#33290a"), cyl("z", [x, 0, 0], 1.5, -2.55, -2.5)]
-for x in (-3.6, 3.6):
-    xt60_male += [paint(GOLD), cyl("z", [x, 0, 0], 1.75, -9.7, -9.5), cyl("z", [x, 0, 0], 2.4, 7.2, 12)]
-part("xt60-m", "XT60 panel connector, male", "electronics", xt60_male, [14.5, 68.5, -98.5], loose=False)
+part("xt60-m", "XT60 panel connector, male", "electronics", xt60_male(), [14.5, 68.5, -98.5], loose=False)
 
 # Toggle switch: 12 mm bushing in the round hole beside the fan, lever as in the designer's photos
 r_nut = [[round(8.1 * math.cos(math.radians(60 * k)), 3), round(8.1 * math.sin(math.radians(60 * k)), 3)] for k in range(6)]
-part("switch", "ON/OFF switch", "electronics", [
+SWITCH = [
     paint("#24282c"), slab_z(-7.5, 7.5, -13, 13, 4, 19, 1.2), paint(SILVER), slab_z(-8, 8, -13.4, 13.4, 3.9, 5, 1),
     cyl("z", [0, 0, 0], 5.9, -7.5, 4), ["prism", "z", r_nut, -2.4, 0], tube([[0, 0, -7], [0, 2, -14], [0, 4.6, -23], [0, 5, -24.3]], [2, 2.3, 3.1, 2.4], 24),
-    paint(GOLD), box(-3, 3, -8.4, -7.6, 19, 26), box(-3, 3, 7.6, 8.4, 19, 26)], [20, 97.5, -98.5], loose=False)
+    paint(GOLD), box(-3, 3, -8.4, -7.6, 19, 26), box(-3, 3, 7.6, 8.4, 19, 26)]
+part("switch", "ON/OFF switch", "electronics", SWITCH, [20, 97.5, -98.5], loose=False)
 
 # E-stop: 16 mm neck in the hole of the housing's angled face
 ESTOP_AT, ESTOP_TILT = [-.1, -3.95, 221.07], [[1, 0, 0], 54.46]
@@ -434,13 +353,8 @@ part("tmc-bench", TMC_NAME, "electronics", tmc_board())
 part("tmc-mode", "MODE header, 2×2", "electronics", tmc_mode())
 part("tmc-cfg", "CFG microstep header, 2×7", "electronics", tmc_cfg())
 part("tmc-fan", "FAN header", "electronics", tmc_fan_header())
-part("mark-mode", "Check here", "target", outline(*MODE_BOX, .05))
-part("mark-cfg", "Check here", "target", outline(*CFG_BOX, .05))
-
-
-def jumper(x: float, y: float, z: float = 26) -> Shapes:
-    return [paint("#d23a2e"), box(x - 2.5, x + 2.5, y - 1.2, y + 1.2, z, z + 5.2), box(x - 1.4, x + 1.4, y - .9, y + .9, z + 5.2, z + 6.2),
-            paint("#5b1712"), box(x - 1.75, x - .8, y - .45, y + .45, z - .02, z + .02), box(x + .8, x + 1.75, y - .45, y + .45, z - .02, z + .02)]
+part("mark-mode", "Check here", "target", outline(*MODE_BOX, .05, color=FRAME))
+part("mark-cfg", "Check here", "target", outline(*CFG_BOX, .05, color=FRAME))
 
 
 part("jumper-mode", "Jumper cap", "cap", jumper(50.68, 9.01) + jumper(50.68, 11.55))
@@ -449,8 +363,7 @@ part("jumper-cfg", "Jumper cap", "cap", jumper(-1.25, 14.82) + jumper(-1.25, 19.
 
 def twin_ferrule(x: float, color: str, ends: tuple) -> Shapes:
     """Two wires in one twin ferrule, pushed into the screw terminal at x."""
-    s = [paint(FERRULE), tube([[x, 45, 4.6], [x, 55, 4.6]], 1.05), paint(COLLAR), slab_y(x - 2.2, x + 2.2, .9, 8.3, 53.5, 62, 2.1), paint(color)]
-    return s + [tube([[x, 61, z], [x + (e - x) * .25, 70, z], [x + (e - x) * .9, 88, 4.6], [e, 110, 4.6]], 1.55) for e, z in zip(ends, (6.3, 2.9))]
+    return [*ferrule([x, 45, 4.6], twin=True), paint(color)] + [tube([[x, 61, z], [x + (e - x) * .25, 70, z], [x + (e - x) * .9, 88, 4.6], [e, 110, 4.6]], 1.55) for e, z in zip(ends, (6.3, 2.9))]
 
 
 part("hv-minus", "G1 + G3 in one twin ferrule", "w-black", twin_ferrule(TERMINAL_X["GND"], WIRE["black"], (27, 32)))
@@ -458,8 +371,7 @@ part("hv-plus", "P3 + P5 in one twin ferrule", "w-red", twin_ferrule(TERMINAL_X[
 for i, (terminal, c) in enumerate((("B1", "green"), ("B2", "black"), ("A1", "red"), ("A2", "blue"))):
     x, end = TERMINAL_X[terminal], 6 * i
     part(f"motor-m{i + 1}", f"M{i + 1}, {c}", "w-" + c, [
-        paint(FERRULE), tube([[x, 45, 4.6], [x, 55, 4.6]], .95), paint(COLLAR), tube([[x, 53.5, 4.6], [x, 55, 4.6], [x, 61, 4.6]], [1.5, 2.1, 2.2], 24),
-        paint(WIRE[c]), tube([[x, 60, 4.6], [x + (end - x) * .2, 70, 4.6], [x + (end - x) * .9, 90, 4.6], [end, 110, 4.6]], 1.5)])
+        *ferrule([x, 45, 4.6]), paint(WIRE[c]), tube([[x, 60, 4.6], [x + (end - x) * .2, 70, 4.6], [x + (end - x) * .9, 90, 4.6], [end, 110, 4.6]], 1.5)])
 for name, y in LED_Y.items():
     part("led-" + name.lower(), f"{name} LED, lit", "target", [
         paint("#a9f5b5"), cyl("z", [51.5, y, 0], 1.15, .02, .05, 28), paint("#19e04a"), box(50.65, 52.35, y - .45, y + .45, .05, .75)])
@@ -470,37 +382,55 @@ HARNESS_COLOR = {"S1": "#8b4513", "S2": "#2d6a2d", "S3": "#d63af9", "S4": "#1e5b
 HOUSINGS = {"a": ("top", 1, ("S8", "S7", "S6", "S5", "S4", "S3")), "b": ("bottom", 1, ("S1", "S2")), "c": ("bottom", 8, ("S10", "S9", "S12"))}
 
 
-def dupont(x: float, first: int, count: int) -> Shapes:
-    y0, y1 = esp_pin_y(first) - 1.25, esp_pin_y(first + count - 1) + 1.25
-    return [paint("#1b1e21"), box(x - 1.25, x + 1.25, y0, y1, 5.95, 19.95)]
-
-
-lane = {"top": 0, "bottom": 0}
-for key, (row, first, wires) in HOUSINGS.items():
+def esp_housing(key: str) -> Shapes:
+    """Housing A, B or C on the ESP's pins, position 1 marked."""
+    row, first, wires = HOUSINGS[key]
     x = ESP_ROW_X[row]
     side = math.copysign(1, x)
-    shapes = dupont(x, first, len(wires)) + [paint("#e03131"), cyl("x", [0, esp_pin_y(first), 17.5], .75, *sorted((x + side * 1.25, x + side * 1.3)), 20)]
-    shapes.append(text(key.upper(), x + side * 1.27, esp_pin_y(first) + 2.54 * (len(wires) - 1) / 2, 12, 2.4, SILK, (0, side, 0), (0, 0, 1)))
-    for i, w in enumerate(wires):
-        y, n = esp_pin_y(first + i), lane[row]
-        lane[row] += 1
-        tx, z = x + (n - 2.5 if row == "top" else n - 2) * 1.75, 25 + 1.7 * n
-        shapes += [paint(HARNESS_COLOR[w]), tube([[x, y, 19.8], [x, y, z - 2.5], [x + (tx - x) * .4, y - 4, z], [tx, -30, z - 2], [tx, -56, 14]], .72, 12)]
+    return dupont(x, esp_pin_y(first), len(wires)) + [
+        paint("#e03131"), cyl("x", [0, esp_pin_y(first), 17.5], .75, *sorted((x + side * 1.25, x + side * 1.3)), 20),
+        text(key.upper(), x + side * 1.27, esp_pin_y(first) + 2.54 * (len(wires) - 1) / 2, 12, 2.4, SILK, (0, side, 0), (0, 0, 1))]
+
+
+def esp_wire_starts() -> dict:
+    """wire -> (housing, its points from the ESP pin to where it leaves the board)"""
+    out, lane = {}, {"top": 0, "bottom": 0}
+    for key, (row, first, wires) in HOUSINGS.items():
+        x = ESP_ROW_X[row]
+        for i, w in enumerate(wires):
+            y, n = esp_pin_y(first + i), lane[row]
+            lane[row] += 1
+            tx, z = x + (n - 2.5 if row == "top" else n - 2) * 1.75, 25 + 1.7 * n
+            out[w] = (key, [[x, y, 19.8], [x, y, z - 2.5], [x + (tx - x) * .4, y - 4, z], [tx, -30, z - 2]])
+    return out
+
+
+ESP_WIRES = esp_wire_starts()
+for key, (_, _, wires) in HOUSINGS.items():
+    shapes = esp_housing(key)
+    for w in wires:
+        points = ESP_WIRES[w][1]
+        shapes += [paint(HARNESS_COLOR[w]), tube([*points, [points[-1][0], -56, 14]], .72, 12)]
     part("harness-" + key, f"Housing {key.upper()}: {' '.join(wires)}", "w-black", shapes)
 
-plug = [paint(IVORY), box(9.4, 27.06, .8, 3.0, 1.3, 7), box(8.7, 27.76, .1, 3.7, 6.35, 10), paint("#e03131"), cyl("y", [10.5, 0, 8.2], .6, .05, .1, 20)]
+DRIVER_HOUSING = [paint(IVORY), box(9.4, 27.06, .8, 3.0, 1.3, 7), box(8.7, 27.76, .1, 3.7, 6.35, 10),
+                  paint("#e03131"), cyl("y", [10.5, 0, 8.2], .6, .05, .1, 20)]
+plug = list(DRIVER_HOUSING)
 for i, (w, color) in enumerate(HARNESS_COLOR.items()):
     x = 10.5 + 1.5 * i
     tx = 18.75 + (x - 18.75) * 1.25
     plug += [paint(color), tube([[x, 1.9, 9.9], [x, 1.4, 14], [x + (tx - x) * .5, -7, 16.5], [tx, -20, 11], [tx, -42, 6]], .62, 12)]
 part("harness-driver", "12-way 1.5 mm housing", "w-black", plug)
 
-# The display as it is mounted, last of all (6.3, 6.7): its screws come from behind, so its wires pass through the mount first
-def through_mount(power: bool) -> Shapes:
+# The display as it is mounted, last of all (6.3, 6.5, 6.7): its screws come from behind, so its wires pass through the mount first
+P9_END, G7_END = ("top", 11, ("P9",)), ("top", 10, ("G7",))
+
+
+def through_mount(*ends: tuple) -> Shapes:
     out: Shapes = []
-    for row, first, wires in (*HOUSINGS.values(), *((("top", 11, ("P9",)), ("top", 10, ("G7",))) if power else ())):
+    for row, first, wires in ends:
         x = ESP_ROW_X[row]
-        out += dupont(x, first, len(wires))
+        out += dupont(x, esp_pin_y(first), len(wires))
         for i, w in enumerate(wires):
             y = esp_pin_y(first + i)
             out += [paint({"P9": WIRE["orange"], "G7": WIRE["black"]}.get(w) or HARNESS_COLOR[w]),
@@ -515,16 +445,37 @@ for suffix, at, extra in (("", ESP_AT, {"when": "screw=250"}), ("@300", up(ESP_A
 
     for i, (sx, sy) in enumerate(((-8.5, -19.5), (-8.5, 19.5), (8.5, -19.5), (8.5, 19.5)), 1):
         fitted(f"bolt-display-{i}", "M2 × 5 screw", "bolt", [["bolt", "z", [sx, sy, 0], 9.4, 1, 2, 5, 3.8, 2]], False)
-    fitted("esp-wires", "Wires to the display", "w-black", through_mount(True), True)
-    fitted("harness-out", "Housings A, B and C", "w-black", through_mount(False), True, out=30)
+    fitted("esp-wires", "Wires to the display", "w-black", through_mount(*HOUSINGS.values(), P9_END, G7_END), True)
+    fitted("harness-out", "Housings A, B and C", "w-black", through_mount(*HOUSINGS.values()), True, out=30)
+    fitted("esp-out", ESP_NAME, "electronics", ESP_ON_MACHINE, True, out=30)      # in front of the mount, before 6.7
+    fitted("p9-out", "P9", "w-orange", through_mount(P9_END), True, out=30)
+    fitted("g7-out", "G7", "w-black", through_mount(G7_END), True, out=30)
 
-ESP_BUCK_AT = [-92, -8, 0]
-part("esp-buck", BUCK_B_NAME, "electronics", buck("LM2596S"), ESP_BUCK_AT)
-for wid, color, kind, name, position in (("p9", "orange", "w-orange", "OUT+", 11), ("g7", "black", "w-black", "OUT-", 10)):
-    a, x, y = pad(ESP_BUCK_AT, name), ESP_ROW_X["top"], esp_pin_y(position)
-    part("esp-" + wid, wid.upper(), kind, [
-        *solder(a[0], a[1]), *dupont(x, position, 1), paint(WIRE[color]),
-        tube([[a[0], a[1], 3], [a[0] + 8, a[1], 9], [a[0] + 20, (a[1] + y) / 2, 24], [x - 4, y, 28], [x, y, 25], [x, y, 19.8]], 1.1)])
+# ==================== the two wire routes on the machine (3.7, 6.3) ====================
+# Measured on the printed parts: the harness goes through the notch at the top of the backplane and along the groove in
+# Frame-Top's top face (8 mm wide, 5.6 mm deep, closed by the motor mount). The E-STOP housing's duct ends over the opening
+# in the driver housing's lid.
+GROOVE = [[-8.3, 54, 56], [-8.3, 44, 56.2], [-10.5, 38, 56.2], [-16, 32, 56.2], [-21, 25, 56.2], [-26, 19, 56.2], [-28, 12, 56.2],
+          [-25.5, 6, 56.2], [-21, 0, 56.2], [-15, -5, 56.2], [-8, -11, 56.2], [-4, -17, 56.2], [-2, -23, 56.2]]
+IN_HOUSING, AT_DISPLAY = [[-14, 80, -20], [-10, 78, 25], [-8.3, 72, 48], [-8.3, 63, 54]], [[-2, -30, 52], [-2, -38, 44], [-2, -46, 40]]
+V2_COLUMN = [[-8.3, 56.5, 56], [-8.3, 56.5, 62], [-8.3, 56.5, 98], [-8.3, 54, 104]]     # Frame-Top v2's vertical channel
+DUCT = [[8, 78, -14], [6, 74, 30], [2, 67, 56], [1, 67, 66], [1, 69, 92], [1, 68, 102], [1, 50, 122], [1, 46, 178]]
+
+
+def route(pid: str, name: str, points: list, r: float, raised: list) -> None:
+    part(pid, name, "target", [tube(points, r)], when="screw=250")
+    part(pid + "@300", name, "target", [tube(raised, r)], when="screw=300", variantOf=pid)
+
+
+route("route-display", "Route to the display", IN_HOUSING + GROOVE + AT_DISPLAY, 1.8,
+      IN_HOUSING + V2_COLUMN + [up(p) for p in GROOVE[1:] + AT_DISPLAY])
+route("route-duct", "Route through the E-STOP housing's duct", DUCT, 2.4, DUCT[:4] + [up(p) for p in DUCT[4:]])
+
+# How the finished frame goes onto the press (3.3): in from behind, then down onto the guide posts
+part("frame-in", "In from behind", "target", arrow([0, 130, -60], [0, -1, 0], 60, 5, 14), when="screw=250")
+part("frame-in@300", "In from behind", "target", arrow([0, 130, -60], [0, -1, 0], 60, 5, 14), when="screw=300", variantOf="frame-in")
+part("frame-down", "Down onto the posts", "target", arrow([0, -20, 125], [0, 0, -1], 55, 5, 14), when="screw=250")
+part("frame-down@300", "Down onto the posts", "target", arrow([0, -20, 175], [0, 0, -1], 55, 5, 14), when="screw=300", variantOf="frame-down")
 
 # ==================== bench: motor coils (2.3) ====================
 part("motor-bench", MOTOR_NAME, "hardware", motor())
@@ -537,77 +488,12 @@ for n, (y0, y1) in enumerate(((14.8, 30.2), (-30.2, -14.8)), 1):
     part(f"tape-{n}", "Tape", "tape", [paint("#e4c65a"), slab_x(y0, y1, -.2, 4.2, 103, 112, 2.1), slab_x(y0 - .15, y1 + .15, -.3, 4.35, 103, 104.4, 2.2)])
 
 # ==================== bench: multimeter ====================
-# Generic meter: dial OFF, V~, V DC, ohm, continuity; jacks 10A, COM, V-ohm. Knob, dial marker and display are parts of
-# their own, so a step picks the exact setting by naming them.
-MX, MY, MZ = 202, 0, 20
-DIAL = [MX + 40, MY - 4]
-DIAL_ANGLE = {"OFF": 158, "V~": 118, "V⎓": 78, "Ω": 38, "•)))": -2}
-JACK_X, JACK_Y, PLUG_TOP = {"10A": MX + 12, "COM": MX + 34, "VΩ": MX + 56}, MY - 47, MZ + 16
-LEAD = {"red": "VΩ", "black": "COM"}
-
-
-def dial_at(mode: str, r: float) -> tuple:
-    a = math.radians(DIAL_ANGLE[mode])
-    return DIAL[0] + r * math.cos(a), DIAL[1] + r * math.sin(a)
-
-
-meter = [paint("#e8a81c"), slab_z(MX, MX + 80, MY - 70, MY + 70, 0, MZ - 2.5, 11), paint("#30353a"), slab_z(MX + 4, MX + 76, MY - 66, MY + 66, MZ - 2.5, MZ, 8),
-         paint("#15181a"), slab_z(MX + 9, MX + 71, MY + 31, MY + 61, MZ, MZ + .5, 3), paint("#454c52"), cyl("z", [*DIAL, 0], 17.5, MZ, MZ + .6, 56)]
-for mode in DIAL_ANGLE:
-    x, y = dial_at(mode, 18.6)
-    meter += [paint("#dfe3e5"), cyl("z", [x, y, 0], .65, MZ, MZ + .3, 12)]
-    x, y = dial_at(mode, 25.2)
-    meter.append(text(mode, x, y, MZ + .6, 4.4))
-for name, x in JACK_X.items():
-    meter += [paint("#8b9297" if name == "COM" else WIRE["red"]), cyl("z", [x, JACK_Y, 0], 5.6, MZ, MZ + 1),
-              paint("#0d0f10"), cyl("z", [x, JACK_Y, 0], 3.6, MZ + 1, MZ + 1.1), text(name, x + 11.4, JACK_Y, MZ + .1, 3.5)]
-part("meter", "Multimeter", "meter", meter)
-
-for key, mode in (("ohm", "Ω"), ("beep", "•)))"), ("volt", "V⎓")):
-    a = math.radians(DIAL_ANGLE[mode])
-
-    def turned(u: float, v: float) -> list:
-        return [DIAL[0] + u * math.cos(a) - v * math.sin(a), DIAL[1] + u * math.sin(a) + v * math.cos(a)]
-
-    part("knob-" + key, "Dial", "meter", [
-        paint("#23272b"), cyl("z", [*DIAL, 0], 14, MZ + .6, MZ + 3, 48),
-        paint("#565e65"), ["prism", "z", [turned(-13, -3.6), turned(9, -3.6), turned(14.5, 0), turned(9, 3.6), turned(-13, 3.6)], MZ + 3, MZ + 9],
-        paint("#ffffff"), ["prism", "z", [turned(4, -.8), turned(12.6, -.8), turned(12.6, .8), turned(4, .8)], MZ + 9, MZ + 9.2]])
-    x, y = dial_at(mode, 25.2)
-    part("mark-" + key, "Dial position", "target", [paint(HILITE), slab_z(x - 6.2, x + 6.2, y - 4.2, y + 4.2, MZ, MZ + .5, 2)])
-
-for key, (reading, unit, symbol) in {
-        "ohm-open": ("OL", "Ω", ""), "ohm-coil": ("0.9", "Ω", ""),
-        "beep-open": ("OL", "Ω", "•)))"), "beep-on": ("0.0", "Ω", "•)))"),
-        "volt-0": ("0.0", "V⎓", ""), "volt-36": ("36.0", "V⎓", ""), "volt-24": ("24.0", "V⎓", ""), "volt-5": ("5.0", "V⎓", "")}.items():
-    z, ink = MZ + .85, "#15210f"
-    lcd = [paint("#b9c9a6"), slab_z(MX + 11, MX + 69, MY + 33, MY + 59, MZ + .5, MZ + .8, 2), text(reading, MX + 35, MY + 44, z, 13, ink), text(unit, MX + 61, MY + 41, z, 6, ink)]
-    part("lcd-" + key, "Meter display", "meter", lcd + ([text(symbol, MX + 60, MY + 54, z, 3.6, ink)] if symbol else []))
-
-for c, jack in LEAD.items():
-    x = JACK_X[jack]
-    part("plug-" + c, f"Meter plug, {c}", "p-" + c, [paint(WIRE[c]), tube([[x, JACK_Y, z] for z in (MZ + 1.1, MZ + 2, MZ + 10, PLUG_TOP)], [4.4, 4.7, 4.2, 2.2], 28)])
-    part("tail-" + c, f"Meter lead, {c}", "p-" + c, [paint(WIRE[c]), tube(
-        [[x, JACK_Y, PLUG_TOP - 1], [x - 1, JACK_Y - 6, PLUG_TOP + 4], [x - 5, JACK_Y - 20, PLUG_TOP - 6], [x - 9, JACK_Y - 34, 6], [x - 12, JACK_Y - 46, 3]], 1.5)])
-
-
-def probe(pid: str, c: str, tip: list, lean: tuple) -> None:
-    """A test probe touching `tip`, leaning by `lean` per 34 mm of height, with its lead back to the meter's jack."""
-    red, jx = c == "red", JACK_X[LEAD[c]]
-    v = [lean[0], lean[1], 34]
-    n = math.sqrt(sum(q * q for q in v))
-
-    def along(d: float) -> list:
-        return [round(tip[k] + v[k] / n * d, 3) for k in range(3)]
-
-    end = along(56)
-    part(pid, "Meter probe, " + c, "p-" + c, [
-        paint(FERRULE), tube([along(d) for d in (0, 1.6, 13)], [.15, .8, .8], 14),
-        paint(WIRE[c]), tube([along(d) for d in (12, 14, 17, 17.2, 19, 19.2, 48, 56)], [1.7, 2.5, 2.9, 4.6, 4.6, 3.0, 3.5, 1.9], 24),
-        tube([along(55), along(62), [end[0] + (3 if red else -3), -52, 16], [(end[0] + jx) / 2, -94 if red else -88, 4],
-              [jx - 9, -88 if red else -84, 10], [jx - 2.5, JACK_Y - 13, PLUG_TOP - 3], [jx - .6, JACK_Y - 4, PLUG_TOP + 3], [jx, JACK_Y, PLUG_TOP - 1]], 1.5)])
-
-
+METER = Meter(202, 0)
+METER.add_parts({
+    "ohm-open": ("OL", "Ω"), "ohm-ok": ("not 0", "Ω"), "ohm-coil": ("0.9", "Ω"),
+    "beep-open": ("OL", "Ω", "•)))"), "beep-on": ("0.0", "Ω", "•)))"),
+    "volt-0": ("0.0", "V⎓"), "volt-36": ("36.0", "V⎓"), "volt-24": ("24.0", "V⎓"), "volt-5": ("5.0", "V⎓")})
+probe = METER.probe
 for n, (r, b) in enumerate((("green", "black"), ("red", "blue"), ("green", "red")), 1):
     probe(f"coil{n}-r", "red", [133, LEAD_Y[r], 3], (14, 16))
     probe(f"coil{n}-b", "black", [133, LEAD_Y[b], 3], (28, 2))
@@ -631,6 +517,22 @@ for c, name, dy in (("red", "IN+", 1), ("black", "IN-", -1)):
     part("feed-" + c, f"Feed to {name.replace('-', '−')}", "w-" + c, [
         paint(WIRE[c]), tube([[x - 1.5, y, 3], [x - 8, y, 5], [x - 26, y - dy * 3, 3], [x - 62, y - dy * 4, 2.5]], 1.5), *solder(x, y)])
 
+# P5 and G3 joined to P3 and G1 with insulated clip leads (5.2)
+for c, name, dy, mine, other in (("red", "IN+", 1, "P5", "P3"), ("black", "IN-", -1, "G3", "G1")):
+    x, y, _ = pad(BUCK_AT, name)
+    ye, boot = y + dy * 12, {"red": "#b3261f", "black": "#1d2023"}[c]
+    part("clip-own-" + c, mine, "w-" + c, [
+        paint(WIRE[c]), tube([[x - 1.5, y, 3], [x - 8, y, 5], [x - 24, y + dy * 6, 3.5], [x - 46, ye, 3]], 1.5), *solder(x, y),
+        paint(COPPER), tube([[x - 46, ye, 3], [x - 54, ye, 3]], 1)])
+    part("clip-lead-" + c, "Insulated clip lead", "w-" + c, [
+        paint(SILVER), tube([[x - 49, ye, 3], [x - 58, ye, 3]], [1.5, 2]), tube([[x - 131, ye, 3], [x - 122, ye, 3]], [1.5, 2]),
+        paint(boot), tube([[x - 55, ye, 3], [x - 60, ye, 3], [x - 74, ye, 3], [x - 80, ye, 3]], [2.4, 3.4, 3, 1.4]),
+        tube([[x - 125, ye, 3], [x - 120, ye, 3], [x - 106, ye, 3], [x - 100, ye, 3]], [2.4, 3.4, 3, 1.4]),
+        paint(WIRE[c]), tube([[x - 79, ye, 3], [x - 85, ye + dy * 3, 3], [x - 95, ye + dy * 3, 3], [x - 101, ye, 3]], 1.1)])
+    part("clip-far-" + c, other, "w-" + c, [
+        paint(COPPER), tube([[x - 126, ye, 3], [x - 134, ye, 3]], 1),
+        paint(WIRE[c]), tube([[x - 134, ye, 3], [x - 150, ye, 3], [x - 172, ye - dy * 3, 3]], 1.5)])
+
 NET_BUCK_AT, NET_FAN_AT = [204, -6, 0], [198, 30, 0]     # 24 V net: Buck A at BUCK_AT, Buck B beside it
 part("net-buck-b", BUCK_B_NAME, "electronics", buck("LM2596S"), NET_BUCK_AT)
 for wid, c, out, into in (("p8", "red", "OUT+", "IN+"), ("g6", "black", "OUT-", "IN-")):
@@ -649,13 +551,14 @@ FAN_AT, FAN_BUCK_AT = [98, -36, 0], [82, 34, 0]
 part("fan-bench", FAN_NAME, "hardware", fan(), FAN_AT)
 part("fan-label", "Fan label: read its current", "target", [
     paint(HILITE), cyl("z", [20, 20, 0], 8.3, 19.8, 20.3, 48), paint("#eef0f0"), cyl("z", [20, 20, 0], 7.4, 20.3, 20.6, 48),
-    text("24 V", 20, 22.6, 20.63, 2.2, PAPER_INK), text("? A", 20, 17.8, 20.63, 3.2, HILITE)], FAN_AT)
+    text("24 V", 20, 22.6, 20.63, 2.2, INK), text("? A", 20, 17.8, 20.63, 3.2, HILITE)], FAN_AT)
 part("fan-buck", BUCK_A_NAME, "electronics", buck("LM2596HVS"), FAN_BUCK_AT)
 part("fan-buck-used", BUCK_A_NAME, "electronics", buck("LM2596HVS"), FAN_BUCK_AT, when="fan=bucka")
 part("fan-buck-t", "OUT+ and OUT− pads", "target", pad_rings(FAN_BUCK_AT, "OUT+", "OUT-"), when="fan=bucka")
-part("fanplug", "Fan plug", "tape", [
+FAN_PLUG = [
     paint(IVORY), slab_z(48.8, 53, 13.7, 20, 2, 13.4, .5), box(53, 53.9, 15.2, 18.5, 2, 11),
-    paint("#b9b4a5"), box(49.6, 52.2, 14.8, 16.2, 13.4, 13.45), box(49.6, 52.2, 17.4, 18.8, 13.4, 13.45)], when="fan=header")
+    paint("#b9b4a5"), box(49.6, 52.2, 14.8, 16.2, 13.4, 13.45), box(49.6, 52.2, 17.4, 18.8, 13.4, 13.45)]
+part("fanplug", "Fan plug", "tape", FAN_PLUG, when="fan=header")
 for c, name, dy in (("red", "OUT+", 1.3), ("black", "OUT-", -1.3)):
     y = FAN_PIN_Y[c]
     part("fanplug-" + c, "Fan lead", "w-" + c, [paint(WIRE[c]), tube(
@@ -665,11 +568,143 @@ for c, name, dy in (("red", "OUT+", 1.3), ("black", "OUT-", -1.3)):
         [[FAN_AT[0] + 39, FAN_AT[1] + 32 + dy, 8], [FAN_AT[0] + 52, FAN_AT[1] + 38 + dy, 9], [FAN_AT[0] + 50, y - 8 + dy * 2, 14], [x + 7, y, 8], [x + 1.2, y, 3]], .8),
         *solder(x, y)], when="fan=bucka")
 
+# ----- the same connection inside the driver housing -----
+part("fanplug-in", "Fan plug", "tape", FAN_PLUG, [25, 70.1, -64.5], FACING_BACK, when="fan=header")
+for c, name, dx in (("red", "OUT+", -1.2), ("black", "OUT-", 1.2)):
+    z = -64.5 + FAN_PIN_Y[c]
+    part(f"fanplug-in-{c}", "Fan lead", "w-" + c, [paint(WIRE[c]), tube(
+        [[-27 + dx, 100, -76], [-28 + dx, 101, -68], [-27.5 + dx / 2, 98, z - 6], [-25.9, 92, z], [-25.9, 83.5, z]], .8)], when="fan=header")
+    x, z = 21 - BUCK_PAD[name][0], 2.25 + BUCK_PAD[name][1]
+    part(f"fansolder-in-{c}", "Fan lead", "w-" + c, [paint(WIRE[c]), tube(
+        [[-27 + dx, 100, -76], [-28.4 + dx, 102, -60], [-28.4 + dx, 98, -25], [-27 + dx, 86, z - 8], [x - 2, 77, z], [x, 71.5, z]], .8)], when="fan=bucka")
+
+# ==================== bench: the whole circuit (6.5, 6.6) ====================
+# Driver, motor leads, fan and Buck A are the drawings above; Buck B, the ESP and the power entry join them here.
+CKT_B_AT, CKT_ESP_AT = [152, 30, 0], [174, -20, 2.95]
+CKT_XT, CKT_SW, CKT_ES = [34, 122, 9.7], [82, 134, 8], [124, 140, 14.5]
+part("ckt-buck-b", BUCK_B_NAME, "electronics", buck("LM2596S"), CKT_B_AT)
+part("ckt-esp", ESP_NAME, "electronics", esp_board() + esp_headers(), CKT_ESP_AT)
+part("ckt-xt60", "XT60 panel connector, male", "electronics", xt60_male(), CKT_XT)
+part("ckt-switch", "ON/OFF switch", "electronics", SWITCH, CKT_SW, [[1, 1, -1], 120])          # terminals towards the viewer
+part("ckt-estop", "E-stop", "electronics", ESTOP, CKT_ES, [[1, 0, 0], -90])
+
+
+def esp_point(p: list) -> list:
+    return [p[k] + CKT_ESP_AT[k] for k in range(3)]
+
+
+XT_MINUS, XT_PLUS = ([CKT_XT[0] + dx, CKT_XT[1], CKT_XT[2] + 12] for dx in (-3.6, 3.6))
+SW_A, SW_B = ([CKT_SW[0] + dx, CKT_SW[1] - 25, CKT_SW[2]] for dx in (-8, 8))
+ES_1, ES_2 = ([CKT_ES[0] + dx, CKT_ES[1] - 35, CKT_ES[2] + 5] for dx in (-5, 5))
+HV_MINUS, HV_PLUS = TERMINAL_X["GND"], TERMINAL_X["8-60V"]
+FORK_RED = "#b3261f"
+
+
+def fork_wire(p: list) -> list:
+    return [[p[0], p[1] - 19, p[2] + .6], [p[0], p[1] - 25, p[2] + .3]]
+
+
+a_plus, a_minus = pad(FAN_BUCK_AT, "IN+"), pad(FAN_BUCK_AT, "IN-")
+part("ckt-g1", "G1", "w-black", [paint(WIRE["black"]), tube(
+    [XT_MINUS, [XT_MINUS[0], 121, 27], [28, 108, 24], [30, 86, 9], [HV_MINUS, 70, 6.3], [HV_MINUS, 61, 6.3]], 1.55)])
+part("ckt-p1", "P1", "w-red", [*fork(SW_A, FORK_RED), paint(WIRE["red"]), tube(
+    [XT_PLUS, [XT_PLUS[0] + 1, 121, 27], [50, 112, 22], [64, 92, 11], *fork_wire(SW_A)[::-1]], 1.55)])
+part("ckt-p2", "P2", "w-red", [*fork(SW_B, FORK_RED), *fork(ES_1, FORK_RED), paint(WIRE["red"]), tube(
+    [*fork_wire(SW_B), [98, 84, 12], [112, 83, 17], *fork_wire(ES_1)[::-1]], 1.55)])
+part("ckt-p3", "P3", "w-red", [*ferrule([HV_PLUS, 45, 4.6], twin=True), *fork(ES_2, FORK_RED), paint(WIRE["red"]), tube(
+    [*fork_wire(ES_2), [126, 72, 16], [108, 65, 7], [70, 72, 6], [44, 76, 6], [HV_PLUS, 68, 3.4], [HV_PLUS, 61, 2.9]], 1.55)])
+part("ckt-p5", "P5", "w-red", [*solder(*a_plus[:2]), paint(WIRE["red"]), tube(
+    [[HV_PLUS, 61, 6.3], [HV_PLUS + 1, 66, 8], [52, 66, 11], [70, 58, 8], [80, a_plus[1], 5], [a_plus[0], a_plus[1], 3]], 1.55)])
+part("ckt-g3", "G3", "w-black", [*ferrule([HV_MINUS, 45, 4.6], twin=True), *solder(*a_minus[:2]), paint(WIRE["black"]), tube(
+    [[HV_MINUS, 61, 2.9], [HV_MINUS + 1, 67, 1.6], [48, 67, 1.6], [62, 52, 2], [72, a_minus[1] + 2, 4], [80, a_minus[1], 5], [a_minus[0], a_minus[1], 3]], 1.55)])
+for wid, c, out, into in (("p8", "red", "OUT+", "IN+"), ("g6", "black", "OUT-", "IN-")):
+    a, b = pad(FAN_BUCK_AT, out), pad(CKT_B_AT, into)
+    part("ckt-" + wid, wid.upper(), "w-" + c, [*solder(*a[:2]), *solder(*b[:2]), paint(WIRE[c]), tube(
+        [[a[0], a[1], 3], [a[0] + 6, a[1], 6], [b[0] - 6, b[1], 6], [b[0], b[1], 3]], 1.1)])
+for wid, color, name, position in (("p9", "orange", "OUT+", 11), ("g7", "black", "OUT-", 10)):
+    a, q = pad(CKT_B_AT, name), esp_point([ESP_ROW_X["top"], esp_pin_y(position), 19.8])
+    bends = [[199, a[1] - 2, 8], [199, 22, 16], [185, 6, 30], [q[0] + 4, q[1] + 6, 34]] if wid == "p9" else [
+        [a[0] - 2, 24, 7], [172, 18, 14], [156, 8, 28], [q[0] - 3, q[1] + 3, 32]]
+    part("ckt-" + wid, wid.upper(), "w-" + color, [*solder(*a[:2]), paint(WIRE[color]), tube(
+        [[a[0], a[1], 3], *bends, [q[0], q[1], 29], q], 1.1)])
+    part(f"ckt-{wid}-end", wid.upper() + " contact", "w-black", dupont(ESP_ROW_X["top"], esp_pin_y(position)), CKT_ESP_AT)
+for key in HOUSINGS:
+    part("ckt-housing-" + key, "Housing " + key.upper(), "w-black", esp_housing(key), CKT_ESP_AT)
+part("ckt-housing-driver", "12-way 1.5 mm housing", "w-black", DRIVER_HOUSING)
+
+# The harness as one tied bundle: two layers of wires along a centre line, fanned out at both ends
+BUNDLE = [([22, -34], [1, .15]), ([34, -56], [.75, .66]), ([62, -66], [.1, 1]), ([100, -67], [0, 1]), ([136, -66], [-.1, 1])]
+BUNDLE_SLOT = {w: i for i, w in enumerate(("S1", "S2", "S12", "S9", "S10", "S3", "S4", "S5", "S6", "S7", "S8"))}
+for i, (w, color) in enumerate(HARNESS_COLOR.items()):
+    dx = 10.5 + 1.5 * i
+    start = [[dx, 1.9, 9.9], [dx, 1.2, 13.5], [dx, -7, 14]]
+    if w == "S11":
+        b = pad(CKT_B_AT, "IN+")
+        route = [*start[:2], [dx + 1, -5, 13], [44, -11, 5], [76, -10, 3], [96, 14, 3], [136, 20, 3], [144, 40, 6], [b[0] - 4, b[1] + 1.5, 6], [b[0], b[1] + .8, 3]]
+    else:
+        n = BUNDLE_SLOT[w]
+        across, z = (n // 2 - 2.5) * 1.5, 3 + 1.5 * (n % 2)
+        route = [*start, *([c[0] + across * v[0], c[1] + across * v[1], z] for c, v in BUNDLE), *(esp_point(p) for p in reversed(ESP_WIRES[w][1]))]
+    part("ckt-" + w.lower(), w, "w-black", [paint(color), tube(route, .68, 10)])
+
+ties = [paint("#f4f5f3")]
+for x, y, along in ((21.5, -33, "y"), (100, -67, "x")):
+    ties.append(box(x - 5.4, x + 5.4, y - .9, y + .9, 1.9, 5.5) if along == "y" else box(x - .9, x + .9, y - 5.4, y + 5.4, 1.9, 5.5))
+part("ckt-ties", "Cable ties", "tape", ties)
+
+# Where to look and to touch, check by check
+SCREW_TOP, PIN_1 = 18.4, 10.5
+
+
+def at_esp(row: str, position: int) -> list:
+    return esp_point([ESP_ROW_X[row], esp_pin_y(position), 20])
+
+
+def at_driver(position: int) -> list:
+    return [PIN_1 + 1.5 * (position - 1), 1.9, 10.1]
+
+
+def ring(p: list, half: float) -> Shapes:
+    return outline(p[0] - half, p[0] + half, p[1] - half, p[1] + half, p[2], .8)
+
+
+B_IN_PLUS, B_IN_MINUS = pad(CKT_B_AT, "IN+", 3.2), pad(CKT_B_AT, "IN-", 3.2)
+CHECKS = {   # check -> ((red tip, lean), (black tip, lean))
+    1: (([HV_PLUS, 44.75, SCREW_TOP], (22, 8)), ([HV_MINUS, 44.75, SCREW_TOP], (-14, 10))),
+    2: ((B_IN_PLUS, (-4, 22)), (B_IN_MINUS, (-18, -14))),
+    3: ((at_esp("top", 11), (4, 24)), (at_esp("top", 10), (-24, 4))),
+    4: ((at_esp("bottom", 8), (-16, 14)), (at_esp("bottom", 9), (2, 22))),
+    5: ((at_driver(1), (-14, 4)), (at_esp("bottom", 1), (3, -14))),
+    6: ((at_esp("top", 1), (-14, -14)), (at_esp("top", 2), (-20, 10))),
+    7: ((at_driver(11), (10, 8)), (B_IN_PLUS, (-4, 22))),
+    8: (([XT_MINUS[0], XT_MINUS[1] - 2.4, XT_MINUS[2] - 2], (-16, -8)), (at_esp("top", 10), (-24, 4))),
+}
+for n, ((red_tip, red_lean), (black_tip, black_lean)) in CHECKS.items():
+    probe(f"check{n}-r", "red", red_tip, red_lean)
+    probe(f"check{n}-b", "black", black_tip, black_lean)
+part("check1-mark", "HVIN screws", "target", ring([HV_PLUS, 44.75, 18.05], 2.3) + ring([HV_MINUS, 44.75, 18.05], 2.3))
+part("check2-mark", "IN+ and IN− pads", "target", pad_rings(CKT_B_AT, "IN+", "IN-"))
+part("check7-mark", "IN+ pad", "target", pad_rings(CKT_B_AT, "IN+"))
+part("check8-mark", "Ground path", "target", pad_rings(FAN_BUCK_AT, "IN-", "OUT-") + pad_rings(CKT_B_AT, "IN-", "OUT-") + ring([HV_MINUS, 44.75, 18.05], 2.3))
+part("check9-mark", "Empty pins", "target", [
+    paint(HILITE), *(box(ESP_ROW_X["bottom"] - .6, ESP_ROW_X["bottom"] + .6, esp_pin_y(i) - .6, esp_pin_y(i) + .6, 5.95, 12.6) for i in (3, 11))], CKT_ESP_AT)
+
+
+pulls: Shapes = []
+for x in (TERMINAL_X["B1"], TERMINAL_X["B2"], TERMINAL_X["A1"], TERMINAL_X["A2"], HV_MINUS, HV_PLUS):
+    pulls += arrow([x, 66, 14], [0, 1, 0], 15)
+for module in (FAN_BUCK_AT, CKT_B_AT):
+    for name in BUCK_PAD:
+        pulls += arrow(pad(module, name, 8), [-.4 if name[0] == "I" else .4, 0, 1], 14)
+for p in (XT_MINUS, XT_PLUS):
+    pulls += arrow([p[0], p[1], p[2] + 12], [0, 0, 1], 16)
+part("check11-pull", "Tug here", "tug", pulls)
+
 # ==================== bench: test crimps, enlarged (2.5) ====================
 
 
 def tug(pid: str, x: float, y: float, z: float) -> None:
-    part(pid, "Tug here", "tug", [paint(HILITE), tube([[x, y, z], [x + 20, y, z], [x + 20, y, z], [x + 31, y, z]], [1.7, 1.7, 5, .05], 28)])
+    part(pid, "Tug here", "tug", arrow([x, y, z], [1, 0, 0], 31, 1.7, 5, 20 / 31))
 
 
 def crimp_wing(x0: float, x1: float, w: float, h: float, t: float) -> list:
@@ -738,7 +773,7 @@ def psu() -> Shapes:
               box(x - .35, x + .35, SCREW_Y - 2.4, SCREW_Y + 2.4, SCREW_Z + 2, SCREW_Z + 2.05)]
     s += [paint("#f4f5f3"), box(15, 105, 28, 40, PSU_H, PSU_H + .06)]
     for n, x in PSU_SCREW.items():
-        s += ground_sign(x, 34.2, PSU_H + .06, 7, PAPER_INK) if n == "E" else [text(n[:2].replace("-", "−"), x, 34, PSU_H + .12, 4.6, PAPER_INK)]
+        s += ground_sign(x, 34.2, PSU_H + .06, 7, INK) if n == "E" else [text(n[:2].replace("-", "−"), x, 34, PSU_H + .12, 4.6, INK)]
     return s
 
 
@@ -793,10 +828,9 @@ def psu_screw(name: str) -> list:
     return [PSU_AT[0] + PSU_SCREW[name], PSU_AT[1] + SCREW_Y, SCREW_Z]
 
 
-def fork(name: str, color: str) -> Shapes:
+def psu_fork(name: str, color: str) -> Shapes:
     """Insulated fork terminal under a screw of the supply, its wire leaving towards -y."""
-    x, y, z = psu_screw(name)
-    return [paint(FERRULE), box(x - 3.2, x + 3.2, y - 8, y + 3.4, z - .8, z), paint(color), tube([[x, y - 7, z + .6], [x, y - 9, z + .6], [x, y - 20, z + .6]], [2.2, 3, 2.7], 22)]
+    return fork(psu_screw(name), color)
 
 
 def striped(points: list, r: float, color: str, stripe: bool) -> Shapes:
@@ -813,29 +847,24 @@ for n, (color, name, kind) in MAINS.items():
     part("mains-" + n.lower(), name, kind, [
         paint(SLEEVE), slab_z(tx - 2, tx + 2, ty - 4.2, ty + 4.2, top + 1, top + 17, 1.2),
         *striped([[tx, ty, top + 16], [tx, ty, top + 24 + lift], [tx + (sx - tx) * .4, ty + 16, top + 28 + lift], [sx, sy - 42, 30 + lift / 2], *lead_in], 1.45, color, n == "E"),
-        *fork(n, SLEEVE)])
+        *psu_fork(n, SLEEVE)])
     cx, cy = CHECK_C14[0] - C14_TAB[n][0], CHECK_C14[1] - C14_TAB[n][1]
     part("mains-check-" + n.lower(), name, kind, [
-        *striped([[cx, cy, CHECK_Z - 20], [cx, cy, CHECK_Z - 28], [cx, cy + 14, 9], [sx, sy - 36, 9], *lead_in], 1.45, color, n == "E"), *fork(n, SLEEVE)])
+        *striped([[cx, cy, CHECK_Z - 20], [cx, cy, CHECK_Z - 28], [cx, cy + 14, 9], [sx, sy - 36, 9], *lead_in], 1.45, color, n == "E"), *psu_fork(n, SLEEVE)])
 
 for c, screw, dx in (("red", "V+2", -1.7), ("black", "V-1", 1.7)):
     sx, sy, sz = psu_screw(screw)
     x, y = SLOT[0] + dx, SLOT[1]
     part("dc-" + c, f"36 V lead, {c}", "w-" + c, [
         paint(WIRE[c]), tube([[sx, sy - 19, sz + .6], [sx, sy - 27, sz + 4], [sx, sy - 42, 31], [sx + (x - sx) * .6, sy - 58, 42], [x, y + 3, 40], [x, y, 28], [x, y, 9], [x, y - 5, 3.5], [x, y - 34, 3], [x, y - 62, 3]], 1.5),
-        *fork(screw, "#b3261f" if c == "red" else "#1d2023")])
+        *psu_fork(screw, "#b3261f" if c == "red" else "#1d2023")])
 
 probe("ground-r", "red", [CHECK_C14[0], CHECK_C14[1] - 4, CHECK_Z + 5.2], (20, -8))
 probe("ground-b", "black", [PSU_AT[0] + 108, PSU_AT[1] + 46, PSU_H], (16, -6))
 
 # ==================== bench: female XT60 on the PSU lead (4.3, 4.4) ====================
 XT60_AT = [140, -6, 0]
-xt60 = [paint("#e6b422"), ["prism", "z", [[-8, -1.6], [-5.4, -4.1], [8, -4.1], [8, 4.1], [-5.4, 4.1], [-8, 1.6]], 24, 40]]
-for x in (-3.6, 3.6):
-    xt60 += [paint("#8a6a12"), cyl("z", [x, 0, 0], 2.9, 40, 40.05), paint(GOLD), cyl("z", [x, 0, 0], 2.5, 40.05, 40.1),
-             paint("#17191b"), cyl("z", [x, 0, 0], 1.7, 40.1, 40.15)]
-part("xt60-f", "Female XT60 on the PSU lead", "electronics", xt60 + [
-    text("−", -3.6, -4.12, 33, 5, PAPER_INK, (1, 0, 0), (0, 0, 1)), text("+", 3.6, -4.12, 33, 5, PAPER_INK, (1, 0, 0), (0, 0, 1))], XT60_AT)
+part("xt60-f", "Female XT60 on the PSU lead", "electronics", xt60_female(24), XT60_AT)
 for c, dx in (("red", 3.6), ("black", -3.6)):
     part("psu-lead-" + c, f"PSU lead, {c}", "w-" + c, [
         paint(WIRE[c]), tube([[dx, 0, 24.5], [dx, 0, 17], [dx - 9, 3 - dx * .3, 7], [-34, 6 - dx * .7, 3], [-78, 8 - dx * .7, 3]], 1.7),
@@ -844,5 +873,4 @@ probe("volt-xt-r", "red", [XT60_AT[0] + 3.6, XT60_AT[1], 38], (16, 6))
 probe("volt-xt-b", "black", [XT60_AT[0] - 3.6, XT60_AT[1], 38], (-18, 6))
 
 if __name__ == "__main__":
-    with open(sys.argv[1], "w", encoding="utf-8") as f:
-        json.dump({"parts": PARTS}, f, ensure_ascii=False, separators=(",", ":"))
+    save(sys.argv[1])

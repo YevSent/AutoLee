@@ -86,7 +86,7 @@ EOF
 
 ## Page check
 
-Opens every step in headless Chromium. Must print `43/43 steps render`; takes a few minutes:
+Opens every step in headless Chromium. Must print `44/44 steps render`; takes a few minutes:
 
 ```bash
 uv run --no-project --env-file .env python -I -B - <<'EOF'
@@ -138,7 +138,8 @@ The full format is in the skill's `references/step-schema.md`. In short:
 - Draw a component once, in `components.py`, and use that drawing everywhere. Generic parts come from `tools/drawings.py`.
 - After moving a drawing, check the labels on it: their positions are fixed in `steps.json`.
 - Draw and name only what the builder looks for, connects or checks.
-- Wire ids, colours and pins come from `docs/wiring/`.
+- Wire ids, colours, pins and lengths come from `docs/wiring/`. The lengths are also printed in the drawings (`length()` in
+  `components.py`, labels and tables in `steps.json`, `docs/wiring/img/`): change them together.
 
 ## Publishing
 

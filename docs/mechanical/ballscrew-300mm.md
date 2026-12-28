@@ -2,7 +2,7 @@
 
 The BOM's 250 mm SFU1605 BK12/BF12 kit is hard to buy. A **300 mm kit works uncut** if you print one different part, **Frame-Top v2**, which takes up the extra Δ = 50 mm. Every other printed part, the fasteners and the firmware stay the same.
 
-> **Status:** the part exists only as a FreeCAD model, `model/freecad/AutoLee-Frame-Top-v2.FCStd`. Nothing has been sliced or printed.
+> **Status:** not sliced or printed yet. Model: [`AutoLee-Frame-Top-v2.FCStd`](../../model/freecad/AutoLee-Frame-Top-v2.FCStd); to print: [`AutoLee-Frame-Top-v2.3mf`](../../model/freecad/AutoLee-Frame-Top-v2.3mf), already tilted like plate 2.
 
 ## Why Frame-Top and not a longer backplane
 
@@ -24,13 +24,13 @@ The BF12's bearing can sit anywhere inside its 20 mm housing, so any Δ from 46.
 | **Frame-Top** | 64.5 × 118 × 101 mm → 64.5 × 168 × 111 mm |
 | Ball screw kit | SFU1605, 300 mm overall, standard BK12/BF12 ends, Ø10 mm motor end. Not 1610 or 1204: their lead and nut differ |
 | Motor leads | About 50 mm longer route |
-| Display harness | Up to 50 mm longer route, against a 300 mm limit |
+| Display harness | 50 mm longer route: about 380 mm by the CAD, so cut it to **420 mm**. A 300 mm harness is too short ([logic-harness.md](../wiring/logic-harness.md#length)) |
 
 ## Frame-Top v2: the edit
 
 ![Side cut through Frame-Top, stock and v2: the arm with the BK12 pocket and motor mount rises by Δ, a filler block closes the front column, and a new back column joins the arm to the unmoved back strip](img/frame-top-300mm-section.svg)
 
-`model/freecad/build_assembly.py` makes all seven edits from the 3MF. Set `AUTOLEE_DELTA` for a Δ other than 50 mm. To do them by hand, use this list; the numbers match the figure.
+`tools/build_assembly.py` makes all seven edits from the 3MF. Set `AUTOLEE_DELTA` for a Δ other than 50 mm. To do them by hand, use this list; the numbers match the figure.
 
 Coordinates are Frame-Top's own in the 3MF, in mm from the centre of its bounding box: **x** is width, **y** is height and **z** is depth (negative towards the backplane). **Move parts only along +y:** any x or z shift puts the BK12 out of line with the BF12.
 
@@ -71,16 +71,16 @@ flowchart TD
   F --> G["6 · Bench assembly, off the press<br/>backplane + Frame-Bottom + Frame-Top v2<br/>screw in BK12 / BF12<br/>BF12 bearing inside its housing?"]
   G --> G1{"Turn the screw by hand<br/>through full travel:<br/>smooth, no tight spots?"}
   G1 -->|tight| G2["Look for an x/z shift in the edit<br/>or a tilted support"] --> D
-  G1 -->|smooth| H["7 · Mount on the press<br/>sled onto the posts, then the frame<br/>motor mount, coupler, motor<br/>display harness down the new channel"]
-  H --> H1{"Display harness route<br/>≤ 300 mm?"}
-  H1 -->|no| H2["350 mm leads bundled with GND<br/>SPI errors → 2 MHz fallback"] --> I
-  H1 -->|yes| I["8 · Power on, Calibrate<br/>check travel= in the log"]
+  G1 -->|smooth| H1{"Display harness leads<br/>≥ 420 mm?"}
+  H1 -->|no| H2["Extend them on the bench<br/>build manual, Step 3.8"] --> H
+  H1 -->|yes| H["7 · Mount on the press<br/>sled onto the posts, then the frame<br/>motor mount, coupler, motor<br/>display harness down the new channel"]
+  H --> I["8 · Power on, Calibrate<br/>check travel= in the log"]
   I --> J["9 · Auto SG with the press empty<br/>then a test run"]
 ```
 
 ## Risks and open checks
 
-- **Display harness over 300 mm:** use 350 mm leads bundled with their ground wire. If SPI errors follow, change `setSPISpeed(4000000)` to `2000000` in `AutoLee/AutoLee.ino`.
+- **Display harness:** its leads need 420 mm, bundled with their ground wire. SPI is not tested at that length. If SPI errors follow, change `setSPISpeed(4000000)` to `2000000` in `AutoLee/AutoLee.ino`.
 - **Alignment:** a small x or z error causes binding and false jam detections. Do the slicer checks and the hand-turn test before any wiring.
 - **BF12 bearing:** with the BK12 clamped in its pocket, check that the bearing sits fully inside its housing.
 - **Converted meshes** can shift by fractions of a millimetre. Check the BK12 pocket and the post holes against the stock part.

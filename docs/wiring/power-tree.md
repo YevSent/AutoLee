@@ -1,6 +1,6 @@
 # Power tree (36 V version)
 
-Red = positive, orange = 5 V, black = ground, dotted grey = connection inside a module. At most two wires meet at any terminal or pad.
+Line colours show the voltage, not the wire: red = positive, orange = 5 V, black = ground, dotted grey = connection inside a module. In the logic harness S11 (+24 V) is **green** and S9 (ground) is **blue**. At most two wires meet at any terminal or pad.
 
 ```mermaid
 flowchart LR
@@ -8,7 +8,7 @@ flowchart LR
     XTP["XT60 male +<br/>solder cup"]
     XTN["XT60 male −<br/>solder cup"]
     SW["ON/OFF toggle<br/>fork terminals"]
-    ES["E-stop NC contact<br/>fork terminals"]
+    ES["E-stop NC contact<br/>solder tabs"]
   end
   subgraph HV["TMC5160T Plus · HVIN screw terminal<br/>twin ferrules"]
     HVP["8-60V = J1 +36 V"]
@@ -40,23 +40,23 @@ flowchart LR
   ESPV["ESP32 VBUS"]
   ESPG["ESP32 GND pins<br/>Dupont"]
 
-  XTP -->|"P1 · solder → fork"| SW
-  SW -->|"P2 · fork → fork"| ES
-  ES -->|"P3 · fork → twin ferrule"| HVP
-  HVP -->|"P5 · twin ferrule → solder"| AIP
-  XTN ---|"G1 · solder → twin ferrule"| HVN
-  HVN ---|"G3 · twin ferrule → solder"| AIN
+  XTP -->|"P1 ≈ 120 mm<br/>solder → fork"| SW
+  SW -->|"P2 ≈ 450 mm<br/>fork → solder"| ES
+  ES -->|"P3 ≈ 400 mm<br/>solder → twin ferrule"| HVP
+  HVP -->|"P5 ≈ 120 mm<br/>twin ferrule → solder"| AIP
+  XTN ---|"G1 ≈ 250 mm<br/>solder → twin ferrule"| HVN
+  HVN ---|"G3 ≈ 120 mm<br/>twin ferrule → solder"| AIN
   AIN -.-|"on-board common"| AON
   FHP -->|"fan lead · plug"| FANP
-  AOP -->|"P8 · solder"| BIP
+  AOP -->|"P8 ≈ 90 mm<br/>solder"| BIP
   FHN ---|"fan lead · plug"| FANN
-  AON ---|"G6 · solder"| BIN
-  BIP -->|"S11 · solder → harness"| T11
+  AON ---|"G6 ≈ 90 mm<br/>solder"| BIN
+  BIP -->|"S11 ≈ 170 mm<br/>solder → harness"| T11
   BIN -.-|"on-board common"| BON
-  BOP -->|"P9 · solder → Dupont"| ESPV
-  BON ---|"G7 · solder → Dupont"| ESPG
-  T9 ---|"S9 · harness → Dupont"| ESPG
-  T12 ---|"S12 · harness → Dupont"| ESPG
+  BOP -->|"P9 ≈ 300 mm<br/>solder → Dupont"| ESPV
+  BON ---|"G7 ≈ 300 mm<br/>solder → Dupont"| ESPG
+  T9 ---|"S9 ≈ 370–420 mm<br/>harness → Dupont"| ESPG
+  T12 ---|"S12 ≈ 370–420 mm<br/>harness → Dupont"| ESPG
   T11 -.-|"on-board 24V net"| FHP
   HVN -.-|"on-board GND"| FHN
 
@@ -66,7 +66,7 @@ flowchart LR
   linkStyle 13 stroke:#f08c00,stroke-width:3px
 ```
 
-Wire details are in [cable-schedule.md](cable-schedule.md); converter settings in [power-conversion.md](../components/power-conversion.md).
+Lengths are start cuts: cut long, route, then trim. Wire details are in [cable-schedule.md](cable-schedule.md); converter settings in [power-conversion.md](../components/power-conversion.md).
 
 ## Ground path
 

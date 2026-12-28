@@ -12,7 +12,7 @@ Baseline: PEP 8 (style), PEP 257 (docstrings), PEP 484/585/604 (types), written 
 | Files | Interpreter | May import |
 |---|---|---|
 | `manual/src/components.py`, `manual/tools/build_*.py` | Python 3.12, `uv run --no-project python -I` (see `Makefile`) | Standard library only |
-| `manual/tools/export_freecad.py`, `model/freecad/*.py` | Python bundled with the FreeCAD flatpak | Standard library, `numpy`, FreeCAD modules (`FreeCAD`, `Part`, `Mesh`, …) |
+| `manual/tools/export_freecad.py`, `tools/*.py` | Python bundled with the FreeCAD flatpak | Standard library, `numpy`, FreeCAD modules (`FreeCAD`, `Part`, `Mesh`, …) |
 
 - Adding a dependency, `pyproject.toml` or venv is a design decision: put it in the plan, do not slip it in.
 - `-I` leaves the script's folder off `sys.path`. A script that imports a sibling module adds its own folder first: `sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))`.
@@ -65,4 +65,4 @@ Baseline: PEP 8 (style), PEP 257 (docstrings), PEP 484/585/604 (types), written 
 No linter, formatter or type checker is configured, so do not claim one passed. After a change:
 
 - `manual/`: `make manual`, then `make manual-check`. It must end with `0 problems, 0 warnings`.
-- `model/freecad/build_assembly.py`: run it headless, then read `build_assembly.log` for `ERROR` and for the overlap and gap values. It always exits with 0, so the exit code proves nothing.
+- `tools/build_assembly.py`: run it headless, then read `build_assembly.log` for `ERROR` and for the overlap and gap values. It always exits with 0, so the exit code proves nothing.

@@ -3,12 +3,12 @@
 ```mermaid
 flowchart LR
   AC["230 V mains<br/>C14 inlet"] --> PSU["36 V 10 A PSU<br/>open frame, in printed casing"]
-  PSU -->|"18 AWG lead"| XTF["XT60 female<br/>on PSU lead"]
+  PSU -->|"18 AWG lead<br/>0.5–1.0 m"| XTF["XT60 female<br/>on PSU lead"]
   XTF --> XTM["XT60 male<br/>panel mount on AutoLee"]
-  XTM -->|"P1 +"| SW["ON/OFF toggle"]
-  SW -->|"P2"| ES["E-stop (NC)"]
-  ES -->|"P3 · fork → twin ferrule"| J1(("TMC HVIN 8-60V<br/>= +36 V net"))
-  XTM -->|"G1 · twin ferrule"| J2(("TMC HVIN GND"))
+  XTM -->|"P1 ≈ 120 mm"| SW["ON/OFF toggle"]
+  SW -->|"P2 ≈ 450 mm"| ES["E-stop (NC)"]
+  ES -->|"P3 ≈ 400 mm<br/>solder → twin ferrule"| J1(("TMC HVIN 8-60V<br/>= +36 V net"))
+  XTM -->|"G1 ≈ 250 mm<br/>twin ferrule"| J2(("TMC HVIN GND"))
 
   linkStyle 1,3,4,5 stroke:#d62828,stroke-width:3px
   linkStyle 6 stroke:#000,stroke-width:3px
@@ -19,7 +19,7 @@ flowchart LR
 - **PSU:** generic open-frame "36V 10A 360W" supply in the printed casing. Its real output is unverified: similar units give about 34–38 V. Measure it with no load before connecting anything, and leave its trim pot at the factory setting.
 - **XT60:** **female** on the PSU lead (the live side), **male** on AutoLee, so no live pins are exposed. The male sits in the driver housing's end wall.
 - **ON/OFF switch:** beside the XT60, in the + line.
-- **E-stop:** in its own housing above the motor, in the + line after the switch. It cuts motor and logic power together.
+- **E-stop:** in its own housing above the motor, in the + line after the switch. It cuts motor and logic power together. It has three solder tabs: find the NC pair with the meter ([Step 3.6](../wiring/build-order.md#step-36-fit-the-control-panel)).
 
 ## Rules
 

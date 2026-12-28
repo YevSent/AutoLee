@@ -1,6 +1,6 @@
 # Motor coil wiring
 
-NEMA 23, 4-wire, 4.0 A, into the driver's MOTOR terminal with ferrules.
+NEMA 23, 4-wire, 4.0 A, into the driver's MOTOR terminal with ferrules. M1–M4 are the motor's own leads: match the ferrule to their gauge, and extend them with 18 AWG if they are short ([sizes](cable-schedule.md#wire-gauges)).
 
 ```mermaid
 flowchart LR
@@ -16,10 +16,10 @@ flowchart LR
     T1A["1A · silk A1"]
     T2A["2A · silk A2"]
   end
-  MG ---|"M1"| T1B
-  MK ---|"M2"| T2B
-  MR ---|"M3"| T1A
-  MB ---|"M4"| T2A
+  MG ---|"M1 ≈ 350 mm"| T1B
+  MK ---|"M2 ≈ 350 mm"| T2B
+  MR ---|"M3 ≈ 350 mm"| T1A
+  MB ---|"M4 ≈ 350 mm"| T2A
 
   linkStyle 0 stroke:#3cb043,stroke-width:3px
   linkStyle 1 stroke:#000,stroke-width:3px

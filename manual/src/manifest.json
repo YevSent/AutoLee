@@ -1,5 +1,5 @@
 {
- "source": "model/freecad/AutoLee-stock-250mm.FCStd, AutoLee-assembly-250-vs-300mm.FCStd, AutoLee-DriverHousing-BuckB.FCStd (placed by model/freecad/build_assembly.py); AutoLee-separate-boxes.FCStd (PSU enclosure, position not defined)",
+ "source": "model/freecad/AutoLee-stock-250mm.FCStd, AutoLee-assembly-250-vs-300mm.FCStd, AutoLee-DriverHousing-BuckB.FCStd (placed by tools/build_assembly.py); AutoLee-separate-boxes.FCStd (PSU enclosure, position not defined)",
  "inputs": [
   "../build/fc.json.gz"
  ],
@@ -345,6 +345,34 @@
    ]
   },
   {
+   "id": "sled-moving",
+   "name": "Sled and ball nut",
+   "kind": "printed",
+   "loose": true,
+   "from": [
+    {
+     "doc": "stock",
+     "label": "A: Sled top"
+    },
+    {
+     "doc": "stock",
+     "label": "A: Sled bottom"
+    },
+    {
+     "doc": "stock",
+     "label": "A: Ball nut flange"
+    },
+    {
+     "doc": "stock",
+     "label": "A: Ball nut body"
+    },
+    {
+     "doc": "stock",
+     "label": "A: Ball nut bracket"
+    }
+   ]
+  },
+  {
    "id": "coupler",
    "name": "Coupler 8 → 10 mm",
    "kind": "hardware",
@@ -437,33 +465,6 @@
      20.25,
      0,
      -201
-    ]
-   ]
-  },
-  {
-   "id": "bolt-housing",
-   "name": "M3 × 10 bolt",
-   "kind": "bolt",
-   "dir": [
-    0,
-    1,
-    0
-   ],
-   "shapes": [
-    [
-     "bolt",
-     "y",
-     [
-      0,
-      0,
-      -70.5
-     ],
-     61.5,
-     1,
-     3,
-     10,
-     5.5,
-     3
     ]
    ]
   },

@@ -43,6 +43,7 @@ Parts for both AutoLee power versions. See [README: Two power versions](README.m
 | 11 | Dupont Connector Kit + Crimping Tool | 2.54 mm connectors, housings, and ratcheting crimper | [Amazon.com](https://www.amazon.com/Crimping-Connector-Assortment-Ratcheting-0-25-1-5mm%C2%B2/dp/B0FJ8LCZ9W?tag=kldesign00-20) |
 | 12 | Ferrule Connector Kit + Crimping Tool | For power and motor wires to the TMC5160 clamp terminals | [Amazon.com](https://www.amazon.com/Preciva-Hexagonal-Self-adjustable-Terminals-Connectors/dp/B0D3D65VZT?tag=kldesign00-20) |
 | 12b | Insulated Fork Terminals + Female Spade Connectors (36 V version) | Forks for the PSU screw terminals (size to the terminal screw; flanged/locking type recommended). Fully insulated female spades for the C14 inlet tabs (size to the tabs, typically 4.8 or 6.3 mm) | [Amazon.se](https://www.amazon.se/dp/B0H7WBF4PW?tag=kldesign-21) · [Amazon.com](https://www.amazon.com/dp/B0DMRWTW7J?tag=kldesign00-20) |
+| 12c | Logic harness plug, 1 + 1 spare | **Female** ZH 1.5 mm 12-pin plug (JST ZHR-12 housing, SZH-002T-P0.5 contacts, or compatible) with 26 AWG leads, for the driver's 12-pin connector. Leads **at least 370 mm, or 420 mm with the 300 mm screw**: the common 300 mm sets are too short and have to be [extended](docs/wiring/logic-harness.md#length). Cable sets can come as male/female pairs: the male half doesn't fit the driver. Don't go by the wire colors: [logic-harness.md: Parts](docs/wiring/logic-harness.md#parts) | — |
 
 ## 36 V Version — Additional Parts (recommended)
 
@@ -51,8 +52,8 @@ Parts for both AutoLee power versions. See [README: Two power versions](README.m
 | 13 | Power Supply | 36 V, 10 A, open frame (enclosed in printed PSU casing). **Set the input voltage selector to your mains voltage before powering up** | [Amazon.se](https://www.amazon.se/dp/B0BX2HH4LX?tag=kldesign-21) · [Amazon.com](https://www.amazon.com/dp/B0DQ87D9PT?tag=kldesign00-20) |
 | 14 | IEC C14 Panel Inlet | Mains inlet for the PSU casing | [Amazon.se](https://www.amazon.se/dp/B0D4MB1321?tag=kldesign-21) · [Amazon.com](https://www.amazon.com/Panel-Adapter-Connector-Socket-MXR/dp/B07DCXKNXQ?tag=kldesign00-20) |
 | 15 | Mains Power Cable | 3-core grounded, IEC C13 plug, wall plug for your country | [Amazon.se](https://www.amazon.se/dp/B06WWBPCN8?tag=kldesign-21) · [Amazon.com](https://www.amazon.com/dp/B072LPBVP7?tag=kldesign00-20) |
-| 16 | XT60 Connector, male panel-mount | Mounts in the AutoLee as the power input. **Buy together with 16b** | [Amazon.com](https://www.amazon.com/XT60E-M-Battery-Connector-Mountable-Aircraft/dp/B0BC1TPNSK?tag=kldesign00-20) |
-| 16b | XT60 Connector, female | Goes on the end of the PSU lead and plugs into the male connector (16). **Buy together with 16** | [Amazon.com](https://www.amazon.com/ELFCULB-Terminal-Connector-Battery-Portable/dp/B0C9D7YY2T?tag=kldesign00-20) |
+| 16 | XT60 Connector, **male, panel type** with a screw ear on each side (XT60E-M or XT60E1-M), 1 pc | Mounts in the AutoLee as the power input. A plain XT60 can't be screwed to the housing. **Buy together with 16b** | [Amazon.com](https://www.amazon.com/XT60E-M-Battery-Connector-Mountable-Aircraft/dp/B0BC1TPNSK?tag=kldesign00-20) |
+| 16b | XT60 Connector, **female, cable type** without ears (XT60-F, or XT60H-F with a cap), 1 pc | Goes on the end of the PSU lead and plugs into the male connector (16). **Buy together with 16** | [Amazon.com](https://www.amazon.com/ELFCULB-Terminal-Connector-Battery-Portable/dp/B0C9D7YY2T?tag=kldesign00-20) |
 | 17 | Step-down 36 V → 24 V (Buck A) | LM2596HVS adjustable buck module (53 V maximum input; a 35 V LM2596S is out of rating) — **must be set to 24 V before connecting loads** | [Amazon.se](https://www.amazon.se/dp/B0DK6M63YL?tag=kldesign-21) · [Amazon.com](https://www.amazon.com/dp/B0D7ZWVSFW?tag=kldesign00-20) |
 | 18 | Step-down 24 V → 5 V (Buck B) | LM2596S adjustable buck module, 43.3 × 21.2 mm, set to 5.0 V | — |
 | 19 | Mains-rated wire | C14 inlet → PSU L/N/⏚ inside the casing. Flexible stranded, 18 AWG, mains-rated: type and voltage rating in [cable-schedule.md: Wire gauges](docs/wiring/cable-schedule.md#wire-gauges). Either three single-core wires in brown (L), blue (N) and green/yellow (⏚), or 3-core jacketed cable (Amazon.com link, 18 AWG, 600 V): **red (L), black (N), yellow (⏚)** | [Amazon.com](https://www.amazon.com/CONEPY-Conductor-Electrical-Waterproof-Automotive/dp/B0DZXPWMLF?tag=kldesign00-20) |
@@ -79,7 +80,8 @@ Parts for both AutoLee power versions. See [README: Two power versions](README.m
 | 1 pcs | M4 x 20mm | Display mount |
 | 4 pcs | M3 x 30mm | 24V Fan |
 | 4 pcs | M3 x 5mm | TMC5160T |
-| 1 pcs | M3 x 10mm | Driverhousing mounting to backplane|
+| 1 pcs | M3 x 8mm, **countersunk** | Driver housing to the backplane, at the bottom |
+| 2 pcs | M4 x 20mm, **countersunk** | Driver housing, at the top, through the backplane into Frame-Top ([why](docs/open-questions.md#mechanical)) |
 | 2 pcs | M3 x 10mm | Driverhousinglid|
 | 4 pcs | M2 x 5mm | Display |
 
@@ -92,13 +94,19 @@ Parts for both AutoLee power versions. See [README: Two power versions](README.m
 
 ### Heat Inserts
 
-| Qty | Size | Used For | Link |
-|-----|------|----------|------|
-| 16 pcs | M4 Heat insert | Motor, Motor mount, Backplane upper, Backplane lower, Display mount | [Amazon.se](https://www.amazon.se/dp/B09MTTC7S9?tag=kldesign-21) · [Amazon.com](https://www.amazon.com/dp/B0FCXXW62N?tag=kldesign00-20) ¹ |
-| 8 pcs | M5 Heat insert | Ballscrew mount | [Amazon.se](https://www.amazon.se/dp/B07YSVXWS8?tag=kldesign-21) · [Amazon.com](https://www.amazon.com/dp/B0FCXXW62N?tag=kldesign00-20) ¹ |
-| 5 pcs | M3 Heat insert | TMC5160T mount, Driverhousing to backplane | [Amazon.se](https://www.amazon.se/dp/B08BCRZZS3?tag=kldesign-21) · [Amazon.com](https://www.amazon.com/dp/B0FCXXW62N?tag=kldesign00-20) ¹ |
+**Buy by the outside diameter, not only the thread:** the same thread is sold in several outside diameters, and one that is too thin drops straight into the hole.
+
+| Qty | Thread | Outside Ø | Length | Holes in the prints | Used For | Link |
+|-----|--------|-----------|--------|---------------------|----------|------|
+| 16 pcs | M4 | **6.3 mm** | about 8 mm | Ø5.5–5.7 mm (display mount: Ø6.1 mm) | Frame-Top (8), Frame-Bottom (4), Motor mount (4) | [Amazon.se](https://www.amazon.se/dp/B09MTTC7S9?tag=kldesign-21) · [Amazon.com](https://www.amazon.com/dp/B0FCXXW62N?tag=kldesign00-20) ¹ |
+| 8 pcs | M5 | **about 7 mm** | up to 9.5 mm | Ø6.5 mm | Frame-Top (4), Frame-Bottom (4), for the ball screw's BK12 and BF12 | [Amazon.se](https://www.amazon.se/dp/B07YSVXWS8?tag=kldesign-21) · [Amazon.com](https://www.amazon.com/dp/B0FCXXW62N?tag=kldesign00-20) ¹ |
+| 7 pcs | M3 | **5 mm** | up to 5 mm | Ø4.1–4.3 mm | Driver housing (4 for the driver, 2 for its lid), Backplane (1) | [Amazon.se](https://www.amazon.se/dp/B08BCRZZS3?tag=kldesign-21) · [Amazon.com](https://www.amazon.com/dp/B0FCXXW62N?tag=kldesign00-20) ¹ |
+
+**The 36 V version needs 17 of the M3 inserts:** 10 more, 4 for the step-downs and 6 for the PSU casing's lid ([listed below](#36-v-version--additional-fasteners)).
 
 > ¹ The US link is a bundle kit that includes M3, M4, and M5 inserts.
+>
+> The outside diameters in the linked kits are not confirmed: compare the listing with the table before you order. Hole sizes are measured on the 3MF.
 
 ### Also needed
 
@@ -110,15 +118,12 @@ Not counted in the tables above:
 | — | PLA filament, black and red | Printed parts. The slicer shows how much |
 | 3 pcs | M4 washer, about 12 mm wide | Motor mount to Frame-Top |
 | 6 pcs | M5 screws for the ball nut's 5.5 mm flange holes, length to fit your bracket | Ball nut to its bracket |
-| 2 pcs | Screws for 3 mm holes | Panel XT60 to the driver housing |
-| 2 pcs | Screws for 8 mm holes, size not known | Frame-Bottom to the press's base |
+| 2 pcs | M2.5 x 8mm, socket head | Panel XT60 to the driver housing, into the nuts in its ears. No nuts in yours: M2.5 x 12mm and 2 M2.5 nuts |
+| 2 or 3 pcs | Screws for 8 mm holes, size not known | Frame-Bottom to the press's base ([open question](docs/open-questions.md#mechanical)) |
 | 4 pcs | M5 washer, 1 mm thick | BK12 to Frame-Top |
-| 4 + 4 + 1 pcs | M5 x 30mm, M3 x 6mm, M4 x 12mm | Shorter screws for the BF12, the two step-downs (36 V version) and the display mount: [Screw lengths to check](docs/open-questions.md#screw-lengths-to-check) |
-| 2 + 2 pcs | M3 screws and M3 heat inserts (36 V version) | PSU casing lid |
-| 2 + 2 pcs | M3 screws and M3 heat inserts (36 V version) | C14 inlet to the PSU casing lid |
+| 4 + 1 pcs | M5 x 30mm, M4 x 12mm | Shorter screws for the BF12 and the display mount: [Screw lengths to check](docs/open-questions.md#screw-lengths-to-check) |
 | 2 pcs + spares | Twin ferrules, 2 × 18 AWG (36 V version) | HVIN terminals ([mm² sizes](docs/wiring/cable-schedule.md#wire-gauges)); the ferrule kit may not include them |
-| 1 set | Logic harness housing and leads | [logic-harness.md: Parts](docs/wiring/logic-harness.md#parts) |
-| — | Solder, flux, heat-shrink | XT60 and converter pads |
+| — | Solder, flux, desoldering wick, heat-shrink | XT60, E-stop tabs and converter pads |
 
 ### 36 V Version — Additional Fasteners
 
@@ -126,7 +131,25 @@ The 36 V version uses the same hardware as above (the XT60 mount replaces the DC
 
 | Qty | Size | Used For |
 |-----|------|----------|
-| 2 pcs | M3 x 8mm | 36 V → 24 V step-down |
-| 2 pcs | M3 Heat insert | 36 V → 24 V step-down |
-| 2 pcs | M3 x 8mm | 24 V → 5 V step-down (Buck B) |
-| 2 pcs | M3 Heat insert | 24 V → 5 V step-down (Buck B); needs the redesigned housing, `model/freecad/AutoLee-DriverHousing-BuckB.FCStd` |
+| 2 pcs | M3 x 6mm | 36 V → 24 V step-down |
+| 2 pcs | [M3 heat insert, Ø5 mm](#heat-inserts) | 36 V → 24 V step-down |
+| 2 pcs | M3 x 6mm | 24 V → 5 V step-down (Buck B) |
+| 2 pcs | M3 x 8mm, **countersunk** | PSU casing's lid, one through each side of the casing |
+| 2 pcs | [M3 heat insert, Ø5 mm](#heat-inserts) | PSU casing's lid, in its side tabs |
+| 2 pcs | M3 x 10mm, head to suit the inlet, usually countersunk | C14 inlet to the PSU casing's lid |
+| 2 pcs | [M3 heat insert, Ø5 mm](#heat-inserts) | PSU casing's lid, beside the C14 opening |
+| 2 pcs | M3 x 10mm, socket head | Clamp for the 36 V lead, inside the PSU casing's lid. Print the clamp: [AutoLee-PSU-Lead-Clamp.3mf](model/freecad/AutoLee-PSU-Lead-Clamp.3mf) |
+| 2 pcs | [M3 heat insert, Ø5 mm](#heat-inserts) | PSU casing's lid, inside, for the clamp |
+| 2 pcs | [M3 heat insert, Ø5 mm](#heat-inserts) | 24 V → 5 V step-down (Buck B); needs the redesigned housing, [AutoLee-DriverHousing-BuckB.3mf](model/freecad/AutoLee-DriverHousing-BuckB.3mf) |
+
+### Case Feeder Link (optional)
+
+For the [printed parts](docs/mechanical/3d-model-parts.md) that feed 9 mm cases from a Dillon case feeder into Lee's case slider:
+
+| Qty | What | Used For |
+|-----|------|----------|
+| 1 pc | ¼-20 support bolt, comes with Lee's tube support | Drop block to the press's base, from below |
+| 3 pcs | ¼-20 nut, 7/16" across flats | One above the press's base, one in the drop block's channel, one on top |
+| 1 pc | ¼" washer | Under the top nut |
+| 3 pcs | Cable tie, up to 5 mm wide | Spring adapters |
+| 1 pc | Steel spring tube, 15 mm outside, 1.4 mm wire, 1000 mm long, touching coils | From the Dillon tube to the drop block. Cut to length |

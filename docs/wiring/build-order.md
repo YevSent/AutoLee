@@ -17,8 +17,8 @@ From a box of parts to a calibrated press in nine phases. Every step says **what
 |---|---|
 | [0 · Plan and get the parts](#phase-0-plan-and-get-the-parts) | 0.1–0.4 |
 | [1 · Print the parts](#phase-1-print-the-parts) | 1.1–1.2 |
-| [2 · Bench prep: flash and check](#phase-2-bench-prep-flash-and-check) | 2.1–2.6 |
-| [3 · Mechanical assembly](#phase-3-mechanical-assembly) | 3.1–3.7 |
+| [2 · Bench prep: flash and check](#phase-2-bench-prep-flash-and-check) | 2.1–2.5 |
+| [3 · Mechanical assembly](#phase-3-mechanical-assembly) | 3.1–3.9 |
 | [4 · PSU and mains side](#phase-4-psu-and-mains-side) | 4.1–4.4 |
 | [5 · Power electronics: 36 → 24 → 5 V](#phase-5-power-electronics-36--24--5-v) | 5.1–5.6 |
 | [6 · Motor, fan and logic harness](#phase-6-motor-fan-and-logic-harness) | 6.1–6.7 |
@@ -130,13 +130,15 @@ Read the two README warnings below, then skim [risks.md](../risks.md): the elect
 
 📖 [BOM](../../BOM.md) · [cable-schedule.md: Shopping totals](cable-schedule.md#shopping-totals-with-spare)
 
-Order the driver, the PSU, the C14 inlet, the switch and the E-stop first: the harness housing, the forks and the spades are sized to them. Before you buy the switch and the E-stop, check their **DC** rating (at least 40 V and 10 A), their terminal type and their mounting hole (12 mm and 16 mm), and that the E-stop has a **normally closed** contact ([power-entry.md: Rules](../components/power-entry.md#rules)).
+Order the PSU, the C14 inlet, the switch and the E-stop first: the forks and the spades are sized to them. Before you buy the switch and the E-stop, check their **DC** rating (at least 40 V and 10 A), their terminal type and their mounting hole (12 mm and 16 mm), and that the E-stop has a **normally closed** contact ([power-entry.md: Rules](../components/power-entry.md#rules)).
 
 Order everything in the [BOM](../../BOM.md): the common parts, the **36 V additional parts**, and the fasteners and heat inserts. Then go through this list:
 
-- [ ] **Parts the BOM tables don't count**, such as the twin ferrules, the logic harness and the shorter screws: [BOM: Also needed](../../BOM.md#also-needed).
-- [ ] **Harness housing:** before you buy it, measure the driver's 12-pin connector with calipers. The outer pin centres are 16.5 mm apart at 1.5 mm pitch ([logic-harness.md: Parts](logic-harness.md#parts)).
-- [ ] **Fork terminals** sized to the screws on your switch, E-stop and PSU, and **fully insulated female spades** sized to the C14 tabs (BOM item 12b).
+- [ ] **Parts the BOM tables don't count**, such as the twin ferrules and the shorter screws: [BOM: Also needed](../../BOM.md#also-needed).
+- [ ] **Logic harness plug** (BOM item 12c): the **female** ZH 1.5 mm 12-pin plug. Cable sets can come as male/female pairs, and the male half doesn't fit the driver ([logic-harness.md: Parts](logic-harness.md#parts)).
+- [ ] **Heat inserts**, by outside diameter: M4 **6.3 mm**, M5 **about 7 mm**, M3 **5 mm**. Thinner ones drop into the holes and don't hold ([BOM: Heat Inserts](../../BOM.md#heat-inserts)).
+- [ ] **XT60**, one of each: a **male panel** type with two screw ears (XT60E-M or XT60E1-M) for the driver housing, and a **female cable** type (XT60-F or XT60H-F) for the PSU lead ([BOM](../../BOM.md), items 16 and 16b).
+- [ ] **Fork terminals** sized to the screws on your switch and PSU, and **fully insulated female spades** sized to the C14 tabs (BOM item 12b).
 - [ ] **Wire:** colours and lengths are in the [shopping totals](cable-schedule.md#shopping-totals-with-spare).
 
 > [!NOTE]
@@ -147,12 +149,12 @@ Order everything in the [BOM](../../BOM.md): the common parts, the **36 V additi
 | Tool | Used in |
 |---|---|
 | Slicer, and FreeCAD to export the redesigned parts | Steps 1.1 and 1.2 |
-| Multimeter with continuity beep, DC volts and ohms | Phases 2, 4, 5 and 6 |
-| Soldering iron, solder, flux, heat-shrink, heat gun | XT60 cups, converter pads (Phases 4–6) |
-| Wire strippers and side cutters | Phases 2 and 4–6 |
-| Ferrule crimper (BOM item 12) | HVIN and MOTOR terminals (Steps 2.5, 5.3, 6.1) |
-| Crimper for insulated fork and spade terminals | Steps 4.1, 4.3, 5.1 |
-| Dupont crimper (BOM item 11); its smallest die has to grip 26 AWG | Harness, P9/G7 (Steps 2.5, 6.2, 6.5) |
+| Multimeter with continuity beep, DC volts and ohms | Phases 2–6 |
+| Soldering iron, solder, flux, heat-shrink, heat gun, desoldering wick | XT60 cups, E-stop tabs, converter pads (Phases 3–6) |
+| Wire strippers and side cutters | Phases 2–6 |
+| Ferrule crimper (BOM item 12) | HVIN and MOTOR terminals (Steps 5.3, 6.1) |
+| Crimper for insulated fork and spade terminals | Steps 3.6, 4.1, 4.3 |
+| Dupont crimper (BOM item 11); its smallest die has to grip 26 AWG | Harness, P9/G7 (Steps 3.8, 6.5) |
 | Heat-insert tip for the soldering iron | Step 3.1 |
 | Calipers | Connector pitch (Step 0.3), bought parts (Step 1.1) |
 | Four insulated clip leads: two for power, two to hold the meter's probes | Steps 5.2, 5.5, 5.6 |
@@ -160,8 +162,8 @@ Order everything in the [BOM](../../BOM.md): the common parts, the **36 V additi
 | Hex keys and screwdrivers for M2–M5 and the screw terminals | Phases 3–6 and 8 |
 | Wrench for the hex fixings on the press's guide posts | Step 3.3 |
 | USB-C data cable, Chrome or Edge | Flashing (Step 2.1) |
-| Hot glue or cable ties | Strain relief (Steps 5.4, 6.3, 6.5, 8.1) |
-| Tape, marker and a piece of string | Steps 2.3, 3.7 and 6.2 |
+| Hot glue or cable ties | Strain relief, fixing wires (Steps 3.9, 5.4, 6.2, 6.5, 8.1) |
+| Tape, marker and a piece of string | Steps 2.3, 3.7, 3.8 and 3.9 |
 | USB power meter (optional) | ESP current check ([esp32-c6.md](../components/esp32-c6.md#rules)) |
 
 > ✅ **Gate, Phase 0:** every part is on the bench, and Buck A is the LM2596HVS.
@@ -180,11 +182,11 @@ Measure the bought parts before you print the parts that hold them:
 
 1. PSU: the casing is 113 × 50 mm inside.
 2. Motor: the E-STOP housing is 56.2 mm wide inside.
-3. Buck A and Buck B: the housing's screw holes are 29 mm apart one way and 15.5 mm the other.
+3. Buck A and Buck B: the redesigned housing's screw holes are 30 mm apart one way and 16 mm the other.
 4. Then open `model/AutoLeeConcept-v1.32-36v.3mf` (or the MakerWorld download).
 5. *(Printer: H2S)* **On an H2S:** print as saved, except plate 7 ([Step 1.2](#step-12-print-and-tick-off-the-plates)).
 6. *(Printer: X2D)* **On an X2D:** before printing, re-centre plate 9 (the backplane), move the prime towers on plates 6 and 9, and put the red parts on the auxiliary nozzle. The full list is in [x2d-print-fit.md: Recommendations](../mechanical/x2d-print-fit.md#recommendations).
-7. *(Ball screw kit: 300 mm)* **With a 300 mm screw:** Frame-Top v2 (Δ = 50 mm) replaces plate 2. Export it from [AutoLee-Frame-Top-v2.FCStd](../../model/freecad/AutoLee-Frame-Top-v2.FCStd) ([ballscrew-300mm.md](../mechanical/ballscrew-300mm.md#step-0-extra-length-from-the-kit-drawing)).
+7. *(Ball screw kit: 300 mm)* **With a 300 mm screw:** Frame-Top v2 (Δ = 50 mm) replaces plate 2: [AutoLee-Frame-Top-v2.3mf](../../model/freecad/AutoLee-Frame-Top-v2.3mf). Paint its supports yourself ([ballscrew-300mm.md](../mechanical/ballscrew-300mm.md#step-0-extra-length-from-the-kit-drawing)).
 
 ### Step 1.2: Print and tick off the plates
 
@@ -205,9 +207,10 @@ Plate numbers as in the project file:
 - [ ] 9 · Frame – Backplane 36v (two colours; fits the X2D only diagonally)
 - [ ] 10 · 36v PSU Enclosure (230 mm tall, the most likely to wobble)
 - [ ] 11 · 36v PSU Enclosure Lid
+- [ ] Extra · PSU lead clamp ([AutoLee-PSU-Lead-Clamp.3mf](../../model/freecad/AutoLee-PSU-Lead-Clamp.3mf)): as it lies, no supports. It isn't in the project file
 
 > [!IMPORTANT]
-> For plate 7, print the redesigned driver housing in [AutoLee-DriverHousing-BuckB.FCStd](../../model/freecad/AutoLee-DriverHousing-BuckB.FCStd) instead (export it to STL or 3MF first). It adds the bosses for Buck B's inserts. It hasn't been test-fitted yet.
+> For plate 7, print the redesigned driver housing, [AutoLee-DriverHousing-BuckB.3mf](../../model/freecad/AutoLee-DriverHousing-BuckB.3mf), instead. Its posts fit both converters' screw holes, 30 × 16 mm apart. Its supports are painted on, but the slicer's support setting isn't in the file: turn on **Enable support**, type **tree (manual)**, or the fan opening prints without support. The posts were checked on a test plate; the whole housing hasn't been test-fitted yet.
 
 > ✅ **Gate, Phase 1:** every plate was sliced on your printer's preset with no "outside printable area" or prime-tower warnings, and all 11 are printed.
 
@@ -225,9 +228,8 @@ flowchart LR
   S --> J["2.2 MODE and CFG<br/>headers empty"]
   S --> M["2.3 Motor coil pairs<br/>about 1 Ω or less"]
   S --> FA["2.4 Fan route<br/>label ≤ about 0.2 A?"]
-  S --> C["2.5 Test crimps<br/>26 AWG · twin ferrule"]
-  S --> B["2.6 Bucks<br/>IN− = OUT−"]
-  F & J & M & FA & C & B --> G{"All pass?"}
+  S --> B["2.5 Bucks<br/>IN− = OUT−"]
+  F & J & M & FA & B --> G{"All pass?"}
   G -->|yes| N(["Phase 3"])
   G -->|no| R["Fix or replace the part"]
 ```
@@ -285,24 +287,11 @@ Measure resistance between the four motor leads to find the two coils, then tape
 - **about 0.2 A or less, plug fits the header:** Driver FAN header, Step 6.4
 - **much more than 0.2 A, plug doesn't fit, or leads too short:** Fallback: solder to Buck A OUT±, Step 5.4
 
-### Step 2.5: Test-crimp before the real thing
-
-**🔌 Unplugged** · 📖 [terminations.md: Sizes](terminations.md#sizes) · [terminations.md: Rules](terminations.md#rules) · [cable-schedule.md: Wire gauges](cable-schedule.md#wire-gauges)
-
-▶ [Watch this step in the interactive manual](https://yevsent.github.io/AutoLee/manual/#step-25-test-crimp-before-the-real-thing)
-
-1. **Dupont on 26 AWG:** crimp a contact on a spare harness lead and tug it. The BOM crimper is listed for thicker wire.
-2. **Twin ferrule:** crimp two offcuts of 18 AWG silicone wire into one twin ferrule (2 × 18 AWG). Check that the thick insulation fits the collar, then tug.
-3. **Single ferrule:** try one on a motor lead to confirm the size.
-
-> [!NOTE]
-> If a crimp pulls out, try the crimper's next smaller die on another offcut before you touch the real leads.
-
-### Step 2.6: Check the converter modules
+### Step 2.5: Check the converter modules
 
 **🔌 Unplugged** · 📖 [terminations.md: Nets J1, J2, J3](terminations.md#nets-j1-j2-j3) · [power-conversion.md](../components/power-conversion.md)
 
-▶ [Watch this step in the interactive manual](https://yevsent.github.io/AutoLee/manual/#step-26-check-the-converter-modules)
+▶ [Watch this step in the interactive manual](https://yevsent.github.io/AutoLee/manual/#step-25-check-the-converter-modules)
 
 1. Beep **IN− to OUT−** on each module. They must be non-isolated, because the ground path runs through both.
 2. Check the pad names on the silkscreen. This manual uses IN+, IN−, OUT+ and OUT−.
@@ -321,7 +310,6 @@ Measure resistance between the four motor leads to find the two coils, then tape
 > | Driver headers | MODE and CFG both empty |
 > | Motor | Two pairs found, each about 1 Ω or less, open between pairs |
 > | Fan | Route chosen: FAN header or Buck A |
-> | Crimps | 26 AWG Dupont and twin ferrule both survive a tug |
 > | Bucks | IN− to OUT− beeps on both |
 
 ![Check the converter modules](img/build-buck-trim.svg)
@@ -343,33 +331,46 @@ flowchart TD
   CG -->|smooth| C["3.3 Sled onto the posts,<br/>frame onto the press"]
   C --> D["3.4 Motor mount,<br/>coupler, motor"]
   D --> E["3.5 Driver housing<br/>driver · fan"]
-  E --> F["3.6 Control panel<br/>XT60 · switch · E-stop"]
+  E --> F["3.6 Control panel<br/>XT60 · switch · E-stop<br/>P1 · P2 · P3 · G1"]
   F --> M["3.7 Route and<br/>measure cable paths"]
-  M --> MG{"Display harness<br/>route ≤ 300 mm?"}
-  MG -->|yes| N(["Phase 4"])
-  MG -->|no| MX["Longer leads, bundled<br/>with ground; see 3.7"] --> N
+  M --> H["3.8 Build the harness<br/>370 mm, or 420 mm with the 300 mm screw"]
+  H --> HG{"Every lead beeps<br/>end to end?"}
+  HG -->|no| H
+  HG -->|yes| W["3.9 Lay the wires behind the converters<br/>harness · P2 · P3 · plug stays off"]
+  W --> N(["Phase 4"])
 ```
 
 ### Step 3.1: Fit the heat inserts
 
-📖 [BOM: Hardware](../../BOM.md#hardware-fasteners--inserts)
+📖 [BOM: Heat Inserts](../../BOM.md#heat-inserts)
 
 ▶ [Watch this step in the interactive manual](https://yevsent.github.io/AutoLee/manual/#step-31-fit-the-heat-inserts)
+
+Check each size first: Ø is the insert's **outside** diameter, over the ridges. Cold, it may start into its hole but must not drop in. One that drops in is too thin and won't hold: don't use it ([sizes and lengths](../../BOM.md#heat-inserts)).
 
 Press the inserts in with a soldering-iron insert tip before any assembly.
 
 | Insert | Qty | Goes into |
 |---|---|---|
-| M4 | 16 | Motor, motor mount, backplane upper and lower, display mount |
-| M5 | 8 | Ball screw mounts (BK12 and BF12) |
-| M3 | 5 | Driver (TMC5160T) mount, driver housing to backplane |
-| M3 | 2 | Buck A (36 → 24 V) |
-| M3 | 2 | Buck B (24 → 5 V) |
+| M4, Ø6.3 mm | 8 | **Frame-Top:** 4 for the backplane, 3 for the motor mount, 1 for the display mount |
+| M4, Ø6.3 mm | 4 | **Frame-Bottom:** for the backplane |
+| M4, Ø6.3 mm | 4 | **Motor mount:** the 4 holes around its big opening, for the motor |
+| M5, Ø7 mm | 4 | **Frame-Top:** for the BK12 |
+| M5, Ø7 mm | 4 | **Frame-Bottom:** for the BF12 |
+| M3, Ø5 mm | 1 | **Backplane:** for the driver housing |
+| M3, Ø5 mm | 10 | **Driver housing:** 4 for the driver, 2 for Buck A, 2 for Buck B, and 2 in the side blocks, pressed in from the outside, for its lid |
+| M3, Ø5 mm | 6 | **PSU casing's lid:** 1 in each side tab, for the lid's own screws, 2 beside the C14 opening, for the inlet, and 2 inside, beside the slot, for the lead's clamp. All flush |
 
-Parts: 16 × M4 heat insert; 8 × M5 heat insert; 9 × M3 heat insert
+Parts: 16 × M4 heat insert; 8 × M5 heat insert; 17 × M3 heat insert
+
+> [!IMPORTANT]
+> No inserts in the 3 holes of the motor mount's flat base: those are plain Ø6.3 mm holes for the screws into Frame-Top.
 
 > [!NOTE]
-> Press four more M3 inserts into the PSU casing's lid: two beside the C14 opening for [Step 4.1](#step-41-mains-wiring-inside-the-psu-casing) and one on each side for [Step 4.4](#step-44-close-the-casing-and-measure-the-output).
+> The two holes beside the C14 opening are 42 mm apart. Many inlets have 40 mm: check yours before you press those inserts in.
+
+> [!TIP]
+> The two holes for the lead's clamp lie only 5 mm above the inside of the lid, so the iron hardly gets to them. Thread the insert onto an M3×30 screw, start it in the hole, and hold the iron on the screw until the insert sinks in flush. Let it cool, then unscrew.
 
 ### Step 3.2: Build the frame and ball screw on the bench
 
@@ -381,11 +382,11 @@ Do this on the bench, away from the press: on the press there is no room to get 
 
 1. Ball nut bracket up to the nut's flange: flange up, 6 screws through it.
 2. BK12 (the fixed support), with the screw in it, into Frame-Top's pocket: 4 × M5×40 from below, up into the M5 inserts.
-3. Backplane onto Frame-Top, with Frame-Top's back tongue in the backplane's channel: 4 × M4×16 from behind.
+3. Backplane onto Frame-Top, with Frame-Top's back tongue in the backplane's channel: 4 × M4×16 from behind. The lower two come out again in [Step 3.5](#step-35-fit-the-driver-housing).
 4. BF12 onto the screw's lower end and into Frame-Bottom's pocket: 4 × M5×40 from above, down into the M5 inserts.
 5. Frame-Bottom to the backplane: 4 × M4×16 from behind.
 
-Parts: 1 × BK12 fixed support; 1 × Ball screw SFU1605, 250 mm; 1 × Ball nut; 1 × Ball nut bracket; 8 × M5 × 40 bolt; 1 × Frame – Backplane 36v; 1 × Frame – Bottom; 1 × BF12 floating support; 8 × M4 × 16 bolt; 1 × Frame – Top; 6 × M5 screw, ball nut flange
+Parts: 1 × BK12 fixed support; 1 × Ball screw SFU1605, 250 mm; 1 × Ball nut; 1 × Ball nut bracket; 6 × M5 screw, ball nut flange; 8 × M5 × 40 bolt; 1 × Frame – Backplane 36v; 1 × Frame – Bottom; 1 × BF12 floating support; 8 × M4 × 16 bolt; 1 × Frame – Top
 
 > [!WARNING]
 > Never let the ball nut run off the end of the screw: its balls fall out.
@@ -422,10 +423,10 @@ The sled's holes are closed, so it goes onto the press's guide posts from the to
 6. Frame-Bottom to the press's base: 2 screws through the 8 mm holes in its front corners.
 7. Turn the screw until the ball nut bracket is level with the sled, then bolt them together: 4 × M5×25 from the front.
 
-Parts: 1 × Sled – bottom; 1 × Sled – top; 3 × M5 × 40 bolt; 3 × M5 lock nut; 2 × Hex fixing on the guide post, from the press; 4 × M5 × 25 bolt; 2 × Screw, Frame-Bottom to the press's base
+Parts: 1 × Sled – bottom; 1 × Sled – top; 3 × M5 × 40 bolt; 3 × M5 lock nut; 2 × Hex fixing on the guide post, from the press; 2 × Screw, Frame-Bottom to the press's base; 4 × M5 × 25 bolt
 
 > [!NOTE]
-> The screws for the two 8 mm holes in Frame-Bottom's front corners aren't confirmed; see the [MakerWorld listing](https://makerworld.com/en/models/2529369-autolee-conversion-kit).
+> The screws for the 8 mm holes aren't confirmed. Frame-Bottom has a third one at the back, in the middle; whether it is used isn't stated. See the [MakerWorld listing](https://makerworld.com/en/models/2529369-autolee-conversion-kit).
 
 > ✅ **Gate:** turn the screw by hand through the full travel again, now with the sled. It must run smoothly, with no tight spots.
 >
@@ -451,56 +452,154 @@ Parts: 1 × Coupler 8 → 10 mm; 1 × Motor mount; 3 × M4 washer, 12 mm wide; 7
 
 ▶ [Watch this step in the interactive manual](https://yevsent.github.io/AutoLee/manual/#step-35-fit-the-driver-housing)
 
-1. Driver housing to the backplane: 1 × M3×10 into an M3 insert.
-2. TMC5160T Plus into the housing: 4 × M3×5. Keep the screw terminals and the 12-pin connector reachable.
-3. Fan inside the housing, on the floor over its fan opening: 4 × M3×30 from outside, with the M3 lock nuts inside.
+1. Take out the **lower two** of the four screws that hold the backplane to Frame-Top. The driver housing's own screws use their inserts. The upper two stay in.
+2. Driver housing onto the backplane, with all three screws from inside, heads flush. At the bottom, 1 × **M3×8 countersunk** into the backplane's M3 insert. At the top, 2 × **M4×20 countersunk** in the two countersunk holes, through the backplane into Frame-Top's inserts. Start all three before you tighten them.
+3. TMC5160T Plus into the housing: 4 × M3×5. Keep the screw terminals and the 12-pin connector reachable.
+4. Fan inside the housing, on the floor over its fan opening, **label side up, towards the driver**: 4 × M3×30 from outside, with the M3 lock nuts inside.
 
-Parts: 1 × DriverHousing 36v + Buck B bosses; 1 × M3 × 10 bolt; 1 × BTT TMC5160T Plus; 1 × Fan 40 × 40 × 20 mm, 24 V; 4 × M3 × 5 bolt; 4 × M3 × 30 bolt; 4 × M3 lock nut
+Parts: 1 × DriverHousing 36v + Buck B bosses; 1 × M3 × 8 countersunk screw; 2 × M4 × 20 countersunk screw; 1 × BTT TMC5160T Plus; 1 × Fan 40 × 40 × 20 mm, 24 V; 4 × M3 × 5 bolt; 4 × M3 × 30 bolt; 4 × M3 lock nut
 
 > [!IMPORTANT]
-> Try the housing's M3×10 before you tighten it. By the CAD it is too long and M3×8 fits ([open-questions.md: Screw lengths](../open-questions.md#screw-lengths-to-check)).
+> The M4×20 aren't on the designer's list. They follow from the CAD: the housing's countersunk holes line up with Frame-Top's inserts. M4×16 would hold by only about 3 mm. Not tried yet, so turn them in by hand first ([open-questions.md](../open-questions.md#mechanical)).
 
 > [!NOTE]
-> Leave the lid off until [Phase 8](#phase-8-close-up), and the two converters out until [Step 5.4](#step-54-build-the-24-v-net).
+> Leave the lid off until [Phase 8](#phase-8-close-up), Buck A out until [Step 5.4](#step-54-build-the-24-v-net) and Buck B out until [Step 6.5](#step-65-connect-the-esps-power-last).
+
+> [!NOTE]
+> The fan must blow **into** the housing: cool air comes in from below and goes over the driver, warm air leaves through the holes in the lid. Most fans blow out on the side with the label; arrows on the frame, if there are any, show it for certain ([fan.md: Airflow](../components/fan.md#airflow)).
 
 > [!TIP]
 > Check that the lid still slides on once the fan is in: the fan's edges touch its walls ([fan.md](../components/fan.md#specification)).
 
 ### Step 3.6: Fit the control panel
 
+Wires: `P1` `P2` `P3` `G1` · 📖 [power-entry.md](../components/power-entry.md) · [cable-schedule.md: Schedule](cable-schedule.md#schedule) · [terminations.md](terminations.md)
+
 ▶ [Watch this step in the interactive manual](https://yevsent.github.io/AutoLee/manual/#step-36-fit-the-control-panel)
 
-1. The **male** panel XT60 into the keyed slot in the driver housing's end wall, beside the fan: 2 screws through the 3 mm holes.
-2. ON/OFF switch into the 12 mm hole next to it, lever outside.
-3. E-stop into the 16 mm hole in the E-STOP housing's angled face.
-4. Lead the motor's wires into the E-STOP housing's cable duct, then slide the housing down over the motor until it sits on the motor mount: E-stop face to the front, cable duct over the driver housing.
+1. Cut P1, P2 and P3 (red) and G1 (black), all **18 AWG**, to the lengths in the table. They are start cuts, a little long on purpose ([cable-schedule.md](cable-schedule.md#schedule)).
+2. **XT60, soldered:** slide heat-shrink onto P1 and G1. Solder P1 into the cup marked **+** and G1 into the cup marked **−** (how: see the tip below), then shrink the sleeves over the cups. No bare metal may show.
+3. Push the **male** panel XT60 into the keyed slot of the driver housing's end wall **from inside**, beside the fan, until its flange lies flat on the wall. Fasten it from outside with 2 × **M2.5×8** screws, through the wall into the nuts in the connector's two ears.
+4. **ON/OFF switch, forks under its screws:** fit it into the 12 mm hole next to the XT60, lever outside. Crimp an insulated fork on P1 and tighten it under one of the switch's two screws.
+5. **E-stop, soldered:** it has three flat tabs, and two of them are the **normally closed (NC)** contact. Find the pair with the meter on **•)))** (continuity), as in [Step 2.5](#step-25-check-the-converter-modules): it beeps with the button released and is silent with it pressed.
+6. Slide heat-shrink onto P2 and P3, hook one wire through the hole of each tab of that pair, solder, and shrink a sleeve over each whole tab. Shrink an empty sleeve over the third tab too: it can be live while the button is pressed.
+7. Take the nut off the E-stop. Lead P2 and P3 from outside through the 16 mm hole in the E-STOP housing's angled face, push the button in, thread the nut over the wires and tighten it from inside. Tie P2 and P3 together just below the tabs, so that a pull can't reach the solder.
+8. Lead P2, P3 and the motor's wires into the E-STOP housing's cable duct, then slide the housing down over the motor until it sits on the motor mount: E-stop face to the front, cable duct over the driver housing. Don't pinch a wire.
+9. Cover each bare end of the motor's leads with tape or heat-shrink, one by one, and tape the leads aside in the driver housing. They stay loose until [Step 6.1](#step-61-connect-the-motor), also while the power is on in Phase 5.
+10. Lay P2 and P3 flat on the driver housing's back wall, down the left strip between the converters' posts and the edge (fan at the bottom). P3 crosses to the HVIN terminal below the place for Buck A, P2 goes over the driver to the switch.
+11. **Only now** trim P2, along that route: it reaches the switch without pulling. Crimp a fork on it and tighten it under the switch's other screw. Tug every wire.
+12. P3 and G1 stay bare at the driver end until [Step 5.3](#step-53-fit-the-hvin-twin-ferrules). Keep the two ends apart.
 
-Parts: 1 × XT60 panel connector, male; 1 × ON/OFF switch; 1 × E-stop; 1 × E-STOP Housing; 2 × XT60 screw
+| Wire | From | To | Length |
+|---|---|---|---|
+| **P1** (red) | XT60 **+**: solder | switch, screw 1: fork | ≈ 120 mm |
+| **P2** (red) | switch, screw 2: fork | E-stop, NC tab: solder | ≈ 450 mm |
+| **P3** (red) | E-stop, other NC tab: solder | driver HVIN 8-60V: bare for now | ≈ 400 mm |
+| **G1** (black) | XT60 **−**: solder | driver HVIN GND: bare for now | ≈ 250 mm |
 
-> [!TIP]
-> If the XT60's cups will be hard to reach, solder P1 and G1 ([Step 5.1](#step-51-wire-the-power-entry)) before you mount it.
+Parts: 1 × XT60 panel connector, male; 1 × ON/OFF switch; 2 × M2.5 × 8 bolt; 1 × E-stop; 1 × E-STOP Housing
+
+> [!IMPORTANT]
+> Only a **panel** XT60 fits here: it has an ear with a screw hole on each side ([BOM](../../BOM.md), item 16). A plain one has no ears, so nothing would hold it when you pull the plug.
 
 > [!NOTE]
-> The E-STOP housing goes on now to measure the cable paths. It comes off again in [Step 5.1](#step-51-wire-the-power-entry).
+> If your connector has no nuts in its ears, use M2.5×12 screws and two loose M2.5 nuts. If its flange touches the fan, file about 1 mm off the flange's rim there.
+
+> [!IMPORTANT]
+> Go by the terminals on **your** parts. A screw takes an insulated **fork**, a small tab with a hole takes **solder** and heat-shrink, and a 4.8 or 6.3 mm flat tab takes a fully insulated female **spade**.
 
 > [!NOTE]
 > Leave the display and its mount off until [Step 6.7](#step-67-mount-the-display).
 
+> [!TIP]
+> **Soldering an XT60**
+>
+> 1. Plug the other half of an XT60 pair into the one you solder: it keeps the pins straight if the plastic softens. Never use a half that is wired to the PSU.
+> 2. Strip the wire to the depth of the cup, twist the strands and tin them. Keep the heat-shrink well back from the heat.
+> 3. Clamp the connector with its cups up. Add flux and fill the cup about halfway with solder: wide tip, about 380–400 °C.
+> 4. With the solder still melted, push the wire in, take the iron away and hold the wire still until it sets.
+> 5. Let it cool, then tug it. The joint is smooth, with no loose strands.
+> 6. Before you shrink the sleeves, check with the meter on **•)))**: each wire beeps to its own contact, and + and − don't beep to each other.
+
 ### Step 3.7: Route and measure the cable paths
 
-📖 [cable-schedule.md](cable-schedule.md#schedule) · [open-questions.md: Wire lengths](../open-questions.md#wire-lengths)
+📖 [cable-schedule.md](cable-schedule.md#schedule) · [open-questions.md: Wire lengths](../open-questions.md#wire-lengths) · [ballscrew-300mm.md: Risks](../mechanical/ballscrew-300mm.md#risks-and-open-checks)
 
 ▶ [Watch this step in the interactive manual](https://yevsent.github.io/AutoLee/manual/#step-37-route-and-measure-the-cable-paths)
 
 The lengths in the cable schedule are estimates. Run a piece of string along each real route, write the length down and cut to it:
 
 1. motor to the driver terminals, down the E-STOP housing's cable duct
-2. driver housing to the display: through the notch at the top of the backplane and the groove in Frame-Top's top face, under the motor mount
-3. ON/OFF switch to the E-stop (P2), up the cable duct
-4. E-stop to the driver (P3), back the same way
-5. fan to the driver. If its lead doesn't reach the FAN header, use the fallback in [Step 5.4](#step-54-build-the-24-v-net)
+2. driver housing to the display: from the driver's 12-pin connector over the driver's front, up the back wall beside the converters' posts, through the notch at the top of the backplane and the groove in Frame-Top's top face, under the motor mount. A piece of stiff wire helps to get the string through the groove. Leave the string in place: it pulls the harness through in [Step 3.9](#step-39-lay-the-wires-behind-the-converters)
+3. fan to the driver. If its lead doesn't reach the FAN header, use the fallback in [Step 5.4](#step-54-build-the-24-v-net)
 
-> ✅ **Gate:** the display harness route is **300 mm or less**. If it's longer, use 350 mm leads bundled with their ground wire ([ballscrew-300mm.md: Risks](../mechanical/ballscrew-300mm.md#risks-and-open-checks)).
+> ✅ **Gate:** you have a length for each route. By the CAD, the longest lead to the display needs about **330 mm**, or **380 mm** with the 300 mm screw, so a 300 mm harness is **too short** with either screw. If your string says more than the cut lengths in [Step 3.8](#step-38-build-the-logic-harness-on-the-bench), go by the string.
+
+### Step 3.8: Build the logic harness on the bench
+
+Wires: `S1–S12` · 📖 [logic-harness.md: Pin table](logic-harness.md#pin-table)
+
+> [!IMPORTANT]
+> **Red is not +24 V here.** In the harness drawn, red is S1, a signal wire for the ESP. The 24 V wire is **S11, green**, and S6, which goes to the ESP, is green too. Swapping them puts 24 V on the ESP and destroys it. Your cable's colours may differ: check each wire with the meter.
+
+▶ [Watch this step in the interactive manual](https://yevsent.github.io/AutoLee/manual/#step-38-build-the-logic-harness-on-the-bench)
+
+1. Take the female ZH 1.5 mm 12-pin plug with its 26 AWG leads (BOM item 12c). On the driver, position 1 (DIAG1) is at the board's **corner**, by the microstep header, and position 12 (G) is next to the **flat ribbon-cable socket**. The wire in position *n* is S*n*. **A1** in the drawing and the table means housing A, position 1.
+2. Before you cut or crimp anything, label every wire with its S-number at both ends, counted from position 1. Don't go by colour: colours repeat, and bought cables differ.
+3. Wrap **red tape** round **S11**, position 11 (green in the drawing), close to the plug and at its free end.
+4. **If the leads are too short** (ready-made cables are often 300 mm), extend all of them except S11 with 26 AWG wire: solder, heat-shrink over each joint, the joints staggered. Keep every joint within 80 mm of the plug, so that none ends up behind a converter or in the groove.
+5. Cut S1–S10 and S12 to about **370 mm**, or **420 mm** with the 300 mm screw, tinned tips off, and crimp female Dupont contacts on them. Tug each one. Leave housings A, B and C off: they don't fit through the groove to the display.
+6. Leave S11 at least 200 mm long, without a contact, and put a piece of heat-shrink or tape over its bare end. You trim it in [Step 6.2](#step-62-plug-in-the-harness-and-connect-s11).
+
+| Lead | Driver position | Other end |
+|---|---|---|
+| **S1** (red) | 1 · DIAG1 | B1 |
+| **S2** (black) | 2 · CS | B2 |
+| **S3** (yellow) | 3 · SCK | A6 |
+| **S4** (blue) | 4 · SDI | A5 |
+| **S5** (white) | 5 · SDO | A4 |
+| **S6** (green) | 6 · EN | A3 |
+| **S7** (black) | 7 · STEP | A2 |
+| **S8** (yellow) | 8 · DIR | A1 |
+| **S9** (blue) | 9 · G | C2 |
+| **S10** (white) | 10 · VIO | C1 |
+| **S11** (green + red tape) | 11 · **24V** | bare: Buck B IN+ |
+| **S12** (black) | 12 · G | C3 |
+
+> [!NOTE]
+> Meter: **•)))** (continuity), as in [Step 2.5](#step-25-check-the-converter-modules).
+
+> ✅ **Gate:** Beep every plug position to the contact on its lead, per the table or the [pin table](logic-harness.md#pin-table), and check that no two neighbouring positions are shorted.
+
+![Harness card](img/build-harness-card.svg)
+
+### Step 3.9: Lay the wires behind the converters
+
+📖 [power-conversion.md: Wiring](../components/power-conversion.md#wiring-from-under-the-boards) · [logic-harness.md: Routing](logic-harness.md#routing)
+
+▶ [Watch this step in the interactive manual](https://yevsent.github.io/AutoLee/manual/#step-39-lay-the-wires-behind-the-converters)
+
+1. Do this **before** any converter is screwed down: these wires run behind the boards, and you can't lay them afterwards.
+2. Look into the open driver housing with the fan at the bottom. The **harness** goes up the right strip, on the side of the boards' OUT pads. **P2 and P3** (E-stop) already lie in the left strip, on the side of the IN pads ([Step 3.6](#step-36-fit-the-control-panel)).
+3. Lay each wire flat on the back wall, in the strip between the converters' posts and the housing's edge. Don't run one through the middle: ribs, posts and the chips are in the way.
+4. Harness: lay the plug in front of the driver's 12-pin connector, but **don't plug it in yet**. Lead S1–S10 and S12 over the driver's front and up the strip in two flat layers, S11 left out. Keep **S9** (ground) right beside **S2–S5** all the way: you can't bundle them later.
+5. Tie the free ends **and a second string** to the string from [Step 3.7](#step-37-route-and-measure-the-cable-paths) and pull them through the notch at the top of the backplane and the groove in Frame-Top's top face, out at the front. Leave about 20 mm of slack at the plug. The second string stays in the groove: it pulls P9 and G7 through in [Step 6.5](#step-65-connect-the-esps-power-last).
+6. P2 and P3: check that they still lie flat, side by side.
+7. Hold the wires down with a few drops of hot glue or tape. Keep the four posts and their inserts clear.
+8. After the check below, tape up every loose end in the housing, so that no contact touches another or the driver: the harness's contacts, S11 and the fan's plug. They stay loose until Phase 6, also while the power is on in Phase 5.
+
+> [!NOTE]
+> The routes come from the CAD: each strip is about 8 mm wide, and 5 mm deep where it is under a board. If your boards sit the other way round, IN and OUT change sides.
+
+> ✅ **Gate:** All of these, before a board covers the wires:
+>
+> | Check | Pass |
+> |---|---|
+> | Both bare converters on their posts, without screws | each lies flat on both posts and touches no wire. Take them off again |
+> | Harness, meter on **•)))**: each plug position to its contact at the display end | beeps; neighbouring positions stay silent |
+> | P2 at the switch to P3's bare end, meter on **•)))** | beeps with the E-stop released, silent with it pressed |
+>
+> If it fails: A wire on a post: press it flat and fix it again. No beep: the wire was damaged on the way, so replace it now.
 
 ---
 
@@ -533,24 +632,24 @@ flowchart TD
 
 The short version of the README rules: protective ground always connected, strain relief on the mains cable, fully insulated female spades on the C14 tabs, insulated forks (or ferrules) on the PSU screws, mains-rated wire, and **never** power the PSU outside its closed casing.
 
-1. Screw the C14 inlet into the opening in the casing's lid: 2 × M3 screws into the lid's M3 inserts.
-2. Cut three mains-rated wires, **18 AWG** (BOM item 19), long enough for the lid to lie open in front of the PSU: green/yellow, blue and brown.
+1. Screw the C14 inlet into the opening in the casing's lid, from the outside: 2 × M3×10 into the lid's M3 inserts ([Step 3.1](#step-31-fit-the-heat-inserts)). Take the head that suits the inlet's holes, usually countersunk.
+2. Cut three mains-rated wires, **18 AWG** (BOM item 19), green/yellow, blue and brown, about **50 mm** each. There is no room for more behind the lid.
 3. Crimp a fully insulated female spade on one end of each wire, for the inlet, and an insulated fork on the other, for the PSU. Size the spades to the inlet's flat tabs, typically 4.8 or 6.3 mm wide.
-4. Connect them as in the table, ground first. **At the inlet**, push each spade onto its tab as far as it goes, until its sleeve covers all the metal: no screw, no solder. **At the PSU**, put each fork under its screw. Go by the marks printed on **your** inlet and **your** PSU, not by position: the order can differ from the drawing.
+4. Hold the lid close to the PSU's terminals and connect the wires as in the table, ground first. **At the inlet**, push each spade onto its tab as far as it goes, until its sleeve covers all the metal: no screw, no solder. **At the PSU**, put each fork under its screw. Go by the marks printed on **your** inlet and **your** PSU, not by position: the order can differ from the drawing.
 5. Tighten the three PSU screws, then tug every wire at both ends. A spade that slides off is the wrong size for the tab or not fully on.
 
 | Wire | Size | C14 inlet tab (spade) | PSU screw (fork) |
 |---|---|---|---|
-| **Green/yellow** (ground) | 18 AWG | ⏚, the middle tab | ⏚ |
-| **Blue** (neutral) | 18 AWG | N | N |
-| **Brown** (live) | 18 AWG | L | L |
+| **Green/yellow** (ground) | 18 AWG, ≈ 50 mm | ⏚, the middle tab | ⏚ |
+| **Blue** (neutral) | 18 AWG, ≈ 50 mm | N | N |
+| **Brown** (live) | 18 AWG, ≈ 50 mm | L | L |
 
-Parts: 2 × M3 screw, C14 inlet
+Parts: 2 × M3 × 10 screw, C14 inlet
 
 > [!IMPORTANT]
 > The 3-core cable from the BOM's Amazon.com link has other colours: **red** is L, **black** is N, **yellow** is ⏚. Mark both ends of each wire L, N or ⏚, so that you can't take them for the red and black 36 V wires.
 
-> ✅ **Gate:** unplugged, meter on **•)))** (continuity), leads as in [Step 2.6](#step-26-check-the-converter-modules):
+> ✅ **Gate:** unplugged, meter on **•)))** (continuity), leads as in [Step 2.5](#step-25-check-the-converter-modules):
 >
 > | One probe on | Other probe on | Expect |
 > |---|---|---|
@@ -578,9 +677,18 @@ Do it now: on supplies of this type the switch is on the side of the metal case,
 ▶ [Watch this step in the interactive manual](https://yevsent.github.io/AutoLee/manual/#step-43-build-the-36-v-lead)
 
 1. 18 AWG red and black, fork terminals on the PSU's V+ and V− screws.
-2. Pass both wires out through the slot in the casing's lid, beside the C14 inlet, **before** you solder the XT60: the XT60 doesn't fit through the slot. Put a cable tie around both just inside the slot, so that a pull on the lead can't reach the PSU's screws.
-3. **Female** XT60 on the lead's end: red to **+**, black to **−**, as marked on the connector. Slide the heat-shrink onto the wires first, solder, then shrink it over the cups. The female side is the live side, so no live pins are ever exposed.
-4. Length: whatever your bench needs; 0.5–1.0 m is typical.
+2. Pass both wires out through the slot in the casing's lid, beside the C14 inlet, **before** you solder the XT60: the XT60 doesn't fit through the slot.
+3. **Clamp the lead:** lay the wires side by side in the channel in front of the slot, with a little slack on the PSU's side. Put the printed clamp over them, rib on the wires, and tighten its 2 × **M3×10** screws evenly until the wires don't slide. Don't crush them: a small gap under the clamp is normal. Tug the lead from outside: nothing may move at the PSU's screws.
+4. **Female** XT60 on the lead's end: red to **+**, black to **−**, as marked on the connector. Slide the heat-shrink onto the wires first, solder, then shrink it over the cups. The female side is the live side, so no live pins are ever exposed.
+5. Length: whatever your bench needs; 0.5–1.0 m is typical.
+
+Parts: 1 × PSU lead clamp; 2 × M3 × 10 bolt
+
+> [!TIP]
+> Solder the cups as in [Step 3.6](#step-36-fit-the-control-panel), with a loose male XT60 plugged in, not the one on the machine. Check the polarity twice: swapped wires destroy the driver.
+
+> [!NOTE]
+> With the C14 inlet in place, only an L-shaped hex key reaches the clamp's screws. The clamp hasn't been tried yet. Without it, put a cable tie around both wires just inside the slot.
 
 ### Step 4.4: Close the casing and measure the output
 
@@ -593,7 +701,7 @@ Do it now: on supplies of this type the switch is on the side of the metal case,
 
 With the PSU unplugged from the wall, slide it into the casing with its terminals at the open end. Fold the wires in behind the lid so that none is pinched.
 
-Close the casing and fasten the lid with one M3 screw on each side, into the lid's heat inserts.
+Close the casing and fasten the lid: 2 × **M3×8 countersunk** screws, one through each side of the casing, into the M3 inserts in the lid's side tabs ([Step 3.1](#step-31-fit-the-heat-inserts)). The heads must sit flush.
 
 Plug the PSU in and measure the no-load DC voltage at the female XT60. Write the value down.
 
@@ -605,10 +713,10 @@ Unplug the PSU again and wait until the meter reads close to 0 V before you touc
 | Leads | Black in **COM**, red in **VΩ**, never 10A: that shorts the supply |
 | Probes | Red on **+**, black on **−**. Don't let the tips touch |
 
-Parts: 1 × 36v PSU Enclosure; 1 × 36v PSU Enclosure Lid; 2 × M3 screw
+Parts: 1 × 36v PSU Enclosure; 1 × 36v PSU Enclosure Lid; 2 × M3 × 8 countersunk screw
 
 > [!NOTE]
-> The length of the lid's screws isn't confirmed ([open-questions.md](../open-questions.md#mechanical)).
+> The screw length is measured on the CAD, not tried. Don't use longer ones: with M3×10 the tips stick out inside, next to the mains wires.
 
 > ✅ **Gate:** the meter shows about 34–38 V, **without a minus sign**. Never open the casing while it is plugged in.
 >
@@ -626,11 +734,11 @@ Build the chain from the input outwards, and set each converter before anything 
 
 ```mermaid
 flowchart TD
-  A["5.1 Power entry<br/>P1 · P2 · P3 · G1"] --> BG{"Continuity:<br/>ON + released = closed<br/>E-stop pressed = open"}
+  A["5.1 Check the power entry<br/>P1 · P2 · P3 · G1"] --> BG{"Continuity:<br/>ON + released = closed<br/>E-stop pressed = open"}
   BG -->|fail| A
   BG -->|pass| B["⚡ 5.2 Buck A → 24.0 V<br/>through the switch and E-stop, no load"]
   B --> C["5.3 HVIN twin ferrules<br/>P3 + P5 · G1 + G3"]
-  C --> D["5.4 +24 V net<br/>P8 · G6 · Buck B OUT empty<br/>both converters into the housing"]
+  C --> D["5.4 +24 V net<br/>P8 · G6 · Buck B OUT empty<br/>Buck A into the housing<br/>Buck B stays loose, insulated"]
   D --> E{"⚡ 5.5 Power on:<br/>Buck A OUT = 24.0 V?"}
   E -->|no| D2["Trim Buck A again<br/>where it is"] --> E
   E -->|yes| F["⚡ 5.6 Trim Buck B → 5.0 V"]
@@ -642,62 +750,19 @@ flowchart TD
   class B,E,F live
 ```
 
-### Step 5.1: Wire the power entry
+### Step 5.1: Check the power entry
 
 **🔌 Unplugged** · Wires: `P1` `P2` `P3` `G1` · 📖 [power-entry.md](../components/power-entry.md) · [cable-schedule.md: Schedule](cable-schedule.md#schedule)
 
-▶ [Watch this step in the interactive manual](https://yevsent.github.io/AutoLee/manual/#step-51-wire-the-power-entry)
+▶ [Watch this step in the interactive manual](https://yevsent.github.io/AutoLee/manual/#step-51-check-the-power-entry)
 
-Use the E-stop's **normally closed** contact, so the circuit opens when it's pressed or when a wire falls off: it beeps while the button is released. **+** and **−** are marked on the XT60. Slide the heat-shrink onto P1 and G1 before you solder them.
+The E-stop's contact is **normally closed**, so the circuit opens when the button is pressed or when a wire falls off.
 
-1. Lift the E-STOP housing off the motor to reach the E-stop's terminals.
-2. Connect the four wires, all 18 AWG, as in the table, cut to the lengths from [Step 3.7](#step-37-route-and-measure-the-cable-paths). P2 and P3 run together through the E-STOP housing's cable duct; P1 and G1 stay in the driver housing.
-3. When the gate below passes, slide the housing back over the motor, with P2, P3 and the motor's wires in the duct. Don't pinch a wire.
-
-| Wire | From → to | End A | End B |
-|---|---|---|---|
-| P1 | XT60 + → switch terminal A | solder cup | fork |
-| P2 | switch terminal B → E-stop **NC** terminal 1 | fork | fork |
-| P3 | E-stop NC terminal 2 → HVIN 8-60V | fork | leave bare for now |
-| G1 | XT60 − → HVIN GND, inside the driver housing | solder cup | leave bare for now |
-
-```mermaid
-flowchart TB
-  xt["XT60 panel"]
-  sw["ON/OFF"]
-  es["E-stop NC"]
-  hv["TMC HVIN"]
-  ba["Buck A"]
-  bb["Buck B"]
-  tl["TMC 12-pin"]
-  esp["ESP32-C6"]
-  mot["Motor"]
-  tm["TMC MOTOR"]
-  fan["Fan"]
-  fh["TMC FAN header"]
-  xt -->|"P1"| sw
-  sw -->|"P2"| es
-  es -->|"P3"| hv
-  xt -->|"G1"| hv
-  hv -->|"P5 · G3"| ba
-  ba -->|"P8 · G6"| bb
-  bb -->|"S11"| tl
-  tl -->|"S1–S10 · S12"| esp
-  bb -->|"P9 · G7"| esp
-  fan -->|"plug (Fan connection: Driver FAN header)"| fh
-  mot -->|"M1–M4"| tm
-  fan -->|"Fan + · − (Fan connection: Soldered to Buck A (fallback))"| ba
-  classDef done fill:#d3f9d8,stroke:#2f9e44,color:#0b3d17
-  classDef new fill:#ffe8cc,stroke:#e8590c,stroke-width:3px,color:#5c2400
-  classDef todo fill:#f8f9fa,stroke:#adb5bd,stroke-dasharray:4 3,color:#868e96
-  class xt,sw,es new
-  class hv,ba,bb,tl,esp,mot,tm,fan,fh todo
-  linkStyle 0,1,2,3 stroke:#e8590c,stroke-width:3px
-  linkStyle 4,5,6,7,8,9,10,11 stroke:#adb5bd,stroke-dasharray:4 3
-```
+1. The four wires went on in [Step 3.6](#step-36-fit-the-control-panel). Check that both forks at the switch are tight and that no wire is pinched where the E-STOP housing sits.
+2. Keep P3's and G1's bare ends apart and go through the checks below.
 
 > [!NOTE]
-> Meter: **•)))** (continuity), as in [Step 2.6](#step-26-check-the-converter-modules).
+> Meter: **•)))** (continuity), as in [Step 2.5](#step-25-check-the-converter-modules).
 
 > ✅ **Gate:** Continuity, with the XT60 unplugged.
 >
@@ -711,26 +776,38 @@ flowchart TB
 
 ### Step 5.2: Set Buck A to 24.0 V
 
-**⚡ Live, 36 V (power entry and Buck A)** · Wires: `P5` `G3` · 📖 [power-conversion.md: Buck A](../components/power-conversion.md#buck-a-36-v--24-v)
+**⚡ Live, 36 V (power entry and Buck A)** · Wires: `P5` `G3` · 📖 [power-conversion.md: Buck A](../components/power-conversion.md#buck-a-36-v--24-v) · [power-conversion.md: Wiring](../components/power-conversion.md#wiring-from-under-the-boards)
 
 > [!NOTE]
 > Meter: set it before you switch on. **V⎓**, 200 V range. Leads as in [Step 4.4](#step-44-close-the-casing-and-measure-the-output).
 
 ▶ [Watch this step in the interactive manual](https://yevsent.github.io/AutoLee/manual/#step-52-set-buck-a-to-240-v)
 
-![Set Buck A to 24.0 V](img/build-buck-trim.svg)
-
-1. Cut P5 (red) and G3 (black), both 18 AWG, to their start lengths ([cable-schedule.md](cable-schedule.md#schedule)) and solder them to Buck A's IN+ and IN− pads.
-2. XT60 unplugged, switch OFF: join P5 to P3 and G3 to G1 with one insulated clip lead each. Keep the two joints apart, and don't crimp the free ends yet.
-3. Nothing on Buck A's output. Hold the meter's probes on OUT+ and OUT− with the other two clip leads, so that both hands are free. DC volts.
-4. Plug the PSU into the wall and its XT60 into the machine. One hand near the E-stop. Switch ON.
-5. Turn the trim pot until the meter reads **24.0 V**. The pot takes many turns, and the first ones may change nothing.
-6. Switch OFF, unplug the XT60, and wait until the meter reads close to 0 V before you take the clips off.
+1. Put Buck A on its two posts in the driver housing, without wires, and look at its **IN+** hole: by the CAD the post reaches under the edge of it. Check too that the bare strands of an 18 AWG offcut fit through the pad holes. If a wire can't get through, stop ([open-questions.md](../open-questions.md#power-and-wiring)).
+2. Cut P5 (red) and G3 (black), both 18 AWG, to their start lengths ([cable-schedule.md](cable-schedule.md#schedule)). Bring them up **from under the board** through Buck A's IN+ and IN− holes and solder them on the top side, by the rules below.
+3. Lay Buck A component side up on an insulating surface, such as a piece of cardboard, clear of all metal. It stays loose until [Step 5.4](#step-54-build-the-24-v-net).
+4. XT60 unplugged, switch OFF. Check that the loose ends in the housing are still taped up: harness, S11, motor leads, fan plug. Then join P5 to P3 and G3 to G1 with one insulated clip lead each. Keep the two joints apart, and don't crimp the free ends yet.
+5. Nothing on Buck A's output. Hold the meter's probes on OUT+ and OUT− with the other two clip leads, so that both hands are free. DC volts.
+6. Plug the PSU into the wall and its XT60 into the machine. One hand near the E-stop. Switch ON.
+7. Turn the trim pot until the meter reads **24.0 V**. The pot takes many turns, and the first ones may change nothing.
+8. Switch OFF, unplug the XT60, and wait until the meter reads close to 0 V before you take the clips off.
 
 > [!WARNING]
 > An adjustable buck may not arrive set to 24 V. A mis-set Buck A can put up to 36 V on parts rated for 24 V, including the driver's 24V pin ([tmc5160t-plus.md](../components/tmc5160t-plus.md#24-v-pin-rule)).
 
 > ✅ **Gate:** Buck A reads 23.5–24.0 V with no load, never above 24.0 V.
+
+![Setting the converters](img/build-buck-trim.svg)
+
+> [!IMPORTANT]
+> **Wires under the converters: not yet test-fitted**
+>
+> - Every wire to Buck A and Buck B comes up from under the board, through its pad's hole, and is soldered on the top side. Only the joints show from above.
+> - The posts leave **5 mm** under the board. Bend each wire flat right below its hole, and don't stack wires there. P5 and S11 cross P2 and P3 beside the board, not under it.
+> - **IN+** and **OUT−** are close to the posts. Bend those wires away from the post, and don't pinch a wire between board and post.
+> - Strip about **3 mm**, with no bare wire below the board. Trim what sticks out on top.
+> - Don't route wires under the LM2596 chip.
+> - Solder every wire and add its strain relief **before** you screw the board down: a drop of hot glue or a cable tie next to each joint, flat enough for the 5 mm.
 
 ### Step 5.3: Fit the HVIN twin ferrules
 
@@ -738,13 +815,12 @@ flowchart TB
 
 ▶ [Watch this step in the interactive manual](https://yevsent.github.io/AutoLee/manual/#step-53-fit-the-hvin-twin-ferrules)
 
-![Fit the HVIN twin ferrules](img/build-driver-terminals.svg)
-
 1. Take off the clip leads from Step 5.2.
-2. P3 and P5 together into one twin ferrule, crimped, into **HVIN 8-60V**.
-3. G1 and G3 together into one twin ferrule into **HVIN GND**.
-4. Tug-test both. Tighten the screw on the ferrule's barrel, not on the insulation.
-5. Check the polarity again: red pair on 8-60V, black pair on GND. Reversed HVIN destroys the driver.
+2. Trim P3 and G1 to reach the terminal without pulling, along the back wall. Hold Buck A at its place and trim P5 and G3 the same way.
+3. P3 and P5 together into one twin ferrule, crimped, into **HVIN 8-60V**.
+4. G1 and G3 together into one twin ferrule into **HVIN GND**.
+5. Tug-test both. Tighten the screw on the ferrule's barrel, not on the insulation.
+6. Check the polarity again: red pair on 8-60V, black pair on GND. Reversed HVIN destroys the driver.
 
 > [!NOTE]
 > Meter: **•)))** for the two beeps, then **Ω** for the short check.
@@ -757,64 +833,29 @@ flowchart TB
 > | XT60 − beeps to HVIN GND. |
 > | No dead short between HVIN 8-60V and GND. A reading that starts low and climbs is normal: the driver's capacitors are charging. |
 
+![The driver's screw terminals](img/build-driver-terminals.svg)
+
 ### Step 5.4: Build the +24 V net
 
 **🔌 Unplugged** · Wires: `P8` `G6` · 📖 [power-tree.md](power-tree.md) · [power-conversion.md: Buck B](../components/power-conversion.md#buck-b-24-v--5-v-lm2596s-module)
 
 ▶ [Watch this step in the interactive manual](https://yevsent.github.io/AutoLee/manual/#step-54-build-the-24-v-net)
 
-1. P8 (red, 24 AWG): Buck A OUT+ → Buck B IN+, soldered at both ends.
-2. G6 (black, 24 AWG): Buck A OUT− → Buck B IN−, soldered at both ends.
-3. *(Fan connection: Soldered to Buck A (fallback))* Fan fallback only (Step 2.4): fan + to Buck A OUT+, fan − to Buck A OUT− ([fan.md](../components/fan.md#fallback-solder-to-buck-a)).
-4. Strain relief on Buck A: a drop of hot glue or a cable tie next to each pad joint. Buck B gets its own in Step 6.5, after its last wires. At most two wires per pad.
-5. Buck A into the housing: 2 × M3×8 into the 2 M3 inserts.
-6. Buck B into the housing directly above Buck A, the same way round: 2 × M3×8 into 2 M3 inserts. Keep it away from the motor leads.
-7. **Nothing on Buck B's output.** S11 joins Buck B IN+ later, in Step 6.3.
+1. P8 (red) to Buck A **OUT+** and G6 (black) to **OUT−**, both 24 AWG, start cut 90 mm: up from under the board, soldered on top, by the rules in [Step 5.2](#step-52-set-buck-a-to-240-v). Bend G6 away from the post.
+2. *(Fan connection: Soldered to Buck A (fallback))* Fan fallback only (Step 2.4): fan + shares P8's hole at Buck A OUT+, fan − shares G6's at OUT−. Cut the fan's plug off, strip the leads and extend them with 24 AWG if they don't reach (solder, heat-shrink). Lead them up beside the driver, over the harness. Twist the two wires' strands together and bring both up from below ([fan.md](../components/fan.md#fallback-solder-to-buck-a)).
+3. Strain relief next to each of Buck A's joints: a drop of hot glue or a cable tie. At most two wires per pad. Tug every wire now: you can't reach the joints' undersides later.
+4. Check that the harness, P2 and P3 still lie flat on the back wall, clear of the posts ([Step 3.9](#step-39-lay-the-wires-behind-the-converters)). Once Buck A is in, you can't reach them.
+5. Lay the wires flat on the housing's back wall, side by side: P5 and G3 out at the IN end, over P2 and P3, and P8 and G6 along the gap between the two boards. Go between the posts, not over them, and not under a chip. Hold them with hot glue or tape.
+6. Buck A into the housing: 2 × M3×6 into the 2 M3 inserts. Don't pinch a wire on a post.
+7. Trim P8 and G6 so that about 15 mm of slack is left with Buck B in its place, strip them, and try a stripped 26 AWG offcut together with P8 in Buck B's IN+ hole: S11 joins it there later. Then solder them to Buck B's **IN+** and **IN−**, also from below.
+8. **Don't screw Buck B down yet**: S11, P9 and G7 still have to be soldered to it. Lay it component side up on an insulating surface in front of the housing, clear of Buck A and of all metal, and tape it so that it can't slip. It goes in in [Step 6.5](#step-65-connect-the-esps-power-last).
+9. **Nothing on Buck B's output.** S11 joins Buck B IN+ later, in [Step 6.2](#step-62-plug-in-the-harness-and-connect-s11).
 
-```mermaid
-flowchart TB
-  xt["XT60 panel"]
-  sw["ON/OFF"]
-  es["E-stop NC"]
-  hv["TMC HVIN"]
-  ba["Buck A"]
-  bb["Buck B"]
-  tl["TMC 12-pin"]
-  esp["ESP32-C6"]
-  mot["Motor"]
-  tm["TMC MOTOR"]
-  fan["Fan"]
-  fh["TMC FAN header"]
-  xt -->|"P1"| sw
-  sw -->|"P2"| es
-  es -->|"P3"| hv
-  xt -->|"G1"| hv
-  hv -->|"P5 · G3"| ba
-  ba -->|"P8 · G6"| bb
-  bb -->|"S11"| tl
-  tl -->|"S1–S10 · S12"| esp
-  bb -->|"P9 · G7"| esp
-  fan -->|"plug (Fan connection: Driver FAN header)"| fh
-  mot -->|"M1–M4"| tm
-  fan -->|"Fan + · − (Fan connection: Soldered to Buck A (fallback))"| ba
-  classDef done fill:#d3f9d8,stroke:#2f9e44,color:#0b3d17
-  classDef new fill:#ffe8cc,stroke:#e8590c,stroke-width:3px,color:#5c2400
-  classDef todo fill:#f8f9fa,stroke:#adb5bd,stroke-dasharray:4 3,color:#868e96
-  class bb new
-  class xt,sw,es,hv,ba done
-  class tl,esp,mot,tm,fan,fh todo
-  linkStyle 5,11 stroke:#e8590c,stroke-width:3px
-  linkStyle 0,1,2,3,4 stroke:#2f9e44,stroke-width:2px
-  linkStyle 6,7,8,9,10 stroke:#adb5bd,stroke-dasharray:4 3
-```
+Parts: 1 × Buck A · LM2596HVS (36 → 24 V); 2 × M3 × 6 bolt
 
-Parts: 1 × Buck A · LM2596HVS (36 → 24 V); 1 × Buck B · LM2596S (24 → 5 V); 4 × M3 × 8 bolt
-
-> [!IMPORTANT]
-> Try the M3×8 screws before you tighten them. By the CAD they are too long and M3×6 fits ([open-questions.md: Screw lengths](../open-questions.md#screw-lengths-to-check)).
-
-> [!NOTE]
-> Buck B needs the redesigned housing from [Step 1.2](#step-12-print-and-tick-off-the-plates). It partly covers the access holes for the backplane's upper M4 screws: take it off to reach them.
+> ✅ **Gate:** Buck A screwed down, meter on **•)))**: no steady beep between its IN+ and IN−, or between its OUT+ and OUT−. A short chirp is fine.
+>
+> If it fails: A wire is pinched or a joint touches its neighbour: take Buck A out again.
 
 ### Step 5.5: Power on and re-check Buck A
 
@@ -825,46 +866,13 @@ Parts: 1 × Buck A · LM2596HVS (36 → 24 V); 1 × Buck B · LM2596S (24 → 5 
 
 ▶ [Watch this step in the interactive manual](https://yevsent.github.io/AutoLee/manual/#step-55-power-on-and-re-check-buck-a)
 
-1. Switch OFF, then plug in the XT60. Plugging it in with the switch on can ring Buck A's input above 36 V.
-2. One hand near the E-stop. Switch ON.
-3. The driver's **HV** LED lights. The **24V** and **VIO** LEDs stay off: S11 and the ESP aren't connected yet.
-4. *(Fan connection: Soldered to Buck A (fallback))* The fan spins: it is soldered to Buck A.
-5. Measure Buck A's output (at Buck B's IN pads).
-
-```mermaid
-flowchart TB
-  xt["XT60 panel"]
-  sw["ON/OFF"]
-  es["E-stop NC"]
-  hv["TMC HVIN"]
-  ba["Buck A"]
-  bb["Buck B"]
-  tl["TMC 12-pin"]
-  esp["ESP32-C6"]
-  mot["Motor"]
-  tm["TMC MOTOR"]
-  fan["Fan"]
-  fh["TMC FAN header"]
-  xt -->|"P1"| sw
-  sw -->|"P2"| es
-  es -->|"P3"| hv
-  xt -->|"G1"| hv
-  hv -->|"P5 · G3"| ba
-  ba -->|"P8 · G6"| bb
-  bb -->|"S11"| tl
-  tl -->|"S1–S10 · S12"| esp
-  bb -->|"P9 · G7"| esp
-  fan -->|"plug (Fan connection: Driver FAN header)"| fh
-  mot -->|"M1–M4"| tm
-  fan -->|"Fan + · − (Fan connection: Soldered to Buck A (fallback))"| ba
-  classDef done fill:#d3f9d8,stroke:#2f9e44,color:#0b3d17
-  classDef new fill:#ffe8cc,stroke:#e8590c,stroke-width:3px,color:#5c2400
-  classDef todo fill:#f8f9fa,stroke:#adb5bd,stroke-dasharray:4 3,color:#868e96
-  class xt,sw,es,hv,ba,bb done
-  class tl,esp,mot,tm,fan,fh todo
-  linkStyle 0,1,2,3,4,5,11 stroke:#2f9e44,stroke-width:2px
-  linkStyle 6,7,8,9,10 stroke:#adb5bd,stroke-dasharray:4 3
-```
+1. Buck B still lies loose: check that it is on its insulating surface and that nothing metal touches it, above or below. While the power is on, touch it only with the probes.
+2. The harness's plug is still off the driver. All loose ends are taped up: harness, S11, motor leads, fan plug.
+3. Switch OFF, then plug in the XT60. Plugging it in with the switch on can ring Buck A's input above 36 V.
+4. One hand near the E-stop. Switch ON.
+5. The driver's **HV** LED lights. The **24V** and **VIO** LEDs stay off: S11 and the ESP aren't connected yet.
+6. *(Fan connection: Soldered to Buck A (fallback))* The fan spins: it is soldered to Buck A.
+7. Measure Buck A's output (at Buck B's IN pads).
 
 > ✅ **Gate:** 23.5–24.0 V, never above 24.0 V.
 >
@@ -875,6 +883,8 @@ flowchart TB
 **⚡ Live, 36 V** · 📖 [power-conversion.md: Buck B](../components/power-conversion.md#buck-b-24-v--5-v-lm2596s-module)
 
 ▶ [Watch this step in the interactive manual](https://yevsent.github.io/AutoLee/manual/#step-56-trim-buck-b-to-50-v)
+
+Buck B is not screwed down yet. Leave it on its insulating surface, and touch only the trim pot and the probes.
 
 1. Multimeter on Buck B's OUT+ and OUT−; its output pads stay empty.
 2. Turn Buck B's trim pot until the meter reads **5.0 V**.
@@ -889,24 +899,26 @@ flowchart TB
 
 ```mermaid
 flowchart TB
-  XT["XT60 panel"] -->|"P1"| SW["ON/OFF"]
-  SW -->|"P2"| ES["E-stop NC"]
-  ES -->|"P3"| HV["TMC HVIN"]
-  XT -->|"G1"| HV
-  HV -->|"P5 · G3"| BA["Buck A<br/>24.0 V ✓"]
-  BA -->|"P8 · G6"| BB["Buck B<br/>5.0 V ✓"]
-  BB -->|"S11"| TL["TMC 12-pin"]
-  TL -->|"S1–S10 · S12"| ESP["ESP32-C6"]
-  BB -->|"P9 · G7"| ESP
+  XT["XT60 panel"] -->|"P1 ≈ 120 mm"| SW["ON/OFF"]
+  SW -->|"P2 ≈ 450 mm"| ES["E-stop NC"]
+  ES -->|"P3 ≈ 400 mm"| HV["TMC HVIN"]
+  XT -->|"G1 ≈ 250 mm"| HV
+  HV -->|"P5, G3 ≈ 120 mm"| BA["Buck A<br/>24.0 V ✓"]
+  BA -->|"P8, G6 ≈ 90 mm"| BB["Buck B<br/>5.0 V ✓"]
+  BB -->|"S11 ≈ 170 mm"| TL["TMC 12-pin"]
+  TL -->|"S1–S10, S12 ≈ 370–420 mm"| ESP["ESP32-C6"]
+  BB -->|"P9, G7 ≈ 300 mm"| ESP
   FAN["Fan"] -->|"plug"| FH["TMC FAN header"]
-  MOT["Motor"] -->|"M1–M4"| TM["TMC MOTOR"]
+  MOT["Motor"] -->|"M1–M4 ≈ 350 mm"| TM["TMC MOTOR"]
 
   classDef done fill:#d3f9d8,stroke:#2f9e44,color:#0b3d17
   classDef new fill:#ffe8cc,stroke:#e8590c,stroke-width:3px,color:#5c2400
   classDef todo fill:#f8f9fa,stroke:#adb5bd,stroke-dasharray:4 3,color:#868e96
-  class XT,SW,ES,HV,BA,BB new
+  class XT,SW,ES done
+  class HV,BA,BB new
   class TL,ESP,FAN,FH,MOT,TM todo
-  linkStyle 0,1,2,3,4,5 stroke:#e8590c,stroke-width:3px
+  linkStyle 0,1 stroke:#2f9e44,stroke-width:2px
+  linkStyle 2,3,4,5 stroke:#e8590c,stroke-width:3px
   linkStyle 6,7,8,9,10 stroke:#adb5bd,stroke-dasharray:4 3
 ```
 
@@ -921,14 +933,12 @@ flowchart TB
 
 ```mermaid
 flowchart TD
-  A["6.1 Motor → MOTOR terminal<br/>ferrules · pairs from Step 2.3"] --> B["6.2 Build the harness<br/>on the bench"]
-  B --> BG{"Every lead beeps<br/>end to end?"}
-  BG -->|no| B
-  BG -->|yes| C["6.3 Fit the harness<br/>S11 → Buck B IN+ · housing C last"]
+  A["6.1 Motor → MOTOR terminal<br/>ferrules · pairs from Step 2.3"] --> B["6.2 Plug in the harness<br/>S11 → Buck B IN+"]
+  B --> C["6.3 Harness → display<br/>housing C last"]
   C --> D["6.4 Fan → FAN header<br/>+ toward the LEDs"]
-  D --> E["6.5 ESP power last<br/>P9 · G7"]
+  D --> E["6.5 ESP power last<br/>P9 · G7 · Buck B into the housing"]
   E --> F{"6.6 Unpowered checks:<br/>no shorts?"}
-  F -->|"short or miswire"| C
+  F -->|"short or miswire"| B
   F -->|ok| H["6.7 Display into its mount,<br/>mount onto Frame-Top"]
   H --> G(["Phase 7"])
 ```
@@ -939,9 +949,7 @@ flowchart TD
 
 ▶ [Watch this step in the interactive manual](https://yevsent.github.io/AutoLee/manual/#step-61-connect-the-motor)
 
-![Connect the motor](img/build-driver-terminals.svg)
-
-Single ferrules on the four motor leads, into the MOTOR terminal.
+M1–M4 are the motor's own leads. Their gauge depends on the motor and is often printed on the insulation. Crimp a single ferrule of the same gauge on each ([sizes](cable-schedule.md#wire-gauges)) and clamp it in the MOTOR terminal. The leads need about 350 mm, or 400 mm with the 300 mm screw. If they are short, extend them with **18 AWG**, and size the ferrule to that wire.
 
 One pair from [Step 2.3](#step-23-find-the-motors-coil-pairs) goes on 1B/2B, the other on 1A/2A. Keep the motor leads away from the logic harness, and cross it at 90° if they have to meet.
 
@@ -952,41 +960,39 @@ One pair from [Step 2.3](#step-23-find-the-motors-coil-pairs) goes on 1B/2B, the
 | M3 | red | 1A (A1) |
 | M4 | blue | 2A (A2) |
 
-### Step 6.2: Build the logic harness on the bench
+![The driver's screw terminals](img/build-driver-terminals.svg)
 
-**🔌 Unplugged** · Wires: `S1–S12` · 📖 [logic-harness.md: Pin table](logic-harness.md#pin-table)
+### Step 6.2: Plug in the harness and connect S11
 
-▶ [Watch this step in the interactive manual](https://yevsent.github.io/AutoLee/manual/#step-62-build-the-logic-harness-on-the-bench)
+**🔌 Unplugged** · Wires: `S11` · 📖 [logic-harness.md: Pin table](logic-harness.md#pin-table) · [power-conversion.md: Wiring](../components/power-conversion.md#wiring-from-under-the-boards)
 
-![Build the logic harness on the bench](img/build-harness-card.svg)
+▶ [Watch this step in the interactive manual](https://yevsent.github.io/AutoLee/manual/#step-62-plug-in-the-harness-and-connect-s11)
 
-1. Click the 12 pre-crimped 26 AWG leads into the 12-way housing, position 1 at the DIAG1 end. The lead in position *n* is S*n*. Mark the position-1 end.
-2. If colours repeat, label every lead with its S-number at both ends.
-3. Crimp female Dupont contacts on S1–S10 and S12. Leave housings A, B and C off: they don't fit through the groove to the display.
-4. Leave S11 long and bare. You trim it in [Step 6.3](#step-63-fit-the-harness).
+1. Plug the harness into the driver's 12-pin connector: S1 at the board's corner, by the microstep header, and S12 next to the flat ribbon-cable socket.
+2. Check the numbering with the meter on **•)))**: **S9 and S12 beep** to the driver's HVIN **GND** screw, **S1 stays silent**. If S1 beeps, you counted from the wrong end: label the wires again before you go on.
+3. Go on only if Buck A read **24.0 V** in [Step 5.5](#step-55-power-on-and-re-check-buck-a). Lead S11 (red tape) to Buck B, still loose, and trim it to about 170 mm.
+4. Solder S11 to **Buck B IN+**, never to the ESP or to the 36 V net. That hole already holds P8: melt the joint, take P8 out and clear the hole. Twist the strands of S11 and P8 together, bring both up **from under the board**, bent away from the post, and solder them on top (rules: [Step 5.2](#step-52-set-buck-a-to-240-v)). Don't screw Buck B down yet.
+5. Tie the harness down close to the driver, where its plug holds by friction only. Keep the motor leads away from it.
 
-> [!NOTE]
-> Meter: **•)))** (continuity), as in [Step 2.6](#step-26-check-the-converter-modules).
-
-> ✅ **Gate:** Beep every 12-way position to the contact on its lead, per the card or the [pin table](logic-harness.md#pin-table), and check that no two neighbouring positions are shorted.
-
-### Step 6.3: Fit the harness
+### Step 6.3: Connect the harness to the display
 
 **🔌 Unplugged** · 📖 [logic-harness.md: ESP-end housings](logic-harness.md#esp-end-housings) · [esp32-c6.md: Rules](../components/esp32-c6.md#rules)
 
-▶ [Watch this step in the interactive manual](https://yevsent.github.io/AutoLee/manual/#step-63-fit-the-harness)
+▶ [Watch this step in the interactive manual](https://yevsent.github.io/AutoLee/manual/#step-63-connect-the-harness-to-the-display)
 
-![Fit the harness](img/build-esp-header.svg)
+1. Push the contacts into housings A, B and C in the order from the table below and [Step 3.8](#step-38-build-the-logic-harness-on-the-bench). Housing A takes driver pins 3–8 in reverse. Mark each housing's position-1 end.
+2. Pass housings A, B and C through the control-panel mount, in from the back and out at the front, **before** you plug them into the ESP. The board goes into the mount last ([Step 6.7](#step-67-mount-the-display)).
+3. Housing A onto top positions 1–6, housing B onto bottom 1–2.
+4. Housing C **last**, onto bottom 8–10. Check that it sits on 3V3 · GND · GND: one position off shorts the 3V3 regulator or puts ground on VBAT.
+5. Bottom 3 (GPIO9) and bottom 11 (VBAT) stay empty.
 
-1. Driver end into the driver's 12-pin connector, position 1 at DIAG1.
-2. Lead S11 to Buck B, trim it and solder it to **Buck B IN+**, never to the ESP or to the 36 V net.
-3. Lead the other wires through the notch at the top of the backplane and the groove in Frame-Top's top face, out at the front.
-4. Push the contacts into housings A, B and C in the order on the card from [Step 6.2](#step-62-build-the-logic-harness-on-the-bench). Housing A takes driver pins 3–8 in reverse. Mark each housing's position-1 end.
-5. Pass housings A, B and C through the control-panel mount, in from the back and out at the front, **before** you plug them into the ESP. The board goes into the mount last ([Step 6.7](#step-67-mount-the-display)).
-6. Housing A onto top positions 1–6, housing B onto bottom 1–2.
-7. Housing C **last**, onto bottom 8–10. Check that it sits on 3V3 · GND · GND.
-8. Bottom 3 (GPIO9) and bottom 11 (VBAT) stay empty.
-9. Bundle S2–S5 with the S9 ground wire, keep the bundle away from the motor leads, and tie the harness down close to the driver, where its housing holds by friction only.
+| Housing | Header positions | Printed on the board | Leads, from position 1 |
+|---|---|---|---|
+| **A** | top 1–6 | 6 · 5 · 4 · 3 · 2 · 1 | S8 yellow · S7 black · S6 green · S5 white · S4 blue · S3 yellow |
+| **B** | bottom 1–2 | 7 · 8 | S1 red · S2 black |
+| **C** | bottom 8–10 | 3V3 · GND · GND | S10 white · S9 blue · S12 black |
+
+![Pin order at the ESP](img/build-esp-header.svg)
 
 ### Step 6.4: Plug in the fan
 
@@ -996,107 +1002,48 @@ One pair from [Step 2.3](#step-23-find-the-motors-coil-pairs) goes on 1B/2B, the
 
 Fan plug into the driver's FAN header, **+ toward the HV / VIO / 24V LEDs**. The board does not protect a reversed fan. (Fallback fans were soldered to Buck A in Step 5.4.)
 
-```mermaid
-flowchart TB
-  xt["XT60 panel"]
-  sw["ON/OFF"]
-  es["E-stop NC"]
-  hv["TMC HVIN"]
-  ba["Buck A"]
-  bb["Buck B"]
-  tl["TMC 12-pin"]
-  esp["ESP32-C6"]
-  mot["Motor"]
-  tm["TMC MOTOR"]
-  fan["Fan"]
-  fh["TMC FAN header"]
-  xt -->|"P1"| sw
-  sw -->|"P2"| es
-  es -->|"P3"| hv
-  xt -->|"G1"| hv
-  hv -->|"P5 · G3"| ba
-  ba -->|"P8 · G6"| bb
-  bb -->|"S11"| tl
-  tl -->|"S1–S10 · S12"| esp
-  bb -->|"P9 · G7"| esp
-  fan -->|"plug (Fan connection: Driver FAN header)"| fh
-  mot -->|"M1–M4"| tm
-  fan -->|"Fan + · − (Fan connection: Soldered to Buck A (fallback))"| ba
-  classDef done fill:#d3f9d8,stroke:#2f9e44,color:#0b3d17
-  classDef new fill:#ffe8cc,stroke:#e8590c,stroke-width:3px,color:#5c2400
-  classDef todo fill:#f8f9fa,stroke:#adb5bd,stroke-dasharray:4 3,color:#868e96
-  class fan,fh new
-  class xt,sw,es,hv,ba,bb,mot,tm,tl,esp done
-  linkStyle 9 stroke:#e8590c,stroke-width:3px
-  linkStyle 0,1,2,3,4,5,6,7,10,11 stroke:#2f9e44,stroke-width:2px
-  linkStyle 8 stroke:#adb5bd,stroke-dasharray:4 3
-```
-
 ### Step 6.5: Connect the ESP's power last
 
-**🔌 Unplugged** · Wires: `P9` `G7` · 📖 [power-tree.md](power-tree.md) · [esp32-c6.md: Connections used](../components/esp32-c6.md#connections-used)
+**🔌 Unplugged** · Wires: `P9` `G7` · 📖 [power-tree.md](power-tree.md) · [esp32-c6.md: Connections used](../components/esp32-c6.md#connections-used) · [power-conversion.md: Wiring](../components/power-conversion.md#wiring-from-under-the-boards)
 
 ▶ [Watch this step in the interactive manual](https://yevsent.github.io/AutoLee/manual/#step-65-connect-the-esps-power-last)
 
-1. Solder P9 and G7 (both 24 AWG) to Buck B's output pads.
-2. Lead them the same way as the harness: notch, groove, then through the control-panel mount.
-3. Crimp a female Dupont contact on each, fit the single housings and plug them in as in the table. VBAT stays empty.
-4. Strain relief on all of Buck B's pad joints, S11 included: a drop of hot glue or a cable tie next to each.
+1. Cut P9 (orange) and G7 (black), both 24 AWG, to about 300 mm. Solder P9 to Buck B's **OUT+** and G7 to **OUT−**: up **from under the board**, soldered on top, by the rules in [Step 5.2](#step-52-set-buck-a-to-240-v). Bend G7 away from the post.
+2. Strain relief on all of Buck B's joints, S11 included: a drop of hot glue or a cable tie next to each. Tug every wire now.
+3. Lay the wires flat and side by side, none over a post or under a chip: P8 and G6 along the gap between the boards, S11 out at the IN end, over P2 and P3, and P9 and G7 up at the OUT end, over the harness.
+4. Buck B into the housing directly above Buck A, the same way round: 2 × M3×6 into 2 M3 inserts. Don't pinch a wire on a post, and keep the board away from the motor leads.
+5. Tie P9 and G7 to the string you left in the groove ([Step 3.9](#step-39-lay-the-wires-behind-the-converters)) and pull them along the harness: notch, groove, then lead them through the control-panel mount.
+6. Crimp a female Dupont contact on each, fit the single housings and plug them in as in the table. VBAT stays empty.
 
-| Wire | From → to | At Buck B | At the ESP |
-|---|---|---|---|
-| P9 (orange) | Buck B OUT+ → **VBUS**, top position 11 | solder | single female Dupont |
-| G7 (black) | Buck B OUT− → **GND**, top position 10 | solder | single female Dupont |
+| Wire | From → to | At Buck B | At the ESP | Length |
+|---|---|---|---|---|
+| P9 (orange) | Buck B OUT+ → **VBUS**, top position 11 | solder, from below | single female Dupont | ≈ 300 mm |
+| G7 (black) | Buck B OUT− → **GND**, top position 10 | solder, from below | single female Dupont | ≈ 300 mm |
 
-```mermaid
-flowchart TB
-  xt["XT60 panel"]
-  sw["ON/OFF"]
-  es["E-stop NC"]
-  hv["TMC HVIN"]
-  ba["Buck A"]
-  bb["Buck B"]
-  tl["TMC 12-pin"]
-  esp["ESP32-C6"]
-  mot["Motor"]
-  tm["TMC MOTOR"]
-  fan["Fan"]
-  fh["TMC FAN header"]
-  xt -->|"P1"| sw
-  sw -->|"P2"| es
-  es -->|"P3"| hv
-  xt -->|"G1"| hv
-  hv -->|"P5 · G3"| ba
-  ba -->|"P8 · G6"| bb
-  bb -->|"S11"| tl
-  tl -->|"S1–S10 · S12"| esp
-  bb -->|"P9 · G7"| esp
-  fan -->|"plug (Fan connection: Driver FAN header)"| fh
-  mot -->|"M1–M4"| tm
-  fan -->|"Fan + · − (Fan connection: Soldered to Buck A (fallback))"| ba
-  classDef done fill:#d3f9d8,stroke:#2f9e44,color:#0b3d17
-  classDef new fill:#ffe8cc,stroke:#e8590c,stroke-width:3px,color:#5c2400
-  classDef todo fill:#f8f9fa,stroke:#adb5bd,stroke-dasharray:4 3,color:#868e96
-  class xt,sw,es,hv,ba,bb,tl,esp,mot,tm,fan,fh done
-  linkStyle 8 stroke:#e8590c,stroke-width:3px
-  linkStyle 0,1,2,3,4,5,6,7,9,10,11 stroke:#2f9e44,stroke-width:2px
-```
+Parts: 1 × Buck B · LM2596S (24 → 5 V); 2 × M3 × 6 bolt
+
+> [!NOTE]
+> Buck B needs the redesigned housing from [Step 1.2](#step-12-print-and-tick-off-the-plates). It covers the driver housing's two M4 screws: take it off to reach them.
+
+> ✅ **Gate:** Buck B screwed down, meter on **•)))**: no steady beep between its IN+ and IN−, or between its OUT+ and OUT−. A short chirp is fine.
+>
+> If it fails: A wire is pinched or a joint touches its neighbour: take Buck B out again.
 
 **Build map at the end of Phase 6 (complete):**
 
 ```mermaid
 flowchart TB
-  XT["XT60 panel"] -->|"P1"| SW["ON/OFF"]
-  SW -->|"P2"| ES["E-stop NC"]
-  ES -->|"P3"| HV["TMC HVIN"]
-  XT -->|"G1"| HV
-  HV -->|"P5 · G3"| BA["Buck A<br/>24.0 V ✓"]
-  BA -->|"P8 · G6"| BB["Buck B<br/>5.0 V ✓"]
-  BB -->|"S11"| TL["TMC 12-pin"]
-  TL -->|"S1–S10 · S12"| ESP["ESP32-C6"]
-  BB -->|"P9 · G7"| ESP
+  XT["XT60 panel"] -->|"P1 ≈ 120 mm"| SW["ON/OFF"]
+  SW -->|"P2 ≈ 450 mm"| ES["E-stop NC"]
+  ES -->|"P3 ≈ 400 mm"| HV["TMC HVIN"]
+  XT -->|"G1 ≈ 250 mm"| HV
+  HV -->|"P5, G3 ≈ 120 mm"| BA["Buck A<br/>24.0 V ✓"]
+  BA -->|"P8, G6 ≈ 90 mm"| BB["Buck B<br/>5.0 V ✓"]
+  BB -->|"S11 ≈ 170 mm"| TL["TMC 12-pin"]
+  TL -->|"S1–S10, S12 ≈ 370–420 mm"| ESP["ESP32-C6"]
+  BB -->|"P9, G7 ≈ 300 mm"| ESP
   FAN["Fan"] -->|"plug"| FH["TMC FAN header"]
-  MOT["Motor"] -->|"M1–M4"| TM["TMC MOTOR"]
+  MOT["Motor"] -->|"M1–M4 ≈ 350 mm"| TM["TMC MOTOR"]
 
   classDef done fill:#d3f9d8,stroke:#2f9e44,color:#0b3d17
   classDef new fill:#ffe8cc,stroke:#e8590c,stroke-width:3px,color:#5c2400
@@ -1120,17 +1067,17 @@ flowchart TB
 >
 > | # | Check | Meter | Expect | If not, go to |
 > |---|---|---|---|---|
-> | 1 | HVIN 8-60V to GND (36 V net) | Ω | no dead short (may climb) | 5.1, 5.3 |
-> | 2 | Buck B IN+ to GND (24 V net) | Ω | no dead short | 5.4, 6.3 |
+> | 1 | HVIN 8-60V to GND (36 V net) | Ω | no dead short (may climb) | 3.6, 5.3 |
+> | 2 | Buck B IN+ to GND (24 V net) | Ω | no dead short | 5.4, 6.2, 6.5 |
 > | 3 | ESP VBUS to GND (5 V) | Ω | no dead short | 6.5 |
 > | 4 | 3V3 to GND at housing C | Ω | no short | 6.3: housing C shifted |
-> | 5 | Each harness lead, driver pin to ESP pin | beep | as on the card | 6.2 |
-> | 6 | Neighbouring positions, both ends | beep | silent, except the two grounds in housing C (positions 2 and 3) | 6.2 |
-> | 7 | S11 | beep | Buck B IN+ only; nothing on the ESP | 6.3 |
+> | 5 | Each harness lead, at the back of the driver's plug, where the wires go in, to the ESP pin | beep | as on the card | 3.8, 6.2, 6.3 |
+> | 6 | Neighbouring positions, both ends | beep | silent, except the two grounds in housing C (positions 2 and 3) | 3.8, 6.2, 6.3 |
+> | 7 | S11 | beep | Buck B IN+ only; nothing on the ESP | 6.2 |
 > | 8 | Ground path: XT60 − → HVIN GND → Buck A IN−/OUT− → Buck B IN−/OUT− → ESP GND | beep | continuous | 5.3–6.5 |
 > | 9 | Bottom positions 3 and 11 | look | empty | 6.3 |
 > | 10 | MODE and CFG headers | look | no caps | 2.2 |
-> | 11 | Every ferrule and pad joint | tug | holds | 5.1–5.4, 6.1, 6.3, 6.5 |
+> | 11 | Every ferrule, and every converter wire where it comes out from under its board | tug | holds | 3.6, 5.2–5.4, 6.1, 6.2, 6.5 |
 
 ### Step 6.7: Mount the display
 
@@ -1145,7 +1092,7 @@ flowchart TB
 Parts: 1 × ESP32-C6-Touch-LCD-1.47; 4 × M2 × 5 screw; 1 × Controlpanel mount; 1 × M4 × 20 bolt
 
 > [!IMPORTANT]
-> Try the M4×20 before you tighten it. By the CAD it is too long and M4×12 fits ([open-questions.md: Screw lengths](../open-questions.md#screw-lengths-to-check)).
+> The mount's hole is printed Ø3.4 mm: drill it to 4.5 mm, or the M4 screw won't pass. Try the M4×20 before you tighten it. By the CAD it is too long and M4×12 fits ([open-questions.md: Screw lengths](../open-questions.md#screw-lengths-to-check)).
 
 ---
 
@@ -1182,45 +1129,12 @@ The first thing that stays dark shows where the power stopped.
 
 | Look at | Expect | If not, suspect |
 |---|---|---|
-| Driver **HV** LED | lit | Power entry or HVIN (5.1, 5.3) |
-| Driver **24V** LED | lit | S11 or Buck A (6.3, 5.5) |
-| Fan | spins | S11, which also powers the fan; fan polarity (6.4). Fallback fan: Buck A's OUT pads (5.4) |
+| Driver **HV** LED | lit | Power entry or HVIN (3.6, 5.3) |
+| Driver **24V** LED | lit | S11 or Buck A (6.2, 5.5) |
+| Fan | spins and blows into the housing | S11, which also powers the fan; fan polarity (6.4). Fallback fan: Buck A's OUT pads (5.4). Blows out instead: turn the fan over ([fan.md](../components/fan.md#airflow)), don't swap its wires |
 | Display | boots, shows **NOT CALIBRATED** | P9/G7 or Buck B (6.5, 5.6). Take the display mount off to reach P9/G7 (6.7) |
 | Driver **VIO** LED | lit | S10 or housing C (6.3) |
 | Smell, heat, smoke | none | **E-stop now** |
-
-```mermaid
-flowchart TB
-  xt["XT60 panel"]
-  sw["ON/OFF"]
-  es["E-stop NC"]
-  hv["TMC HVIN"]
-  ba["Buck A"]
-  bb["Buck B"]
-  tl["TMC 12-pin"]
-  esp["ESP32-C6"]
-  mot["Motor"]
-  tm["TMC MOTOR"]
-  fan["Fan"]
-  fh["TMC FAN header"]
-  xt -->|"P1"| sw
-  sw -->|"P2"| es
-  es -->|"P3"| hv
-  xt -->|"G1"| hv
-  hv -->|"P5 · G3"| ba
-  ba -->|"P8 · G6"| bb
-  bb -->|"S11"| tl
-  tl -->|"S1–S10 · S12"| esp
-  bb -->|"P9 · G7"| esp
-  fan -->|"plug (Fan connection: Driver FAN header)"| fh
-  mot -->|"M1–M4"| tm
-  fan -->|"Fan + · − (Fan connection: Soldered to Buck A (fallback))"| ba
-  classDef done fill:#d3f9d8,stroke:#2f9e44,color:#0b3d17
-  classDef new fill:#ffe8cc,stroke:#e8590c,stroke-width:3px,color:#5c2400
-  classDef todo fill:#f8f9fa,stroke:#adb5bd,stroke-dasharray:4 3,color:#868e96
-  class xt,sw,es,hv,ba,bb,tl,esp,mot,tm,fan,fh done
-  linkStyle 0,1,2,3,4,5,6,7,8,9,10,11 stroke:#2f9e44,stroke-width:2px
-```
 
 ```mermaid
 flowchart LR
@@ -1235,6 +1149,8 @@ flowchart LR
 ### Step 7.2: Turn on WiFi (optional)
 
 **⚡ Live, 36 V** · 📖 [README: First-Time Setup, item 3](../../README.md#first-time-setup)
+
+▶ [Watch this step in the interactive manual](https://yevsent.github.io/AutoLee/manual/#step-72-turn-on-wifi-optional)
 
 Recommended for Steps 7.3 to 7.5: only the web **Log** page shows why a calibration or Auto SG failed. The touchscreen shows just **Retry**.
 
@@ -1251,6 +1167,8 @@ Recommended for Steps 7.3 to 7.5: only the web **Log** page shows why a calibrat
 
 > [!WARNING]
 > The firmware does not test the SPI link at boot, so a miswired harness only shows up now. **Press empty, hand on the E-stop.**
+
+▶ [Watch this step in the interactive manual](https://yevsent.github.io/AutoLee/manual/#step-73-first-calibration)
 
 Settings → **Calibrate**. This is what a good calibration looks like:
 
@@ -1289,6 +1207,8 @@ sequenceDiagram
 
 **⚡ Live, 36 V** · 📖 [README: Auto SG](../../README.md#auto-sg-jam-detection-setup) · [README: First-Time Setup, item 5](../../README.md#first-time-setup)
 
+▶ [Watch this step in the interactive manual](https://yevsent.github.io/AutoLee/manual/#step-74-run-auto-sg)
+
 **Empty the press first:** nothing detects jams while Auto SG measures. Settings → **Auto SG**, or the web Configuration page. It takes about a minute.
 
 Re-run Auto SG whenever the supply voltage, run current, work zone or mechanics change.
@@ -1313,6 +1233,8 @@ flowchart LR
 > [!WARNING]
 > **Fired, empty cases only.** Never live primers or loaded rounds. Wear eye protection.
 
+▶ [Watch this step in the interactive manual](https://yevsent.github.io/AutoLee/manual/#step-75-test-run)
+
 1. Empty press, **Slow** profile (Settings → Config → **Speed**), a few strokes. Then **Normal** and **Fast**.
 2. With WiFi on, check the last stroke's minimum and maximum SG against each trip on the web Configuration page.
 3. Test the jam detection before any brass: **Slow** profile, a soft wood block under the ram, hands clear, one hand on the E-stop. The block must meet the ram at least 7 mm below the top of its stroke and 9 mm above the bottom: outside that range the firmware ignores jams. The press must stop and show **JAM**. Press the E-stop before you take the block out, then calibrate again. Repeat on **Normal** and **Fast**. If it pushes on, press the E-stop and don't use that profile.
@@ -1334,14 +1256,14 @@ flowchart LR
 ▶ [Watch this step in the interactive manual](https://yevsent.github.io/AutoLee/manual/#step-81-tidy-and-close)
 
 - [ ] Harness tied down close to the driver; S2–S5 bundled with S9.
-- [ ] Strain relief on every converter pad joint.
+- [ ] Both converters screwed down, no wire pinched under them. Their strain relief went on before that (Steps 5.4 and 6.5).
 - [ ] Motor leads away from the harness, crossing at 90° where they meet.
 - [ ] Driver housing lid on: 2 × M3×10 through the holes in its sides.
 
 Parts: 1 × DriverHousingLid 36v; 2 × M3 × 10 bolt
 
 > [!NOTE]
-> By the CAD the lid's screws go into Ø3.7 mm holes without inserts, so M3 may not hold ([open-questions.md](../open-questions.md#mechanical)).
+> The lid's screws need the two M3 inserts in the housing's side blocks ([Step 3.1](#step-31-fit-the-heat-inserts)).
 
 ### Step 8.2: Final checklist
 
@@ -1363,18 +1285,18 @@ Parts: 1 × DriverHousingLid 36v; 2 × M3 × 10 bolt
 | [README.md](../../README.md) | 0.1, 2.1, 7.1, 7.2, 7.4, 7.5, 4.1, 4.2 |
 | [risks.md](../risks.md) | 0.1, 5.5, 8.1 |
 | [BOM.md](../../BOM.md) | 0.3, 3.1, 3.2, 4.1 |
-| [cable-schedule.md](cable-schedule.md) | 0.3, 2.5, 3.7, 4.1, 4.3, 5.1 |
+| [cable-schedule.md](cable-schedule.md) | 0.3, 3.6, 3.7, 4.1, 4.3, 5.1 |
 | [x2d-print-fit.md](../mechanical/x2d-print-fit.md) | 1.1, 1.2 |
 | [3d-model-parts.md](../mechanical/3d-model-parts.md) | 1.1, 1.2, 3.5 |
 | [2529369-autolee-conversion-kit](https://makerworld.com/en/models/2529369-autolee-conversion-kit) | 1.1 |
 | [tmc5160t-plus.md](../components/tmc5160t-plus.md) | 2.2 |
 | [motor-coils.md](motor-coils.md) | 2.3, 6.1, 7.3 |
 | [fan.md](../components/fan.md) | 2.4, 6.4 |
-| [terminations.md](terminations.md) | 2.5, 2.6, 5.3 |
-| [power-conversion.md](../components/power-conversion.md) | 2.6, 3.5, 5.2, 5.4, 5.6 |
-| [ballscrew-300mm.md](../mechanical/ballscrew-300mm.md) | 3.2, 3.3 |
+| [terminations.md](terminations.md) | 2.5, 3.6, 5.3 |
+| [power-conversion.md](../components/power-conversion.md) | 2.5, 3.5, 3.9, 5.2, 5.4, 5.6, 6.2, 6.5 |
+| [ballscrew-300mm.md](../mechanical/ballscrew-300mm.md) | 3.2, 3.3, 3.7 |
+| [power-entry.md](../components/power-entry.md) | 3.6, 4.3, 4.4, 5.1 |
 | [open-questions.md](../open-questions.md) | 3.7 |
-| [power-entry.md](../components/power-entry.md) | 4.3, 4.4, 5.1 |
+| [logic-harness.md](logic-harness.md) | 3.8, 3.9, 6.2, 6.3, 6.6, 7.3 |
 | [power-tree.md](power-tree.md) | 5.3, 5.4, 6.5, 6.6, 7.1 |
-| [logic-harness.md](logic-harness.md) | 6.2, 6.3, 6.6, 7.3 |
 | [esp32-c6.md](../components/esp32-c6.md) | 6.3, 6.5 |

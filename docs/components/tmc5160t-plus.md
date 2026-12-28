@@ -14,7 +14,7 @@
 
 - **HVIN terminal:** GND, 8–60V. Reversed polarity can destroy the driver.
 - **MOTOR terminal:** 1B, 2B, 1A, 2A (silkscreen B1, B2, A1, A2).
-- **12-pin connector:** `DIAG1, CFG3 (CS), CFG2 (SCK), CFG1 (SDI), CFG0 (SDO), EN, STEP, DIR, G, VIO, 24V, G`. 1.5 mm pitch; see [logic-harness.md](../wiring/logic-harness.md).
+- **12-pin connector:** `DIAG1, CFG3 (CS), CFG2 (SCK), CFG1 (SDI), CFG0 (SDO), EN, STEP, DIR, G, VIO, 24V, G`. Pins on the board, JST ZH type, 1.5 mm pitch: it takes the **female** plug ([parts](../wiring/logic-harness.md#parts)). DIAG1 is at the board's corner, the last G next to the flat ribbon-cable socket.
 - **FAN header:** 24 V and GND, always on; see [fan.md](fan.md).
 - **LEDs:** HV, VIO, 24V.
 - The CFG pins have on-board pull-down resistors.
@@ -25,7 +25,7 @@ Leave the 2×2 **MODE** header empty (one cap = Standalone, two = UART). Leave t
 
 ## 24 V pin rule
 
-The 24V pin (pin 11) must **never exceed 24 V**, whatever the motor supply. Feed it from Buck A only.
+The 24V pin (pin 11) must **never exceed 24 V**, whatever the motor supply. Feed it from Buck A only. In the harness its wire, S11, is **green**; the red one is DIAG1 ([colors](../wiring/logic-harness.md#pin-table)).
 
 It powers the driver chip as well as the FAN header, with no fuse or regulator in between. Losing S11 therefore stops the driver and the fan together. A surge diode on the board starts conducting at about 26.7 V, so a rail set too high heats it.
 

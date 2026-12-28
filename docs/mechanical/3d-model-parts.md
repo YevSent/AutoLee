@@ -16,4 +16,15 @@ Measured from `model/AutoLeeConcept-v1.32-36v.3mf`. The file holds 11 print plat
 | 36v PSU Enclosure | 117.5 × **230** × 61.5 | Separate box for the PSU and the C14 inlet |
 | 36v PSU Enclosure Lid | 117.5 × 26 × 55.5 | |
 
-**Redesigned driver housing:** the 3MF's housing has no mounting bosses for Buck B. [`AutoLee-DriverHousing-BuckB.FCStd`](../../model/freecad/AutoLee-DriverHousing-BuckB.FCStd) adds them, 22.75 mm above Buck A's.
+**Redesigned driver housing:** the 3MF's housing has no mounting bosses for Buck B, and Buck A's are 29.1 × 15.5 mm apart. [`AutoLee-DriverHousing-BuckB.FCStd`](../../model/freecad/AutoLee-DriverHousing-BuckB.FCStd) spaces them 30 × 16 mm, like the boards' holes, and adds Buck B's 21.75 mm above. To print: [`AutoLee-DriverHousing-BuckB.3mf`](../../model/freecad/AutoLee-DriverHousing-BuckB.3mf).
+
+**PSU lead clamp (added):** holds the 36 V lead inside the PSU casing's lid, 24.6 × 9.6 × 6.5 mm. It uses the two insert holes beside the lead's slot. To print, flat and without supports: [`AutoLee-PSU-Lead-Clamp.3mf`](../../model/freecad/AutoLee-PSU-Lead-Clamp.3mf). Built by [`build_psu_lead_clamp.py`](../../tools/build_psu_lead_clamp.py).
+
+**Case feeder parts (added, optional):** feed 9 mm cases from a Dillon case feeder standing beside the press into Lee's case slider. Not printed or tried yet.
+
+| Part | What it does | Files |
+|---|---|---|
+| Drop block | Bolts to the press base with Lee's ¼-20 support bolt ([parts](../../BOM.md#case-feeder-link-optional)) and drops the cases into the slider. Takes an 18 mm tube. Its nut channel needs supports | [`3mf`](../../model/freecad/AutoLee-CaseFeeder-DropBlock.3mf), [`FCStd`](../../model/freecad/AutoLee-CaseFeeder-DropBlock.FCStd) |
+| Spring adapters, top and bottom | Join a steel spring tube (15 mm outside, 1.4 mm wire) to the Dillon tube (18 mm outside, 14 mm inside) and to the drop block. Need 3 cable ties, up to 5 mm wide; no supports | [`3mf`](../../model/freecad/AutoLee-CaseFeeder-SpringAdapters.3mf), [`FCStd`](../../model/freecad/AutoLee-CaseFeeder-SpringAdapters.FCStd), [`build_casefeed_spring_adapters.py`](../../tools/build_casefeed_spring_adapters.py) |
+
+The Dillon tube must be fixed at the feeder, because the spring hangs from it. That holder isn't designed yet.

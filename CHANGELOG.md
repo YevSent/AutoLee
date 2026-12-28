@@ -9,6 +9,12 @@ Hardware revision and firmware version history for AutoLee.
 | **36 V** | 36 V motor supply (recommended) — XT60 input, 36 V → 24 V → 5 V step-down chain, open-frame 36 V 10 A PSU in a printed casing with C14 mains inlet, dedicated 36 V print profile on MakerWorld |
 | **24 V** | Original build — 24 V 5 A PSU, DC jack, 24 V → 5 V buck |
 
+### Documentation and printed parts (no firmware change)
+
+| Date | Changes |
+|---|---|
+| **2026-12-28** | Ready-made ZH 1.5 mm logic harness, 370/420 mm (**+24 V is now green, red is DIAG1**); wiring under the converters; screws and heat inserts specified; Buck bosses respaced; new PSU lead clamp and case feeder parts (not test-fitted); manual steps 3.8, 3.9; FreeCAD scripts moved to `tools/` |
+
 ### Firmware
 
 | Version | Changes |

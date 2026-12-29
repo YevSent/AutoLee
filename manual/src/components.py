@@ -12,7 +12,8 @@ import math
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+sys.path[:0] = [str(Path(__file__).resolve().parents[1] / "tools"), str(Path(__file__).resolve().parent)]
+from ballscrew import AXIS, FLANGE_SCREW_DEG, FLANGE_SCREW_R, NUT_Z, SCREW_300_UP, polar
 from drawings import (COPPER, FERRULE, GOLD, HILITE, INK, IVORY, SILK, SILVER, WIRE, Meter, Shapes, arrow, box, cyl,
                       dupont, ferrule, fork, jumper, outline, paint, part, save, slab_x, slab_y, slab_z, solder, strands,
                       text, tube, xt60_female, XT60_PIN, XT60_SHELL)
@@ -254,7 +255,6 @@ def fan() -> Shapes:
 # Way round: the inserts allow the driver and the converters to be turned by 180 degrees and the docs do not say which
 # way they go. Drawn with the screw terminals up, towards the motor leads. To turn one, change `turn` and `at` here.
 FACING_BACK = [[0, 1, 1], 180]            # local x, y, z -> world -X, +Z, +Y (component side towards the lid)
-SCREW_300_UP = 50                         # the 300 mm screw raises the motor and the display by this much
 
 
 def up(at: list) -> list:
@@ -316,11 +316,10 @@ CLAMP = ((0, -24, 0), (-36.75, -40, 0), (37.25, -40, 0))
 screws("bolt-clamp", 5, 40, "z", -115.35, 1, CLAMP)
 fasteners("nut-clamp", "M5 lock nut", [0, 0, -1], [hex_nut(list(c[:2]), -149.15, -1, 8, 5) for c in CLAMP])
 
-# Ball nut flange: six 5.5 mm holes on a 38 mm circle, no holes on the side of its flats (designer's photos).
+# Ball nut flange: six 5.5 mm holes; its flats, without holes, face the front and the back (designer's photos).
 # Drawn only through the 10 mm flange: their length depends on the bracket
-BALLNUT_AXIS = (.13, 11.81)
 fasteners("bolt-ballnut", "M5 screw, ball nut flange", [0, 0, 1], [
-    [["bolt", "z", [BALLNUT_AXIS[0] + 19 * math.cos(a), BALLNUT_AXIS[1] + 19 * math.sin(a), 0], -88.35, 1, 5, 10, *HEAD[5]]] for a in map(math.radians, (45, 90, 135, 225, 270, 315))])
+    [["bolt", "z", [AXIS[0] + x, AXIS[1] + y, 0], NUT_Z + 10, 1, 5, 10, *HEAD[5]]] for x, y in (polar(FLANGE_SCREW_R, a) for a in FLANGE_SCREW_DEG)])
 
 # Frame-Bottom to the press's base, through the two 8 mm holes in its front corners; the screw's real size is not known
 for i, x in enumerate((-19.4, 19), 1):

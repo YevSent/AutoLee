@@ -251,102 +251,8 @@
    ]
   },
   {
-   "id": "bk12",
-   "name": "BK12 fixed support",
-   "kind": "hardware",
-   "approx": true,
-   "when": "screw=250",
-   "from": [
-    {
-     "doc": "stock",
-     "label": "A: BK12"
-    }
-   ]
-  },
-  {
-   "id": "bk12@300",
-   "variantOf": "bk12",
-   "name": "BK12 fixed support",
-   "kind": "hardware",
-   "approx": true,
-   "when": "screw=300",
-   "from": [
-    {
-     "doc": "v2",
-     "label": "B: BK12"
-    }
-   ]
-  },
-  {
-   "id": "bf12",
-   "name": "BF12 floating support",
-   "kind": "hardware",
-   "approx": true,
-   "from": [
-    {
-     "doc": "stock",
-     "label": "A: BF12"
-    }
-   ]
-  },
-  {
-   "id": "ballscrew",
-   "name": "Ball screw SFU1605, 250 mm",
-   "kind": "hardware",
-   "approx": true,
-   "when": "screw=250",
-   "from": [
-    {
-     "doc": "stock",
-     "label": "A: Ball screw"
-    }
-   ]
-  },
-  {
-   "id": "ballscrew@300",
-   "variantOf": "ballscrew",
-   "name": "Ball screw SFU1605, 300 mm",
-   "kind": "hardware",
-   "approx": true,
-   "when": "screw=300",
-   "from": [
-    {
-     "doc": "v2",
-     "label": "B: Ball screw"
-    }
-   ]
-  },
-  {
-   "id": "ballnut",
-   "name": "Ball nut",
-   "kind": "hardware",
-   "approx": true,
-   "from": [
-    {
-     "doc": "stock",
-     "label": "A: Ball nut flange"
-    },
-    {
-     "doc": "stock",
-     "label": "A: Ball nut body"
-    }
-   ]
-  },
-  {
-   "id": "nut-bracket",
-   "name": "Ball nut bracket",
-   "kind": "hardware",
-   "approx": true,
-   "from": [
-    {
-     "doc": "stock",
-     "label": "A: Ball nut bracket"
-    }
-   ]
-  },
-  {
    "id": "sled-moving",
-   "name": "Sled and ball nut",
+   "name": "Sled",
    "kind": "printed",
    "loose": true,
    "from": [
@@ -357,45 +263,6 @@
     {
      "doc": "stock",
      "label": "A: Sled bottom"
-    },
-    {
-     "doc": "stock",
-     "label": "A: Ball nut flange"
-    },
-    {
-     "doc": "stock",
-     "label": "A: Ball nut body"
-    },
-    {
-     "doc": "stock",
-     "label": "A: Ball nut bracket"
-    }
-   ]
-  },
-  {
-   "id": "coupler",
-   "name": "Coupler 8 → 10 mm",
-   "kind": "hardware",
-   "approx": true,
-   "when": "screw=250",
-   "from": [
-    {
-     "doc": "stock",
-     "label": "A: Coupler"
-    }
-   ]
-  },
-  {
-   "id": "coupler@300",
-   "variantOf": "coupler",
-   "name": "Coupler 8 → 10 mm",
-   "kind": "hardware",
-   "approx": true,
-   "when": "screw=300",
-   "from": [
-    {
-     "doc": "v2",
-     "label": "B: Coupler"
     }
    ]
   },

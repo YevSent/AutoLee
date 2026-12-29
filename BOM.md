@@ -117,6 +117,8 @@ Not counted in the tables above:
 | 1 | Lee APP press | The machine you convert |
 | — | PLA filament, black and red | Printed parts. The slicer shows how much |
 | 3 pcs | M4 washer, about 12 mm wide | Motor mount to Frame-Top |
+| — | Lithium grease, a little | Ball screw |
+| 1 pcs | M6 grease nipple, 45°, **optional** | Ball nut. Some kits include it |
 | 6 pcs | M5 screws for the ball nut's 5.5 mm flange holes, length to fit your bracket | Ball nut to its bracket |
 | 2 pcs | M2.5 x 8mm, socket head | Panel XT60 to the driver housing, into the nuts in its ears. No nuts in yours: M2.5 x 12mm and 2 M2.5 nuts |
 | 2 or 3 pcs | Screws for 8 mm holes, size not known | Frame-Bottom to the press's base ([open question](docs/open-questions.md#mechanical)) |

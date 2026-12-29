@@ -160,6 +160,7 @@ Order everything in the [BOM](../../BOM.md): the common parts, the **36 V additi
 | Four insulated clip leads: two for power, two to hold the meter's probes | Steps 5.2, 5.5, 5.6 |
 | Small insulated screwdriver | Buck trim pots (Steps 5.2, 5.6) |
 | Hex keys and screwdrivers for M2–M5 and the screw terminals | Phases 3–6 and 8 |
+| Circlip pliers and a 19 mm spanner | Step 3.2 |
 | Wrench for the hex fixings on the press's guide posts | Step 3.3 |
 | USB-C data cable, Chrome or Edge | Flashing (Step 2.1) |
 | Hot glue or cable ties | Strain relief, fixing wires (Steps 3.9, 5.4, 6.2, 6.5, 8.1) |
@@ -325,11 +326,11 @@ Measure resistance between the four motor leads to find the two coils, then tape
 
 ```mermaid
 flowchart TD
-  A["3.1 Heat inserts<br/>M3 · M4 · M5"] --> B["3.2 On the bench: frame and ball screw<br/>Frame-Top · backplane · Frame-Bottom"]
+  A["3.1 Heat inserts<br/>M3 · M4 · M5"] --> B["3.2 On the bench: ball screw, then the frame<br/>BK12 · BF12 · Frame-Top · backplane · Frame-Bottom · coupler"]
   B --> CG{"Turn the screw by hand<br/>through full travel:<br/>smooth?"}
   CG -->|"tight spot"| CX["Supports out of line:<br/>re-seat BK12 / BF12"] --> B
   CG -->|smooth| C["3.3 Sled onto the posts,<br/>frame onto the press"]
-  C --> D["3.4 Motor mount,<br/>coupler, motor"]
+  C --> D["3.4 Motor mount, motor,<br/>tighten the coupler"]
   D --> E["3.5 Driver housing<br/>driver · fan"]
   E --> F["3.6 Power entry<br/>XT60 · switch · E-stop<br/>P1 · P2 · P3 · G1"]
   F --> M["3.7 Route and<br/>measure cable paths"]
@@ -384,21 +385,26 @@ Parts: 16 × M4 heat insert; 8 × M5 heat insert; 17 × M3 heat insert
 
 ▶ [Watch this step in the interactive manual](https://yevsent.github.io/AutoLee/manual/#step-32-build-the-frame-and-ball-screw-on-the-bench)
 
-Do this on the bench, away from the press: on the press there is no room to get the screw in.
+Do this on the bench, away from the press: on the press there is no room to get the screw in. The kit comes in pieces, so assemble the ball screw first (1 to 5), then build the frame around it.
 
-1. Ball nut bracket up to the nut's flange: flange up, 6 screws through it.
-2. BK12 (the fixed support), with the screw in it, into Frame-Top's pocket: 4 × M5×40 from below, up into the M5 inserts.
-3. Backplane onto Frame-Top, with Frame-Top's back tongue in the backplane's channel: 4 × M4×16 from behind. The lower two come out again in [Step 3.5](#step-35-fit-the-driver-housing).
-4. BF12 onto the screw's lower end and into Frame-Bottom's pocket: 4 × M5×40 from above, down into the M5 inserts.
-5. Frame-Bottom to the backplane: 4 × M4×16 from behind.
+1. **Lay out the kit** and compare it with view 1. The ball nut is already on the screw: **leave it there**. Its flange points to the long, stepped end, which is the top.
+2. **Grease nipple (optional):** not every kit has one, and the machine works without it. If you have one (M6), screw it into the **edge of the ball nut's flange**, its tip away from the backplane. Without it, put a thin film of lithium grease on the screw's thread.
+3. **Bracket:** slide it on from the lower end, up to the flange, with its flat front (4 threaded holes) along a flat side of the flange. Fasten it with 6 × M5 through the flange.
+4. **BK12:** slide it onto the upper end, up to the shoulder. Its **cover plate with the four small screws faces the thread**. Screw the lock nut onto the M12 thread and tighten it (19 mm spanner) until the screw has no play but still turns freely. Then tighten the lock nut's small set screw.
+5. **BF12's bearing:** take it out of the BF12 and push it onto the lower end, up to the shoulder. Snap the circlip into the groove below it.
+6. **Frame-Top** over the BK12: 4 × M5×40 from below, up into the M5 inserts.
+7. **Backplane** onto Frame-Top, with Frame-Top's back tongue in the backplane's channel: 4 × M4×16 from behind. The lower two come out again in [Step 3.5](#step-35-fit-the-driver-housing).
+8. **BF12** over the bearing, its open side up, and into Frame-Bottom's pocket: 4 × M5×40 from above, down into the M5 inserts.
+9. **Frame-Bottom** to the backplane: 4 × M4×16 from behind.
+10. **Coupler**, 10 mm bore down, onto the screw's upper end: about 11 mm of the screw goes in, and it must not touch the lock nut. Turn its clamp screw to the Ø10 hole in Frame-Top's side and tighten it lightly, so that it stays on.
 
-Parts: 1 × BK12 fixed support; 1 × Ball screw SFU1605, 250 mm; 1 × Ball nut; 1 × Ball nut bracket; 6 × M5 screw, ball nut flange; 8 × M5 × 40 bolt; 1 × Frame – Backplane 36v; 1 × Frame – Bottom; 1 × BF12 floating support; 8 × M4 × 16 bolt; 1 × Frame – Top
+Parts: 1 × Ball screw SFU1605, 250 mm; 1 × Ball nut; 1 × Ball nut bracket; 6 × M5 screw, ball nut flange; 1 × BK12 fixed support; 1 × BK12 lock nut, M12; 1 × BF12 bearing; 1 × Circlip, 10 mm shaft; 1 × Frame – Top; 8 × M5 × 40 bolt; 1 × Frame – Backplane 36v; 1 × BF12 floating support; 1 × Frame – Bottom; 8 × M4 × 16 bolt; 1 × Coupler 8 → 10 mm
 
 > [!WARNING]
 > Never let the ball nut run off the end of the screw: its balls fall out.
 
-> [!NOTE]
-> If the kit came in pieces: the BK12's nut goes on the screw's M12 thread and holds the screw in its bearings. The BF12's bearing goes on the lower end, held by the retaining ring in the groove ([kit drawing](../mechanical/ballscrew-300mm.md#step-0-extra-length-from-the-kit-drawing)).
+> [!IMPORTANT]
+> Use the coupler from the [BOM](../../BOM.md) (item 4), 8 mm on one end and 10 mm on the other. The one in the kit is often 6.35 mm, which doesn't fit the motor's 8 mm shaft.
 
 > [!IMPORTANT]
 > Try the supports' screws before you tighten them. By the CAD, the BF12's M5×40 are about 10 mm too long and M5×30 fits; the BK12's M5×40 need a 1 mm washer ([open-questions.md: Screw lengths](../open-questions.md#screw-lengths-to-check)).
@@ -442,12 +448,11 @@ Parts: 1 × Sled – bottom; 1 × Sled – top; 3 × M5 × 40 bolt; 3 × M5 lock
 
 ▶ [Watch this step in the interactive manual](https://yevsent.github.io/AutoLee/manual/#step-34-fit-the-motor)
 
-1. Motor mount onto Frame-Top's arm: 3 × M4×16, each with a 12 mm wide washer.
-2. 8 → 10 mm coupler onto the screw's end, through the mount's top opening. Leave it loose: it doesn't go in once the motor is on.
-3. Motor onto the mount, wires to the back and the shaft into the coupler: 4 × M4×16.
-4. Tighten the coupler: its lower screw through the Ø10 side hole in Frame-Top, its upper screw through the window in the motor mount.
+1. Motor mount over the coupler and onto Frame-Top's arm: 3 × M4×16, each with a 12 mm wide washer.
+2. Motor onto the mount, wires to the back and the shaft into the coupler: 4 × M4×16.
+3. Tighten the coupler: its lower screw through the Ø10 side hole in Frame-Top, its upper screw through the window in the motor mount. The motor's shaft goes about 11 mm in and must not touch the ball screw.
 
-Parts: 1 × Coupler 8 → 10 mm; 1 × Motor mount; 3 × M4 washer, 12 mm wide; 7 × M4 × 16 bolt; 1 × NEMA 23 stepper motor
+Parts: 1 × Motor mount; 3 × M4 washer, 12 mm wide; 7 × M4 × 16 bolt; 1 × NEMA 23 stepper motor
 
 > [!NOTE]
 > Turn the screw by hand once more. Feeling the motor's detents is normal; new tight spots point at the coupler.

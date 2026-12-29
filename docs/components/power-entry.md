@@ -19,7 +19,7 @@ flowchart LR
 - **PSU:** generic open-frame "36V 10A 360W" supply in the printed casing. Its real output is unverified: similar units give about 34–38 V. Measure it with no load before connecting anything, and leave its trim pot at the factory setting.
 - **XT60:** **female** on the PSU lead (the live side), **male** on AutoLee, so no live pins are exposed. The male sits in the driver housing's end wall.
 - **ON/OFF switch:** beside the XT60, in the + line.
-- **E-stop:** in its own housing above the motor, in the + line after the switch. It cuts motor and logic power together. It has three solder tabs: find the NC pair with the meter ([Step 3.6](../wiring/build-order.md#step-36-fit-the-control-panel)).
+- **E-stop:** in its own housing above the motor, in the + line after the switch. It cuts motor and logic power together. It has three solder tabs: find the NC pair with the meter ([Step 3.6](../wiring/build-order.md#step-36-fit-the-xt60-switch-and-e-stop)).
 
 ## Rules
 

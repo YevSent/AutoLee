@@ -77,13 +77,13 @@ Parts for both AutoLee power versions. See [README: Two power versions](README.m
 | 15 pcs | M4 x 16mm | Motor, Motor mount, Backplane upper, Backplane lower |
 | 11 pcs | M5 x 40mm | Ballscrew mounts, Sled clamp |
 | 4 pcs | M5 x 25mm | Sled mount |
-| 1 pcs | M4 x 20mm | Display mount |
+| 1 pcs | M4 x 12mm | Controlpanel mount (holds the display) to Frame-Top ([not M4 x 20mm](docs/open-questions.md#screw-lengths-to-check)) |
 | 4 pcs | M3 x 30mm | 24V Fan |
 | 4 pcs | M3 x 5mm | TMC5160T |
 | 1 pcs | M3 x 8mm, **countersunk** | Driver housing to the backplane, at the bottom |
 | 2 pcs | M4 x 20mm, **countersunk** | Driver housing, at the top, through the backplane into Frame-Top ([why](docs/open-questions.md#mechanical)) |
 | 2 pcs | M3 x 10mm | Driverhousinglid|
-| 4 pcs | M2 x 5mm | Display |
+| 4 pcs | M2 x 5mm | Display to the Controlpanel mount, into the board's own brass threads, no heat inserts |
 
 ### Lock Nuts
 
@@ -98,7 +98,7 @@ Parts for both AutoLee power versions. See [README: Two power versions](README.m
 
 | Qty | Thread | Outside Ø | Length | Holes in the prints | Used For | Link |
 |-----|--------|-----------|--------|---------------------|----------|------|
-| 16 pcs | M4 | **6.3 mm** | about 8 mm | Ø5.5–5.7 mm (display mount: Ø6.1 mm) | Frame-Top (8), Frame-Bottom (4), Motor mount (4) | [Amazon.se](https://www.amazon.se/dp/B09MTTC7S9?tag=kldesign-21) · [Amazon.com](https://www.amazon.com/dp/B0FCXXW62N?tag=kldesign00-20) ¹ |
+| 16 pcs | M4 | **6 mm** | about 8 mm | Ø5.5–5.7 mm (Controlpanel mount: Ø6.1 mm, [glue that one](docs/wiring/build-order.md#step-31-fit-the-heat-inserts)) | Frame-Top (8, one of them in the front for the Controlpanel mount), Frame-Bottom (4), Motor mount (4) | [Amazon.se](https://www.amazon.se/dp/B09MTTC7S9?tag=kldesign-21) · [Amazon.com](https://www.amazon.com/dp/B0FCXXW62N?tag=kldesign00-20) ¹ |
 | 8 pcs | M5 | **about 7 mm** | up to 9.5 mm | Ø6.5 mm | Frame-Top (4), Frame-Bottom (4), for the ball screw's BK12 and BF12 | [Amazon.se](https://www.amazon.se/dp/B07YSVXWS8?tag=kldesign-21) · [Amazon.com](https://www.amazon.com/dp/B0FCXXW62N?tag=kldesign00-20) ¹ |
 | 7 pcs | M3 | **5 mm** | up to 5 mm | Ø4.1–4.3 mm | Driver housing (4 for the driver, 2 for its lid), Backplane (1) | [Amazon.se](https://www.amazon.se/dp/B08BCRZZS3?tag=kldesign-21) · [Amazon.com](https://www.amazon.com/dp/B0FCXXW62N?tag=kldesign00-20) ¹ |
 
@@ -121,7 +121,7 @@ Not counted in the tables above:
 | 2 pcs | M2.5 x 8mm, socket head | Panel XT60 to the driver housing, into the nuts in its ears. No nuts in yours: M2.5 x 12mm and 2 M2.5 nuts |
 | 2 or 3 pcs | Screws for 8 mm holes, size not known | Frame-Bottom to the press's base ([open question](docs/open-questions.md#mechanical)) |
 | 4 pcs | M5 washer, 1 mm thick | BK12 to Frame-Top |
-| 4 + 1 pcs | M5 x 30mm, M4 x 12mm | Shorter screws for the BF12 and the display mount: [Screw lengths to check](docs/open-questions.md#screw-lengths-to-check) |
+| 4 pcs | M5 x 30mm | Shorter screws for the BF12: [Screw lengths to check](docs/open-questions.md#screw-lengths-to-check) |
 | 2 pcs + spares | Twin ferrules, 2 × 18 AWG (36 V version) | HVIN terminals ([mm² sizes](docs/wiring/cable-schedule.md#wire-gauges)); the ferrule kit may not include them |
 | — | Solder, flux, desoldering wick, heat-shrink | XT60, E-stop tabs and converter pads |
 

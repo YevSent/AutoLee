@@ -50,7 +50,7 @@ flowchart LR
   T8 ---|"S8 yellow ≈ 370–420 mm"| E6
   T9 ---|"S9 blue ≈ 370–420 mm"| EG
   T10 ---|"S10 white ≈ 370–420 mm"| E33
-  T11 ---|"S11 green ≈ 170 mm"| BIP
+  T11 ---|"S11 green ≈ 150 mm"| BIP
   T12 ---|"S12 black ≈ 370–420 mm"| EG2
 
   linkStyle 0 stroke:#d62828,stroke-width:3px

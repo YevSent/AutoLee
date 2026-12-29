@@ -1,6 +1,6 @@
 # Cable schedule
 
-> **Lengths are starting cuts for an assumed layout, not measurements.** Cut long, route, then trim. They include about 20 mm per end. P8 and G6 include about 15 mm of slack, so that Buck B can lie in front of the housing until it is screwed down.
+> **Lengths are starting cuts for an assumed layout, not measurements.** Cut long, route, then trim. They include about 20 mm per end. P8 and G6 start long, so that Buck B can lie in front of the housing while it is set. [Step 6.2](build-order.md#step-62-plug-in-the-harness-and-connect-s11) trims them.
 
 ## Schedule
 
@@ -13,12 +13,12 @@
 | G1 | XT60 − → HVIN **GND** (inside the driver housing) | black | 18 AWG | solder cup | twin ferrule (shared with G3) | 250 mm |
 | G3 | HVIN **GND** → Buck A IN− | black | 18 AWG | twin ferrule (shared with G1) | solder | 120 mm |
 | Fan | Fan → driver **FAN header** ([fan.md](../components/fan.md)) | red / black | fan's own leads | fan, as supplied | plug into the header | as supplied |
-| P8 | Buck A OUT+ → Buck B IN+ | red | 24 AWG | solder | solder | 90 mm |
-| G6 | Buck A OUT− → Buck B IN− | black | 24 AWG | solder | solder | 90 mm |
+| P8 | Buck A OUT+ → Buck B IN+ | red | 24 AWG | solder | solder | 90 mm, later trimmed to about 35 mm |
+| G6 | Buck A OUT− → Buck B IN− | black | 24 AWG | solder | solder | 90 mm, later trimmed to about 70 mm |
 | P9 | Buck B OUT+ → ESP **VBUS** (top row) | orange | 24 AWG | solder | female Dupont | 300 mm |
 | G7 | Buck B OUT− → ESP **GND** (top row) | black | 24 AWG | solder | female Dupont | 300 mm |
 | S1–S10 | TMC 12-pin → ESP ([logic-harness.md](logic-harness.md)) | per diagram | 26 AWG, harness wire | female ZH 1.5 mm 12-pin plug | female Dupont in housing A, B or C | 370 mm; 420 mm with the 300 mm screw |
-| S11 | TMC pin 11 (24V) → Buck B IN+ | **green**, marked with red tape | 26 AWG, harness wire | female ZH 1.5 mm 12-pin plug | solder | trim to about 170 mm |
+| S11 | TMC pin 11 (24V) → Buck B IN+ | **green**, marked with red tape | 26 AWG, harness wire | female ZH 1.5 mm 12-pin plug | solder | trim to about 150 mm |
 | S12 | TMC pin 12 (G) → ESP **GND** (bottom row, position 10) | black | 26 AWG, harness wire | female ZH 1.5 mm 12-pin plug | female Dupont in housing C | 370 mm; 420 mm with the 300 mm screw |
 | M1–M4 | Driver MOTOR terminal → motor ([motor-coils.md](motor-coils.md)) | motor's own | motor's own leads (extend with 18 AWG if short) | ferrule at the driver | motor's own connector or ferrule | about 350 mm; 400 mm with the 300 mm screw |
 | PSU lead | PSU V+ / V− → female XT60 | red / black | 18 AWG | fork | solder cup | to suit your bench; 0.5–1.0 m is typical |
@@ -28,7 +28,7 @@
 
 All wires to Buck A and Buck B (P5, G3, P8, G6, S11, P9, G7) come up from under the board ([power-conversion.md](../components/power-conversion.md#wiring-from-under-the-boards)).
 
-S1–S10, S12, P2 and P3 run up the driver housing's back wall, beside the converters' posts. Lay them **before** the converters are screwed down (P2 and P3 in [Step 3.6](build-order.md#step-36-fit-the-control-panel), the harness in [Step 3.9](build-order.md#step-39-lay-the-wires-behind-the-converters)). A 300 mm harness is too short ([logic-harness.md](logic-harness.md#length)).
+S1–S10, S12, P2 and P3 run up the driver housing's back wall, beside the converters' posts. Lay them **before** the converters are screwed down (P2 and P3 in [Step 3.6](build-order.md#step-36-fit-the-xt60-switch-and-e-stop), the harness in [Step 3.9](build-order.md#step-39-lay-the-wires-behind-the-converters)). A 300 mm harness is too short ([logic-harness.md](logic-harness.md#length)).
 
 P2 and P3 run the length of the machine, from the driver housing up to the E-stop and back. By the CAD they need about 310 and 280 mm, or 360 and 330 mm with the 300 mm screw, so their start cuts fit both. The obsolete wiring diagrams also show P4, P6, P7, G2, G4 and G5, which no longer exist.
 

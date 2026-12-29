@@ -263,7 +263,9 @@ def up(at: list) -> list:
 
 part("tmc", TMC_NAME, "electronics", tmc_board() + tmc_mode() + tmc_cfg() + tmc_fan_header(), [25, 70.1, -64.5], FACING_BACK, loose=False)
 part("buck-a", BUCK_A_NAME, "electronics", buck("LM2596HVS"), [21, 68.5, 2.25], FACING_BACK, loose=False)
-part("buck-b", BUCK_B_NAME, "electronics", buck("LM2596S"), [21, 68.5, 24.0], FACING_BACK, loose=False)
+# Buck B is turned half round on its two posts, so that its IN pads are at Buck A's OUT end
+B_AT, B_FACING = [-21.14, 68.5, 45.5], [[1, 0, 0], -90]      # local x, y, z -> world +X, -Z, +Y
+part("buck-b", BUCK_B_NAME, "electronics", buck("LM2596S"), B_AT, B_FACING, loose=False)
 part("fan", FAN_NAME, "electronics", fan(), [-30, 73.5, -94.5], loose=False)
 
 MOTOR_AT, SHAFT_DOWN = [.13, 40.31, 132], [[1, -1, 1], 120]    # face on the motor mount (Z 91), shaft on the screw axis
@@ -348,7 +350,7 @@ screws("bolt-fan", 3, 30, "z", -98.5, -1, FAN_HOLES)
 fasteners("nut-fan", "M3 lock nut", [0, 0, 1], [hex_nut(list(c[:2]), -74.5, 1, 5.5, 4) for c in FAN_HOLES])
 screws("bolt-buck-a", 3, 6, "y", 70.1, 1, ((14.93, 0, 21), (-15.07, 0, 5)))
 screws("bolt-buck-b", 3, 6, "y", 70.1, 1, ((14.93, 0, 42.75), (-15.07, 0, 26.75)))
-screws("bolt-panel", 4, 20, "y", -54.7, -1, ((.5, 0, 12.75),), raised=True)
+screws("bolt-panel", 4, 12, "y", -54.7, -1, ((.5, 0, 12.75),), raised=True)
 
 # The press's own fixings on its guide posts, seen in the designer's photos through the opening in Frame-Top
 for i, x in enumerate((-11, 11), 1):
@@ -733,11 +735,13 @@ for c, name, dx in (("red", "OUT+", -1.2), ("black", "OUT-", 1.2)):
 # ----- the wires under the converters, on the machine: 5 mm between the housing's back wall (y 63.5) and the boards (3.9, 5.4, 6.5) -----
 # Checked against the housing's mesh: clear of the back wall, the ribs and both chips. The posts, ribs and chips leave no lane
 # through the middle, so the harness and P2, P3 run in the strips beside the posts, x 19 to 30, where the lid leaves room. At IN+
-# the post reaches under the edge of the pad's hole, so there the insulation overlaps the post by up to 1.3 mm. Not test-fitted.
+# the post reaches under the edge of the pad's hole, so there the insulation overlaps the post by up to 1.3 mm. The boards, with
+# Buck A's wires on, fit the posts of the printed test plate; the whole housing is not test-fitted.
 part("under-boards", "Where Buck A sits", "target", outline(0, 43, 0, 21, .8, .5), [21, 68.5, 2.25], FACING_BACK)
-part("under-boards-b", "Where Buck B sits", "target", outline(0, 43, 0, 21, .8, .5), [21, 68.5, 24.0], FACING_BACK)
-for n, z in (("a", 2.25), ("b", 24.0)):
-    part("under-chip-" + n, "Under the chip: no wires", "target", outline(15.4, 25.2, 9.6, 19.4, -4.9, .5), [21, 68.5, z], FACING_BACK)
+part("under-boards-b", "Where Buck B sits", "target", outline(0, 43, 0, 21, .8, .5), B_AT, B_FACING)
+IN_HOUSING = (("a", [21, 68.5, 2.25], FACING_BACK), ("b", B_AT, B_FACING))
+for n, at, facing in IN_HOUSING:
+    part("under-chip-" + n, "Under the chip: no wires", "target", outline(15.4, 25.2, 9.6, 19.4, -4.9, .5), at, facing)
 for name, kind, color, r, points in (
         ("P5", "w-red", WIRE["red"], 1.15, [
             [-12.2, 76, 1], [-12.2, 82, 3], [-2, 86, 3], [14, 84, 3], [25, 79, 8], [27, 73, 15], [25, 68.8, 20], [22.6, 67.4, 21], [21, 66.9, 21.05],
@@ -745,19 +749,21 @@ for name, kind, color, r, points in (
         ("G3", "w-black", WIRE["black"], 1.15, [
             [-7.2, 76, -5], [-7, 79, -1], [2, 74, -.5], [12, 69, -1], [17.5, 67, .6], [18.8, 66.6, 3], [18.8, 68.3, 4.45]]),
         ("P8", "w-red", WIRE["red"], 0.8, [
-            [-19.8, 68.3, 21.05], [-19, 66, 21.1], [-15, 65.6, 21.15], [-10, 65.6, 22.6], [-4.2, 65.6, 24.15], [5.6, 65.6, 24.2], [9.95, 65.6, 25.5],
-            [12, 65.6, 27.6], [15.5, 65.6, 29], [19, 65.6, 31.5], [20.3, 65.6, 35], [20.4, 65.6, 40], [20.3, 66.2, 42], [19.3, 68.3, 42.8]]),
+            [-19.8, 68.3, 21.05], [-20.3, 66.5, 21.4], [-20.9, 66.1, 23], [-20.9, 66.1, 24.8], [-20.3, 66.5, 26.4],
+            [-18.94, 68.3, 26.7]]),
         ("G6", "w-black", WIRE["black"], 0.8, [
-            [-19.8, 68.3, 4.45], [-20.2, 66.2, 5], [-20.4, 65.6, 8], [-20.4, 65.6, 14], [-18.8, 65.6, 18.2], [-15, 65.6, 19.35], [-10, 65.6, 20.8],
-            [-4.2, 65.6, 22.5], [5.6, 65.6, 22.5], [8.8, 65.6, 22.7], [11.35, 65.6, 24.35], [12.85, 65.6, 25.45], [14.93, 65.6, 25.9], [17.4, 65.9, 26.1], [18.8, 68.3, 26.2]]),
+            [-19.8, 68.3, 4.45], [-20.3, 66.2, 5], [-21.3, 64.9, 8.5], [-21.4, 64.5, 14], [-21.4, 64.4, 24], [-21.4, 64.5, 34],
+            [-21.2, 65, 39.5], [-20.2, 66.4, 43], [-18.94, 68.3, 43.3]]),
         ("S11", "w-black", HARNESS_COLOR["S11"], 0.68, [
-            [-.5, 80, -62.6], [-.5, 87, -62], [8, 97, -52], [24, 99, -36], [28, 98, -20], [28, 92, 4], [28, 82, 24], [27.4, 74, 36], [25.5, 69, 42.6],
-            [22.8, 67.2, 45], [21, 66.7, 45], [19.6, 68.3, 43.6]]),
+            [-0.5, 80, -62.6], [-0.5, 87, -62], [-6, 95.5, -54], [-14, 98.4, -42], [-21.5, 97.6, -30], [-24.6, 94.6, -17.5],
+            [-26, 84, -7], [-26.4, 73, 1.5], [-26.2, 68.6, 9], [-25.4, 67.6, 17], [-23.6, 67.2, 23.5], [-21, 66.9, 27.3],
+            [-18.94, 68.3, 27.3]]),
         ("P9", "w-orange", WIRE["orange"], 0.8, [
-            [-19.8, 68.3, 42.8], [-19.8, 66.8, 43.8], [-18.5, 67.4, 48.5], [-13, 67.6, 53.5], [-8.5, 66.5, 56.5], [-6, 62, 57.5], [-6, 57, 57.6]]),
+            [19.66, 68.3, 26.7], [20.3, 66.3, 27.2], [20.7, 65, 30.5], [20.7, 65.3, 36], [21.5, 67, 42], [20.8, 67.8, 46.5],
+            [16, 68.4, 50], [6, 68.4, 53], [-2, 67.4, 55.8], [-5.2, 64.5, 57.2], [-5.3, 62, 57.5], [-5.3, 57, 57.6]]),
         ("G7", "w-black", WIRE["black"], 0.8, [
-            [-19.9, 68.3, 26.2], [-20.3, 66.4, 27], [-20.5, 65.4, 30], [-20.7, 65.1, 38], [-20.9, 65.6, 43], [-20, 67.4, 48.5], [-14, 67.8, 54.5], [-9.5, 66.5, 58],
-            [-7.6, 62, 58.4], [-7.6, 57, 58.4]])):
+            [19.66, 68.3, 43.3], [19.5, 66.7, 44.4], [17.8, 66.9, 47], [13, 67.4, 48.6], [4, 67.6, 50.6], [-4, 67.4, 53.6],
+            [-7.4, 65.8, 56.6], [-7.6, 62, 58.4], [-7.6, 57, 58.4]])):
     part("under-" + name.lower(), name, kind, [paint(color), tube(points, r)])
 
 # The harness in the housing: two layers, first with the plug still off the driver (3.9, 5.4), then plugged in (6.2 on)
@@ -791,8 +797,8 @@ part("lay-p3", "P3", "w-red", [paint(WIRE["red"]), tube(P3_LOW[TOP:], 1.15)])
 part("lay-p3-end", "P3, bare end", "w-red", BARE_P3)
 part("in-harness", "Logic harness", "w-black", harness_in_housing(0))
 part("in-plug", "ZH 1.5 mm 12-pin plug", "w-black", DRIVER_HOUSING, [25, 70.1, -64.5], FACING_BACK)
-for n, z in (("a", 2.25), ("b", 24.0)):
-    part("joints-" + n, "Solder joints", "metal", [shape for q in BUCK_PAD.values() for shape in solder(*q)], [21, 68.5, z], FACING_BACK)
+for n, at, facing in IN_HOUSING:
+    part("joints-" + n, "Solder joints", "metal", [shape for q in BUCK_PAD.values() for shape in solder(*q)], at, facing)
 
 # ==================== bench: the whole circuit (6.5, 6.6) ====================
 # Driver, motor leads, fan and Buck A are the drawings above; Buck B, the ESP and the power entry join them here.
@@ -863,8 +869,9 @@ for wid, color, name, position in (("p9", "orange", "OUT+", 11), ("g7", "black",
         [*under(CKT_B_AT, name, leave, 1.1), *bends, [q[0], q[1], 29], q], 1.1), *([length("P9, G7", 300, 179, 62)] if wid == "p9" else [])])
     part(f"ckt-{wid}-end", wid.upper() + " contact", "w-black", dupont(ESP_ROW_X["top"], esp_pin_y(position)), CKT_ESP_AT)
 
-# The same wires before the driver is connected: G1 and P3 still bare (3.6, 5.1), then on clip leads to Buck A (5.2)
-G1_END, P3_END, G3_END, P5_END = [2, 76, 3], [38, 76, 3], [2, 58, 3], [38, 58, 3]
+# The same wires before the driver is connected: G1 and P3 still bare (3.6, 5.1), then on clip leads to Buck A (5.2).
+# The black pair runs around the outside of the red pair, so no black wire crosses a red one.
+G1_END, P3_END, G3_END, P5_END = [6, 92, 3], [56, 76, 3], [6, 37, 3], [56, 56, 3]
 
 
 def bare_end(p: list, wire: str, *route: list) -> Shapes:
@@ -878,10 +885,10 @@ def clip(p: list, boot: str) -> Shapes:
     return [paint(SILVER), tube([[x + 5, y, z], [x - 4, y, z]], [1.6, 2.1]), paint(boot), tube([[x - 2, y, z], [x - 7, y, z], [x - 18, y, z], [x - 24, y, z]], [2.6, 3.6, 3.1, 1.4])]
 
 
-part("entry-g1", "G1", "w-black", bare_end(G1_END, "black", XT_MINUS, [XT_MINUS[0], 121, 27], [26, 104, 20], [22, 84, 5]) + [length("G1", 250, -2, 88)])
-part("entry-p3", "P3", "w-red", [*tab_sleeve(ES_2), *bare_end(P3_END, "red", *tab_wire(ES_2), [122, 76, 12], [108, 71, 5], [76, 75, 3]), length("P3", 400, 147, 76)])
-part("entry-g3", "G3", "w-black", [*solder(*a_minus[:2]), *bare_end(G3_END, "black", *under(FAN_BUCK_AT, "IN-", (-1, 0), 1.55), [70, a_minus[1], 0], [58, 38, 3], [28, 48, 3]), length("P5, G3", 120, 62, 27)])
-part("entry-p5", "P5", "w-red", [*solder(*a_plus[:2]), *bare_end(P5_END, "red", *under(FAN_BUCK_AT, "IN+", (-1, 0), 1.55), [72, a_plus[1] + 1, 0], [64, 57, 3])])
+part("entry-g1", "G1", "w-black", bare_end(G1_END, "black", XT_MINUS, [XT_MINUS[0], 121, 27], [31, 105, 18], [28, 94, 5]) + [length("G1", 250, 6, 102)])
+part("entry-p3", "P3", "w-red", [*tab_sleeve(ES_2), *bare_end(P3_END, "red", *tab_wire(ES_2), [122, 76, 12], [108, 71, 5], [84, 75, 3]), length("P3", 400, 147, 76)])
+part("entry-g3", "G3", "w-black", [*solder(*a_minus[:2]), *bare_end(G3_END, "black", *under(FAN_BUCK_AT, "IN-", (-1, 0), 1.55), [70, a_minus[1], 0], [58, 37, 2], [36, 37, 3]), length("P5, G3", 120, 62, 27)])
+part("entry-p5", "P5", "w-red", [*solder(*a_plus[:2]), *bare_end(P5_END, "red", *under(FAN_BUCK_AT, "IN+", (-1, 0), 1.55), [75, a_plus[1] + .5, 0])])
 for c, boot, a, b in (("red", "#b3261f", P3_END, P5_END), ("black", "#1d2023", G1_END, G3_END)):
     x = a[0] - 24
     part("entry-clip-" + c, "Insulated clip lead", "w-" + c, [*clip(a, boot), *clip(b, boot), paint(WIRE[c]), tube(
@@ -905,7 +912,7 @@ for i, (w, color) in enumerate(HARNESS_COLOR.items()):
         n = BUNDLE_SLOT[w]
         across, z = (n // 2 - 2.5) * 1.5, 3 + 1.5 * (n % 2)
         route = [*start, *([c[0] + across * v[0], c[1] + across * v[1], z] for c, v in BUNDLE), *(esp_point(p) for p in reversed(ESP_WIRES[w][1]))]
-    note = {"S9": [length("S1–S10, S12", "370–420", 71, -51)], "S11": [paint(S11_TAPE), tube([[106, 15.5, 3], [116, 17, 3]], 1.05, 16), length("S11", 170, 73, -20)]}.get(w, [])
+    note = {"S9": [length("S1–S10, S12", "370–420", 71, -51)], "S11": [paint(S11_TAPE), tube([[106, 15.5, 3], [116, 17, 3]], 1.05, 16), length("S11", 150, 73, -20)]}.get(w, [])
     part("ckt-" + w.lower(), w, "w-black", [paint(color), tube(route, .68, 10), *note])
 
 MOTOR_TIE = [paint("#f4f5f3"), box(-1.7, 20.4, 100, 101.8, 2.7, 6.5)]
@@ -1122,7 +1129,11 @@ for n, dy in enumerate((-8.25, 8.25), 1):
     part(f"bolt-lead-clamp-{n}", "M3 × 10 bolt", "bolt", [["bolt", "x", [0, CLAMP_Y + dy, CLAMP_Z], CLAMP_X + 3, 1, 3, 10, *HEAD[3]]], approx=False)
 
 probe("ground-r", "red", [CHECK_C14[0], CHECK_C14[1] - 4, CHECK_Z + 5.2], (20, -8))
-probe("ground-b", "black", [PSU_AT[0] + 108, PSU_AT[1] + 46, PSU_H], (16, -6))
+CASE_SCREW = [PSU_AT[0] + 107, PSU_AT[1] + 46, PSU_H]      # one of the metal case's own screws; their places differ per PSU
+part("case-screw", "Screw of the PSU's metal case", "electronics", [
+    paint(SILVER), cyl("z", CASE_SCREW, 3.4, PSU_H, PSU_H + 1.4, 28), paint("#5c6469"),
+    *(box(CASE_SCREW[0] - w, CASE_SCREW[0] + w, CASE_SCREW[1] - d, CASE_SCREW[1] + d, PSU_H + 1.4, PSU_H + 1.45) for w, d in ((2.6, .4), (.4, 2.6)))])
+probe("ground-b", "black", [CASE_SCREW[0], CASE_SCREW[1], PSU_H + 1.4], (16, -6))
 
 # ==================== bench: female XT60 on the PSU lead (4.3, 4.4) ====================
 XT60_AT = [140, -6, 0]
@@ -1131,6 +1142,16 @@ for c, dx in (("red", 3.6), ("black", -3.6)):
     part("psu-lead-" + c, f"PSU lead, {c}", "w-" + c, [
         paint(WIRE[c]), tube([[dx, 0, 24.5], [dx, 0, 17], [dx - 9, 3 - dx * .3, 7], [-34, 6 - dx * .7, 3], [-78, 8 - dx * .7, 3]], 1.7),
         paint("#1d2023" if c == "black" else "#b3261f"), tube([[dx, 0, 24], [dx, 0, 16.5]], 2.5, 24)], XT60_AT)
+# The finished lead at the open lid, for the check in 4.3: + on the left, like the wires in the slot
+LEAD_XT = [SLOT[0], SLOT[1] - 88, 0]
+part("dc-xt60", "Female XT60 on the PSU lead", "electronics", xt60_female(24), LEAD_XT, [[0, 0, 1], 180])
+for c, side in (("red", -1), ("black", 1)):
+    x, y = LEAD_XT[:2]
+    part("dc-end-" + c, f"36 V lead, {c}", "w-" + c, [
+        paint(WIRE[c]), tube([[SLOT[0] + side * 1.7, y + 28, 3], [SLOT[0] + side * 1.9, y + 16, 3], [x + side * 3.2, y + 5, 6], [x + side * 3.6, y, 17], [x + side * 3.6, y, 24.5]], 1.5),
+        paint("#1d2023" if c == "black" else "#b3261f"), tube([[x + side * 3.6, y, 24], [x + side * 3.6, y, 16.5]], 2.5, 24)])
+probe("lead-r", "red", [LEAD_XT[0] - 3.6, LEAD_XT[1], 38], (-14, -8))
+probe("lead-b", "black", [psu_screw("V+2")[0], psu_screw("V+2")[1], SCREW_Z + 2], (-16, -6))
 probe("volt-xt-r", "red", [XT60_AT[0] + 3.6, XT60_AT[1], 38], (16, 6))
 probe("volt-xt-b", "black", [XT60_AT[0] - 3.6, XT60_AT[1], 38], (-18, 6))
 

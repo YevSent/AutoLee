@@ -189,7 +189,7 @@
     ],
     [
      "3.6",
-     "Fit the control panel"
+     "Fit the XT60, switch and E-stop"
     ],
     [
      "3.7",
@@ -204,7 +204,7 @@
      "Lay the wires behind the converters"
     ]
    ],
-   "mermaid": "flowchart TD\n  A[\"3.1 Heat inserts<br/>M3 · M4 · M5\"] --> B[\"3.2 On the bench: frame and ball screw<br/>Frame-Top · backplane · Frame-Bottom\"]\n  B --> CG{\"Turn the screw by hand<br/>through full travel:<br/>smooth?\"}\n  CG -->|\"tight spot\"| CX[\"Supports out of line:<br/>re-seat BK12 / BF12\"] --> B\n  CG -->|smooth| C[\"3.3 Sled onto the posts,<br/>frame onto the press\"]\n  C --> D[\"3.4 Motor mount,<br/>coupler, motor\"]\n  D --> E[\"3.5 Driver housing<br/>driver · fan\"]\n  E --> F[\"3.6 Control panel<br/>XT60 · switch · E-stop<br/>P1 · P2 · P3 · G1\"]\n  F --> M[\"3.7 Route and<br/>measure cable paths\"]\n  M --> H[\"3.8 Build the harness<br/>370 mm, or 420 mm with the 300 mm screw\"]\n  H --> HG{\"Every lead beeps<br/>end to end?\"}\n  HG -->|no| H\n  HG -->|yes| W[\"3.9 Lay the wires behind the converters<br/>harness · P2 · P3 · plug stays off\"]\n  W --> N([\"Phase 4\"])",
+   "mermaid": "flowchart TD\n  A[\"3.1 Heat inserts<br/>M3 · M4 · M5\"] --> B[\"3.2 On the bench: frame and ball screw<br/>Frame-Top · backplane · Frame-Bottom\"]\n  B --> CG{\"Turn the screw by hand<br/>through full travel:<br/>smooth?\"}\n  CG -->|\"tight spot\"| CX[\"Supports out of line:<br/>re-seat BK12 / BF12\"] --> B\n  CG -->|smooth| C[\"3.3 Sled onto the posts,<br/>frame onto the press\"]\n  C --> D[\"3.4 Motor mount,<br/>coupler, motor\"]\n  D --> E[\"3.5 Driver housing<br/>driver · fan\"]\n  E --> F[\"3.6 Power entry<br/>XT60 · switch · E-stop<br/>P1 · P2 · P3 · G1\"]\n  F --> M[\"3.7 Route and<br/>measure cable paths\"]\n  M --> H[\"3.8 Build the harness<br/>370 mm, or 420 mm with the 300 mm screw\"]\n  H --> HG{\"Every lead beeps<br/>end to end?\"}\n  HG -->|no| H\n  HG -->|yes| W[\"3.9 Lay the wires behind the converters<br/>harness · P2 · P3 · plug stays off\"]\n  W --> N([\"Phase 4\"])",
    "intro": [
     "`▰▰▰▰▱▱▱▱▱` Phase 3 of 8",
     "> [!NOTE]\n> The [MakerWorld listing](https://makerworld.com/en/models/2529369-autolee-conversion-kit) has photos of how the parts sit."
@@ -274,7 +274,7 @@
    "mermaid": "flowchart TD\n  A[\"5.1 Check the power entry<br/>P1 · P2 · P3 · G1\"] --> BG{\"Continuity:<br/>ON + released = closed<br/>E-stop pressed = open\"}\n  BG -->|fail| A\n  BG -->|pass| B[\"⚡ 5.2 Buck A → 24.0 V<br/>through the switch and E-stop, no load\"]\n  B --> C[\"5.3 HVIN twin ferrules<br/>P3 + P5 · G1 + G3\"]\n  C --> D[\"5.4 +24 V net<br/>P8 · G6 · Buck B OUT empty<br/>Buck A into the housing<br/>Buck B stays loose, insulated\"]\n  D --> E{\"⚡ 5.5 Power on:<br/>Buck A OUT = 24.0 V?\"}\n  E -->|no| D2[\"Trim Buck A again<br/>where it is\"] --> E\n  E -->|yes| F[\"⚡ 5.6 Trim Buck B → 5.0 V\"]\n  F --> FG{\"5.0 V?\"}\n  FG -->|no| F\n  FG -->|yes| G([\"🔌 Switch off, unplug<br/>Phase 6\"])\n\n  classDef live fill:#fff3bf,stroke:#f08c00,color:#5c3d00\n  class B,E,F live",
    "outro": [
     "**Build map at the end of Phase 5:**",
-    "```mermaid\nflowchart TB\n  XT[\"XT60 panel\"] -->|\"P1 ≈ 120 mm\"| SW[\"ON/OFF\"]\n  SW -->|\"P2 ≈ 450 mm\"| ES[\"E-stop NC\"]\n  ES -->|\"P3 ≈ 400 mm\"| HV[\"TMC HVIN\"]\n  XT -->|\"G1 ≈ 250 mm\"| HV\n  HV -->|\"P5, G3 ≈ 120 mm\"| BA[\"Buck A<br/>24.0 V ✓\"]\n  BA -->|\"P8, G6 ≈ 90 mm\"| BB[\"Buck B<br/>5.0 V ✓\"]\n  BB -->|\"S11 ≈ 170 mm\"| TL[\"TMC 12-pin\"]\n  TL -->|\"S1–S10, S12 ≈ 370–420 mm\"| ESP[\"ESP32-C6\"]\n  BB -->|\"P9, G7 ≈ 300 mm\"| ESP\n  FAN[\"Fan\"] -->|\"plug\"| FH[\"TMC FAN header\"]\n  MOT[\"Motor\"] -->|\"M1–M4 ≈ 350 mm\"| TM[\"TMC MOTOR\"]\n\n  classDef done fill:#d3f9d8,stroke:#2f9e44,color:#0b3d17\n  classDef new fill:#ffe8cc,stroke:#e8590c,stroke-width:3px,color:#5c2400\n  classDef todo fill:#f8f9fa,stroke:#adb5bd,stroke-dasharray:4 3,color:#868e96\n  class XT,SW,ES done\n  class HV,BA,BB new\n  class TL,ESP,FAN,FH,MOT,TM todo\n  linkStyle 0,1 stroke:#2f9e44,stroke-width:2px\n  linkStyle 2,3,4,5 stroke:#e8590c,stroke-width:3px\n  linkStyle 6,7,8,9,10 stroke:#adb5bd,stroke-dasharray:4 3\n```"
+    "```mermaid\nflowchart TB\n  XT[\"XT60 panel\"] -->|\"P1 ≈ 120 mm\"| SW[\"ON/OFF\"]\n  SW -->|\"P2 ≈ 450 mm\"| ES[\"E-stop NC\"]\n  ES -->|\"P3 ≈ 400 mm\"| HV[\"TMC HVIN\"]\n  XT -->|\"G1 ≈ 250 mm\"| HV\n  HV -->|\"P5, G3 ≈ 120 mm\"| BA[\"Buck A<br/>24.0 V ✓\"]\n  BA -->|\"P8, G6 ≈ 90 mm\"| BB[\"Buck B<br/>5.0 V ✓\"]\n  BB -->|\"S11 ≈ 150 mm\"| TL[\"TMC 12-pin\"]\n  TL -->|\"S1–S10, S12 ≈ 370–420 mm\"| ESP[\"ESP32-C6\"]\n  BB -->|\"P9, G7 ≈ 300 mm\"| ESP\n  FAN[\"Fan\"] -->|\"plug\"| FH[\"TMC FAN header\"]\n  MOT[\"Motor\"] -->|\"M1–M4 ≈ 350 mm\"| TM[\"TMC MOTOR\"]\n\n  classDef done fill:#d3f9d8,stroke:#2f9e44,color:#0b3d17\n  classDef new fill:#ffe8cc,stroke:#e8590c,stroke-width:3px,color:#5c2400\n  classDef todo fill:#f8f9fa,stroke:#adb5bd,stroke-dasharray:4 3,color:#868e96\n  class XT,SW,ES done\n  class HV,BA,BB new\n  class TL,ESP,FAN,FH,MOT,TM todo\n  linkStyle 0,1 stroke:#2f9e44,stroke-width:2px\n  linkStyle 2,3,4,5 stroke:#e8590c,stroke-width:3px\n  linkStyle 6,7,8,9,10 stroke:#adb5bd,stroke-dasharray:4 3\n```"
    ]
   },
   {
@@ -307,14 +307,14 @@
     ],
     [
      "6.7",
-     "Mount the display"
+     "Fit the display and the Controlpanel mount"
     ]
    ],
    "intro": [
     "`▰▰▰▰▰▰▰▱▱` Phase 6 of 8",
     "> [!IMPORTANT]\n> Do the whole phase **🔌 unplugged**: XT60 out, USB out. Never connect or disconnect the motor or the driver with power on."
    ],
-   "mermaid": "flowchart TD\n  A[\"6.1 Motor → MOTOR terminal<br/>ferrules · pairs from Step 2.3\"] --> B[\"6.2 Plug in the harness<br/>S11 → Buck B IN+\"]\n  B --> C[\"6.3 Harness → display<br/>housing C last\"]\n  C --> D[\"6.4 Fan → FAN header<br/>+ toward the LEDs\"]\n  D --> E[\"6.5 ESP power last<br/>P9 · G7 · Buck B into the housing\"]\n  E --> F{\"6.6 Unpowered checks:<br/>no shorts?\"}\n  F -->|\"short or miswire\"| B\n  F -->|ok| H[\"6.7 Display into its mount,<br/>mount onto Frame-Top\"]\n  H --> G([\"Phase 7\"])"
+   "mermaid": "flowchart TD\n  A[\"6.1 Motor → MOTOR terminal<br/>ferrules · pairs from Step 2.3\"] --> B[\"6.2 Plug in the harness<br/>S11 → Buck B IN+\"]\n  B --> C[\"6.3 Harness → display<br/>housing C last\"]\n  C --> D[\"6.4 Fan → FAN header<br/>+ toward the LEDs\"]\n  D --> E[\"6.5 ESP power last<br/>P9 · G7 · Buck B into the housing\"]\n  E --> F{\"6.6 Unpowered checks:<br/>no shorts?\"}\n  F -->|\"short or miswire\"| B\n  F -->|ok| H[\"6.7 Display into the Controlpanel mount,<br/>mount onto Frame-Top\"]\n  H --> G([\"Phase 7\"])"
   },
   {
    "n": 7,
@@ -477,7 +477,7 @@
    "checklist": [
     "<b>Parts the BOM tables don't count</b>, such as the twin ferrules and the shorter screws: <a href=\"BOM.md#also-needed\">BOM: Also needed</a>.",
     "<b>Logic harness plug</b> (BOM item 12c): the <b>female</b> ZH 1.5 mm 12-pin plug. Cable sets can come as male/female pairs, and the male half doesn't fit the driver (<a href=\"docs/wiring/logic-harness.md#parts\">logic-harness.md: Parts</a>).",
-    "<b>Heat inserts</b>, by outside diameter: M4 <b>6.3 mm</b>, M5 <b>about 7 mm</b>, M3 <b>5 mm</b>. Thinner ones drop into the holes and don't hold (<a href=\"BOM.md#heat-inserts\">BOM: Heat Inserts</a>).",
+    "<b>Heat inserts</b>, by outside diameter: M4 <b>6 mm</b>, M5 <b>about 7 mm</b>, M3 <b>5 mm</b>. Thinner ones drop into the holes and don't hold (<a href=\"BOM.md#heat-inserts\">BOM: Heat Inserts</a>).",
     "<b>XT60</b>, one of each: a <b>male panel</b> type with two screw ears (XT60E-M or XT60E1-M) for the driver housing, and a <b>female cable</b> type (XT60-F or XT60H-F) for the PSU lead (<a href=\"BOM.md\">BOM</a>, items 16 and 16b).",
     "<b>Fork terminals</b> sized to the screws on your switch and PSU, and <b>fully insulated female spades</b> sized to the C14 tabs (BOM item 12b).",
     "<b>Wire:</b> colours and lengths are in the <a href=\"docs/wiring/cable-schedule.md#shopping-totals-with-spare\">shopping totals</a>."
@@ -664,7 +664,7 @@
     },
     {
      "k": "important",
-     "t": "For plate 7, print the redesigned driver housing, <a href=\"model/freecad/AutoLee-DriverHousing-BuckB.3mf\">AutoLee-DriverHousing-BuckB.3mf</a>, instead. Its posts fit both converters' screw holes, 30 × 16 mm apart. Its supports are painted on, but the slicer's support setting isn't in the file: turn on <b>Enable support</b>, type <b>tree (manual)</b>, or the fan opening prints without support. The posts were checked on a test plate; the whole housing hasn't been test-fitted yet."
+     "t": "For plate 7, print the redesigned driver housing, <a href=\"model/freecad/AutoLee-DriverHousing-BuckB.3mf\">AutoLee-DriverHousing-BuckB.3mf</a>, instead. Its posts fit both converters' screw holes, 30 × 16 mm apart. Open it in Bambu Studio <b>as a project</b>: it is set up for a Bambu Lab X2D, 0.4 mm nozzle and PLA Matte, with supports for the fan opening, and it prints the posts and small holes slowly, at 30 mm/s. For another printer, or if you import only the geometry, set this yourself: <b>Enable support</b>, type <b>tree (manual)</b>, <b>Small perimeters</b> 30 mm/s, <b>Small perimeter threshold</b> 6 mm. The posts were checked on a test plate; the whole housing hasn't been test-fitted yet."
     }
    ],
    "gate": {
@@ -1714,57 +1714,64 @@
    },
    "movers": [
     {
-     "ids": "insert-frame-top-*",
+     "ids": "insert-frame-top-1|insert-frame-top-2|insert-frame-top-3|insert-frame-top-4|insert-frame-top-9|insert-frame-top-10|insert-frame-top-11|insert-frame-top-12",
      "dir": 26,
      "delay": 0,
      "stagger": 0.06,
      "scene": 1
     },
     {
-     "ids": "insert-frame-bottom-*",
+     "ids": "insert-frame-top-5|insert-frame-top-6|insert-frame-top-7|insert-frame-top-8",
      "dir": 26,
      "delay": 0,
      "stagger": 0.06,
      "scene": 2
     },
     {
-     "ids": "insert-motor-mount-*",
+     "ids": "insert-frame-bottom-*",
      "dir": 26,
      "delay": 0,
      "stagger": 0.06,
      "scene": 3
     },
     {
-     "ids": "insert-backplane-*",
+     "ids": "insert-motor-mount-*",
      "dir": 26,
      "delay": 0,
      "stagger": 0.06,
      "scene": 4
     },
     {
-     "ids": "insert-driver-housing-*",
+     "ids": "insert-backplane-*",
      "dir": 26,
      "delay": 0,
      "stagger": 0.06,
      "scene": 5
     },
     {
-     "ids": "insert-psu-lid-side-*|insert-psu-lid-c14-*",
+     "ids": "insert-driver-housing-*",
      "dir": 26,
      "delay": 0,
      "stagger": 0.06,
      "scene": 6
     },
     {
+     "ids": "insert-psu-lid-side-*|insert-psu-lid-c14-*",
+     "dir": 26,
+     "delay": 0,
+     "stagger": 0.06,
+     "scene": 7
+    },
+    {
      "ids": "insert-psu-lid-clamp-*",
      "dir": 26,
      "delay": 0,
      "stagger": 0.1,
-     "scene": 7
+     "scene": 8
     }
    ],
    "text": [
-    "Check each size first: Ø is the insert's <b>outside</b> diameter, over the ridges. Cold, it may start into its hole but must not drop in. One that drops in is too thin and won't hold: don't use it (<a href=\"BOM.md#heat-inserts\">sizes and lengths</a>).",
+    "Check each size first: Ø is the insert's <b>outside</b> diameter, over the ridges. Cold, it may start into its hole but must not drop in. One that drops in is too thin and won't hold: don't use it (<a href=\"BOM.md#heat-inserts\">sizes and lengths</a>). The only exception is the Controlpanel mount's insert, below.",
     "Press the inserts in with a soldering-iron insert tip before any assembly."
    ],
    "table": {
@@ -1775,17 +1782,17 @@
     ],
     "rows": [
      [
-      "M4, Ø6.3 mm",
+      "M4, Ø6 mm",
       "8",
-      "<b>Frame-Top:</b> 4 for the backplane, 3 for the motor mount, 1 for the display mount"
+      "<b>Frame-Top:</b> 4 for the backplane, 3 for the motor mount, 1 in the front, for the Controlpanel mount (the display)"
      ],
      [
-      "M4, Ø6.3 mm",
+      "M4, Ø6 mm",
       "4",
       "<b>Frame-Bottom:</b> for the backplane"
      ],
      [
-      "M4, Ø6.3 mm",
+      "M4, Ø6 mm",
       "4",
       "<b>Motor mount:</b> the 4 holes around its big opening, for the motor"
      ],
@@ -1828,6 +1835,14 @@
      "t": "No inserts in the 3 holes of the motor mount's flat base: those are plain Ø6.3 mm holes for the screws into Frame-Top."
     },
     {
+     "k": "important",
+     "t": "The <b>Controlpanel mount</b> holds the display. Its insert goes into <b>Frame-Top's front</b>; the mount itself gets none. That hole is Ø6.1 mm, so a 6 mm insert can drop in. If yours does, glue it in flush with two-part epoxy around its outside. Keep the glue off the thread, and let it cure fully before you put the screw in."
+    },
+    {
+     "k": "important",
+     "t": "Drill the Controlpanel mount's one screw hole, below the display opening, from Ø3.4 to <b>4.5 mm</b> now, while no wires run through it. The M4 screw doesn't pass otherwise."
+    },
+    {
      "k": "note",
      "t": "The two holes beside the C14 opening are 42 mm apart. Many inlets have 40 mm: check yours before you press those inserts in."
     },
@@ -1851,8 +1866,8 @@
      ]
     },
     {
-     "label": "Frame – Top",
-     "expect": "8 × M4, 4 × M5",
+     "label": "Frame – Top, back and below",
+     "expect": "4 × M4, 4 × M5",
      "bench": [
       "frame-top",
       "frame-top-new"
@@ -1860,6 +1875,18 @@
      "view": {
       "az": 128,
       "el": -38
+     }
+    },
+    {
+     "label": "Frame – Top, front and top",
+     "expect": "4 × M4",
+     "bench": [
+      "frame-top",
+      "frame-top-new"
+     ],
+     "view": {
+      "az": -48,
+      "el": 30
      }
     },
     {
@@ -1932,6 +1959,27 @@
    ],
    "callouts": [
     {
+     "part": "insert-frame-top-5",
+     "at": [
+      0.5,
+      -48.9,
+      12.75
+     ],
+     "text": "For the Controlpanel mount",
+     "off": [
+      -90,
+      60
+     ],
+     "scene": 2,
+     "atIf": {
+      "screw=300": [
+       0.5,
+       -48.9,
+       62.75
+      ]
+     }
+    },
+    {
      "part": "insert-psu-lid-side-r",
      "at": [
       -133.65,
@@ -1943,7 +1991,7 @@
       70,
       60
      ],
-     "scene": 6
+     "scene": 7
     },
     {
      "part": "insert-psu-lid-c14-1",
@@ -1957,7 +2005,7 @@
       -60,
       -60
      ],
-     "scene": 6
+     "scene": 7
     },
     {
      "part": "insert-psu-lid-clamp-2",
@@ -1971,7 +2019,7 @@
       -90,
       -60
      ],
-     "scene": 7
+     "scene": 8
     }
    ]
   },
@@ -2861,7 +2909,7 @@
     },
     {
      "k": "note",
-     "t": "Leave the display and its mount off until <a href=\"#step-67-mount-the-display\">Step 6.7</a>."
+     "t": "The display and its Controlpanel mount go on last, in <a href=\"#step-67-fit-the-display-and-the-controlpanel-mount\">Step 6.7</a>."
     }
    ],
    "scenes": [
@@ -3059,7 +3107,7 @@
     {
      "part": "entry-p3",
      "at": [
-      42,
+      60,
       76,
       3
      ],
@@ -3073,8 +3121,8 @@
     {
      "part": "entry-g1",
      "at": [
-      6,
-      76,
+      10,
+      92,
       3
      ],
      "text": "G1: bare",
@@ -3633,7 +3681,7 @@
    },
    "list": [
     "Do this <b>before</b> any converter is screwed down: these wires run behind the boards, and you can't lay them afterwards.",
-    "Look into the open driver housing with the fan at the bottom. The <b>harness</b> goes up the right strip, on the side of the boards' OUT pads. <b>P2 and P3</b> (E-stop) already lie in the left strip, on the side of the IN pads (<a href=\"#step-36-fit-the-control-panel\">Step 3.6</a>).",
+    "Look into the open driver housing with the fan at the bottom. The <b>harness</b> goes up the right strip, on the side of Buck A's OUT pads. <b>P2 and P3</b> (E-stop) already lie in the left strip, on the side of its IN pads (<a href=\"#step-36-fit-the-xt60-switch-and-e-stop\">Step 3.6</a>).",
     "Lay each wire flat on the back wall, in the strip between the converters' posts and the housing's edge. Don't run one through the middle: ribs, posts and the chips are in the way.",
     "Harness: lay the plug in front of the driver's 12-pin connector, but <b>don't plug it in yet</b>. Lead S1–S10 and S12 over the driver's front and up the strip in two flat layers, S11 left out. Keep <b>S9</b> (ground) right beside <b>S2–S5</b> all the way: you can't bundle them later.",
     "Tie the free ends <b>and a second string</b> to the string from <a href=\"#step-37-route-and-measure-the-cable-paths\">Step 3.7</a> and pull them through the notch at the top of the backplane and the groove in Frame-Top's top face, out at the front. Leave about 20 mm of slack at the plug. The second string stays in the groove: it pulls P9 and G7 through in <a href=\"#step-65-connect-the-esps-power-last\">Step 6.5</a>.",
@@ -3645,7 +3693,7 @@
     {
      "k": "note",
      "title": "Not yet test-fitted",
-     "t": "The routes come from the CAD: each strip is about 8 mm wide, and 5 mm deep where it is under a board. If your boards sit the other way round, IN and OUT change sides."
+     "t": "The routes come from the CAD: each strip is about 8 mm wide, and 5 mm deep where it is under a board. Buck A sits with its IN pads on the left, Buck B with its IN pads on the right."
     }
    ],
    "refs": [
@@ -3666,7 +3714,7 @@
     ],
     "rows": [
      [
-      "Both bare converters on their posts, without screws",
+      "Both bare converters on their posts, without screws, Buck B turned round: its <b>IN+</b> next to Buck A's <b>OUT+</b>",
       "each lies flat on both posts and touches no wire. Take them off again"
      ],
      [
@@ -3917,7 +3965,12 @@
     "rows": [
      [
       "Inlet, ground pin",
-      "PSU's metal case",
+      "PSU screw ⏚",
+      "beep"
+     ],
+     [
+      "Inlet, ground pin",
+      "A bare screw of the PSU's metal case",
       "beep"
      ],
      [
@@ -3936,7 +3989,7 @@
       "silent"
      ]
     ],
-    "fail": "Don't plug it in. Find the wrong or loose wire first."
+    "fail": "Don't plug it in. Find the wrong or loose wire first. If only the metal case is silent, the probe may be on paint or coating, which doesn't conduct: press it hard on another case screw, or into the thread of a mounting hole. If the case stays silent on bare metal, it isn't grounded: don't use that PSU, replace it."
    },
    "scenes": [
     {
@@ -3998,6 +4051,7 @@
       "mains-check-e",
       "mains-check-n",
       "mains-check-l",
+      "case-screw",
       "ground-r",
       "ground-b"
      ],
@@ -4008,6 +4062,7 @@
      "focus": [
       "meter",
       "psu-lid-check",
+      "case-screw",
       "ground-r",
       "ground-b"
      ]
@@ -4198,13 +4253,13 @@
      ]
     },
     {
-     "part": "psu-unit",
+     "part": "case-screw",
      "at": [
-      184,
-      140,
-      50
+      187,
+      106,
+      51
      ],
-     "text": "Metal case",
+     "text": "Case screw, bare metal",
      "scene": 2,
      "off": [
       70,
@@ -4281,9 +4336,14 @@
    ],
    "notes": [
     {
+     "k": "important",
+     "title": "No voltage yet",
+     "t": "The casing is still open, so keep the PSU unplugged and do only the checks below. The voltage on these wires is measured in <a href=\"#step-44-close-the-casing-and-measure-the-output\">Step 4.4</a>, at the XT60, with the casing closed."
+    },
+    {
      "k": "tip",
      "title": "Soldering an XT60",
-     "t": "Solder the cups as in <a href=\"#step-36-fit-the-control-panel\">Step 3.6</a>, with a loose male XT60 plugged in, not the one on the machine. Check the polarity twice: swapped wires destroy the driver."
+     "t": "Solder the cups as in <a href=\"#step-36-fit-the-xt60-switch-and-e-stop\">Step 3.6</a>, with a loose male XT60 plugged in, not the one on the machine. Check the polarity twice: swapped wires destroy the driver."
     },
     {
      "k": "note",
@@ -4363,6 +4423,66 @@
       "az": -70,
       "el": 24
      }
+    },
+    {
+     "label": "Set the meter",
+     "expect": "•))) continuity",
+     "bench": [
+      "meter",
+      "knob-beep",
+      "mark-beep",
+      "plug-red",
+      "plug-black",
+      "lcd-beep-open",
+      "tail-red",
+      "tail-black"
+     ],
+     "view": {
+      "az": -84,
+      "el": 64
+     },
+     "focus": [
+      "meter"
+     ]
+    },
+    {
+     "label": "Check the lead",
+     "expect": "beep",
+     "bench": [
+      "meter",
+      "knob-beep",
+      "mark-beep",
+      "plug-red",
+      "plug-black",
+      "lcd-beep-on",
+      "psu-unit",
+      "psu-lid-open",
+      "c14-open",
+      "mains-e",
+      "mains-n",
+      "mains-l",
+      "dc-red",
+      "dc-black",
+      "lead-clamp",
+      "bolt-lead-clamp-1",
+      "bolt-lead-clamp-2",
+      "dc-xt60",
+      "dc-end-red",
+      "dc-end-black",
+      "lead-r",
+      "lead-b"
+     ],
+     "view": {
+      "az": -84,
+      "el": 54
+     },
+     "focus": [
+      "meter",
+      "psu-lid-open",
+      "dc-xt60",
+      "lead-r",
+      "lead-b"
+     ]
     }
    ],
    "callouts": [
@@ -4463,6 +4583,76 @@
       -60
      ],
      "scene": 1
+    },
+    {
+     "part": "meter",
+     "at": [
+      272.1846488408812,
+      -4.879467316903025,
+      20.5
+     ],
+     "text": "Dial: continuity",
+     "off": [
+      110,
+      -40
+     ],
+     "scene": 3
+    },
+    {
+     "part": "plug-black",
+     "at": [
+      236,
+      -47,
+      36
+     ],
+     "text": "Black lead: COM",
+     "off": [
+      -190,
+      40
+     ],
+     "scene": 3
+    },
+    {
+     "part": "plug-red",
+     "at": [
+      258,
+      -47,
+      36
+     ],
+     "text": "Red lead: VΩ",
+     "off": [
+      130,
+      20
+     ],
+     "scene": 3
+    },
+    {
+     "part": "dc-xt60",
+     "at": [
+      95.85,
+      -102,
+      34
+     ],
+     "text": "XT60 +",
+     "off": [
+      -90,
+      30
+     ],
+     "scene": 4
+    },
+    {
+     "part": "dc-red",
+     "at": [
+      111.5,
+      69,
+      20
+     ],
+     "text": "PSU screw V+",
+     "off": [
+      -120,
+      -20
+     ],
+     "scene": 4
     }
    ],
    "movers": [
@@ -4506,6 +4696,26 @@
      "delay": 0.7,
      "stagger": 0.3,
      "scene": 1
+    },
+    {
+     "ids": "lead-b",
+     "vec": [
+      2,
+      0,
+      12
+     ],
+     "delay": 0,
+     "scene": 4
+    },
+    {
+     "ids": "lead-r",
+     "vec": [
+      2,
+      0,
+      12
+     ],
+     "delay": 0.4,
+     "scene": 4
     }
    ],
    "extras": [
@@ -4517,7 +4727,33 @@
      "name": "M3 × 10 bolt",
      "qty": 2
     }
-   ]
+   ],
+   "gate": {
+    "text": "unplugged, meter on <b>•)))</b> (continuity), leads as in <a href=\"#step-25-check-the-converter-modules\">Step 2.5</a>:",
+    "head": [
+     "One probe on",
+     "Other probe on",
+     "Expect"
+    ],
+    "rows": [
+     [
+      "XT60 <b>+</b>",
+      "PSU screw V+",
+      "beep"
+     ],
+     [
+      "XT60 <b>−</b>",
+      "PSU screw V−",
+      "beep"
+     ],
+     [
+      "XT60 <b>+</b>",
+      "XT60 <b>−</b>",
+      "no steady beep; a short one at first is normal"
+     ]
+    ],
+    "fail": "Don't plug it in. No beep: a loose fork or a bad solder joint. XT60 + beeps to V−: red and black are swapped. A steady beep from + to −: look for a short, such as a loose strand or a solder bridge."
+   }
   },
   {
    "num": "4.4",
@@ -4697,8 +4933,8 @@
      ],
      "text": "+ : red probe",
      "off": [
-      40,
-      80
+      -5,
+      58
      ],
      "scene": 2
     },
@@ -4711,7 +4947,7 @@
      ],
      "text": "− : black probe",
      "off": [
-      -80,
+      -120,
       60
      ],
      "scene": 2
@@ -4795,8 +5031,8 @@
    },
    "notes": [
     {
-     "k": "note",
-     "t": "Set the meter's dial and leads as in the table before you plug the PSU in.",
+     "k": "important",
+     "t": "Plug the PSU in only if its metal case passed the ground check in <a href=\"#step-41-mains-wiring-inside-the-psu-casing\">Step 4.1</a>. Set the meter's dial and leads as in the table first.",
      "first": true
     },
     {
@@ -5042,14 +5278,14 @@
     {
      "part": "entry-p3",
      "at": [
-      41,
+      59,
       76,
       4
      ],
      "text": "P3",
      "off": [
-      -60,
-      40
+      60,
+      45
      ],
      "scene": 2
     }
@@ -5102,7 +5338,7 @@
     }
    ],
    "list": [
-    "The four wires went on in <a href=\"#step-36-fit-the-control-panel\">Step 3.6</a>. Check that both forks at the switch are tight and that no wire is pinched where the E-STOP housing sits.",
+    "The four wires went on in <a href=\"#step-36-fit-the-xt60-switch-and-e-stop\">Step 3.6</a>. Check that both forks at the switch are tight and that no wire is pinched where the E-STOP housing sits.",
     "Keep P3's and G1's bare ends apart and go through the checks below."
    ]
   },
@@ -5118,7 +5354,7 @@
     "Put Buck A on its two posts in the driver housing, without wires, and look at its <b>IN+</b> hole: by the CAD the post reaches under the edge of it. Check too that the bare strands of an 18 AWG offcut fit through the pad holes. If a wire can't get through, stop (<a href=\"docs/open-questions.md#power-and-wiring\">open-questions.md</a>).",
     "Cut P5 (red) and G3 (black), both 18 AWG, to their start lengths (<a href=\"docs/wiring/cable-schedule.md#schedule\">cable-schedule.md</a>). Bring them up <b>from under the board</b> through Buck A's IN+ and IN− holes and solder them on the top side, by the rules below.",
     "Lay Buck A component side up on an insulating surface, such as a piece of cardboard, clear of all metal. It stays loose until <a href=\"#step-54-build-the-24-v-net\">Step 5.4</a>.",
-    "XT60 unplugged, switch OFF. Check that the loose ends in the housing are still taped up: harness, S11, motor leads, fan plug. Then join P5 to P3 and G3 to G1 with one insulated clip lead each. Keep the two joints apart, and don't crimp the free ends yet.",
+    "XT60 unplugged, switch OFF. Check that the loose ends in the housing are still taped up: harness, S11, motor leads, fan plug. Then join P5 to P3 and G3 to G1 with one insulated clip lead each: red to red, black to black. Keep the red and black joints apart. The clip leads are only for this test, so don't crimp the free ends yet: <a href=\"#step-53-fit-the-hvin-twin-ferrules\">Step 5.3</a> puts these four wires into the driver's terminal.",
     "Nothing on Buck A's output. Hold the meter's probes on OUT+ and OUT− with the other two clip leads, so that both hands are free. DC volts.",
     "Plug the PSU into the wall and its XT60 into the machine. One hand near the E-stop. Switch ON.",
     "Turn the trim pot until the meter reads <b>24.0 V</b>. The pot takes many turns, and the first ones may change nothing.",
@@ -5136,8 +5372,8 @@
     },
     {
      "k": "important",
-     "title": "Wires under the converters: not yet test-fitted",
-     "t": "<ul><li>Every wire to Buck A and Buck B comes up from under the board, through its pad's hole, and is soldered on the top side. Only the joints show from above.</li><li>The posts leave <b>5 mm</b> under the board. Bend each wire flat right below its hole, and don't stack wires there. P5 and S11 cross P2 and P3 beside the board, not under it.</li><li><b>IN+</b> and <b>OUT−</b> are close to the posts. Bend those wires away from the post, and don't pinch a wire between board and post.</li><li>Strip about <b>3 mm</b>, with no bare wire below the board. Trim what sticks out on top.</li><li>Don't route wires under the LM2596 chip.</li><li>Solder every wire and add its strain relief <b>before</b> you screw the board down: a drop of hot glue or a cable tie next to each joint, flat enough for the 5 mm.</li></ul>",
+     "title": "Wires under the converters: tried on the test plate only",
+     "t": "<ul><li>Every wire to Buck A and Buck B comes up from under the board, through its pad's hole, and is soldered on the top side. Only the joints show from above.</li><li>The posts leave <b>5 mm</b> under the board. Bend each wire flat right below its hole, and don't stack wires there. P5 crosses P2 and P3 beside the board, not under it.</li><li><b>IN+</b> and <b>OUT−</b> are close to the posts, and to the screw heads: a screw must not touch the joint at IN+. Bend those wires away from the post, and don't pinch a wire between board and post.</li><li>Strip about <b>3 mm</b>, with no bare wire below the board. Trim what sticks out on top.</li><li>Don't route wires under the LM2596 chip.</li><li>Solder every wire and add its strain relief <b>before</b> you screw the board down: a drop of hot glue or a cable tie next to each joint, flat enough for the 5 mm.</li></ul>",
      "on": "web"
     }
    ],
@@ -5478,28 +5714,28 @@
     {
      "part": "entry-clip-red",
      "at": [
-      14,
-      76,
-      5
+      24,
+      66,
+      3
      ],
-     "text": "P3 to P5",
+     "text": "Clip lead: P3 to P5",
      "off": [
-      -20,
-      -68
+      -38,
+      -4
      ],
      "scene": 0
     },
     {
      "part": "entry-clip-black",
      "at": [
-      -22,
-      58,
-      5
+      -26,
+      64,
+      3
      ],
-     "text": "G1 to G3",
+     "text": "Clip lead: G1 to G3",
      "off": [
-      -30,
-      50
+      -60,
+      40
      ],
      "scene": 0
     },
@@ -5617,7 +5853,7 @@
    ],
    "md": [
     "![Setting the converters](img/build-buck-trim.svg)",
-    "> [!IMPORTANT]\n> **Wires under the converters: not yet test-fitted**\n>\n> - Every wire to Buck A and Buck B comes up from under the board, through its pad's hole, and is soldered on the top side. Only the joints show from above.\n> - The posts leave **5 mm** under the board. Bend each wire flat right below its hole, and don't stack wires there. P5 and S11 cross P2 and P3 beside the board, not under it.\n> - **IN+** and **OUT−** are close to the posts. Bend those wires away from the post, and don't pinch a wire between board and post.\n> - Strip about **3 mm**, with no bare wire below the board. Trim what sticks out on top.\n> - Don't route wires under the LM2596 chip.\n> - Solder every wire and add its strain relief **before** you screw the board down: a drop of hot glue or a cable tie next to each joint, flat enough for the 5 mm."
+    "> [!IMPORTANT]\n> **Wires under the converters: tried on the test plate only**\n>\n> - Every wire to Buck A and Buck B comes up from under the board, through its pad's hole, and is soldered on the top side. Only the joints show from above.\n> - The posts leave **5 mm** under the board. Bend each wire flat right below its hole, and don't stack wires there. P5 crosses P2 and P3 beside the board, not under it.\n> - **IN+** and **OUT−** are close to the posts, and to the screw heads: a screw must not touch the joint at IN+. Bend those wires away from the post, and don't pinch a wire between board and post.\n> - Strip about **3 mm**, with no bare wire below the board. Trim what sticks out on top.\n> - Don't route wires under the LM2596 chip.\n> - Solder every wire and add its strain relief **before** you screw the board down: a drop of hot glue or a cable tie next to each joint, flat enough for the 5 mm."
    ]
   },
   {
@@ -6016,9 +6252,9 @@
     },
     "Strain relief next to each of Buck A's joints: a drop of hot glue or a cable tie. At most two wires per pad. Tug every wire now: you can't reach the joints' undersides later.",
     "Check that the harness, P2 and P3 still lie flat on the back wall, clear of the posts (<a href=\"#step-39-lay-the-wires-behind-the-converters\">Step 3.9</a>). Once Buck A is in, you can't reach them.",
-    "Lay the wires flat on the housing's back wall, side by side: P5 and G3 out at the IN end, over P2 and P3, and P8 and G6 along the gap between the two boards. Go between the posts, not over them, and not under a chip. Hold them with hot glue or tape.",
+    "Lay the wires flat on the housing's back wall, side by side: P5 and G3 out at the IN end, over P2 and P3, and P8 and G6 out at the OUT end, beside the harness. None goes over a post or under a chip. Hold them with hot glue or tape.",
     "Buck A into the housing: 2 × M3×6 into the 2 M3 inserts. Don't pinch a wire on a post.",
-    "Trim P8 and G6 so that about 15 mm of slack is left with Buck B in its place, strip them, and try a stripped 26 AWG offcut together with P8 in Buck B's IN+ hole: S11 joins it there later. Then solder them to Buck B's <b>IN+</b> and <b>IN−</b>, also from below.",
+    "Solder the other ends of P8 and G6 to Buck B's <b>IN+</b> and <b>IN−</b>, also from below. Go by the names printed on the board. Don't trim the two wires yet: that comes in <a href=\"#step-62-plug-in-the-harness-and-connect-s11\">Step 6.2</a>. First try a stripped 26 AWG offcut together with P8 in the IN+ hole: S11 joins it there later.",
     "<b>Don't screw Buck B down yet</b>: S11, P9 and G7 still have to be soldered to it. Lay it component side up on an insulating surface in front of the housing, clear of Buck A and of all metal, and tape it so that it can't slip. It goes in in <a href=\"#step-65-connect-the-esps-power-last\">Step 6.5</a>.",
     "<b>Nothing on Buck B's output.</b> S11 joins Buck B IN+ later, in <a href=\"#step-62-plug-in-the-harness-and-connect-s11\">Step 6.2</a>."
    ],
@@ -6081,7 +6317,7 @@
     },
     {
      "label": "Wires under Buck A",
-     "expect": "not yet test-fitted",
+     "expect": "tried on the test plate only",
      "bench": [
       "driver-housing",
       "tmc",
@@ -6304,22 +6540,22 @@
     {
      "part": "under-p8",
      "at": [
-      -7,
-      66,
-      23.4
+      -20.9,
+      67,
+      24
      ],
      "text": "P8",
      "off": [
-      -50,
-      -60
+      100,
+      -10
      ],
      "scene": 2
     },
     {
      "part": "under-g6",
      "at": [
-      -20.4,
-      66,
+      -21.3,
+      65.7,
       12
      ],
      "text": "G6",
@@ -7263,8 +7499,9 @@
    "list": [
     "Plug the harness into the driver's 12-pin connector: S1 at the board's corner, by the microstep header, and S12 next to the flat ribbon-cable socket.",
     "Check the numbering with the meter on <b>•)))</b>: <b>S9 and S12 beep</b> to the driver's HVIN <b>GND</b> screw, <b>S1 stays silent</b>. If S1 beeps, you counted from the wrong end: label the wires again before you go on.",
-    "Go on only if Buck A read <b>24.0 V</b> in <a href=\"#step-55-power-on-and-re-check-buck-a\">Step 5.5</a>. Lead S11 (red tape) to Buck B, still loose, and trim it to about 170 mm.",
-    "Solder S11 to <b>Buck B IN+</b>, never to the ESP or to the 36 V net. That hole already holds P8: melt the joint, take P8 out and clear the hole. Twist the strands of S11 and P8 together, bring both up <b>from under the board</b>, bent away from the post, and solder them on top (rules: <a href=\"#step-52-set-buck-a-to-240-v\">Step 5.2</a>). Don't screw Buck B down yet.",
+    "Go on only if Buck A read <b>24.0 V</b> in <a href=\"#step-55-power-on-and-re-check-buck-a\">Step 5.5</a>. Lead S11 (red tape) over the driver's front and up along the harness to the gap between the two boards, and trim it to about 150 mm.",
+    "Solder S11 to <b>Buck B IN+</b>, never to the ESP or to the 36 V net. That hole already holds P8: melt the joint, take P8 out and clear the hole. Trim P8 to about 35 mm. Twist the strands of S11 and P8 together, bring both up <b>from under the board</b>, bent away from the post, and solder them on top (rules: <a href=\"#step-52-set-buck-a-to-240-v\">Step 5.2</a>).",
+    "Unsolder G6 from Buck B's <b>IN−</b>, trim it to about 70 mm and solder it back, from below. Buck B now hangs on short wires at its IN end, and its OUT end stays free for <a href=\"#step-65-connect-the-esps-power-last\">Step 6.5</a>. Don't screw it down yet.",
     "Tie the harness down close to the driver, where its plug holds by friction only. Keep the motor leads away from it."
    ],
    "refs": [
@@ -7345,7 +7582,7 @@
       -36,
       6.6
      ],
-     "text": "S11 = 24 V, ≈ 170 mm",
+     "text": "S11 = 24 V, ≈ 150 mm",
      "off": [
       90,
       40
@@ -7430,7 +7667,7 @@
    "stage": "3d",
    "list": [
     "Push the contacts into housings A, B and C in the order from the table below and <a href=\"#step-38-build-the-logic-harness-on-the-bench\">Step 3.8</a>. Housing A takes driver pins 3–8 in reverse. Mark each housing's position-1 end.",
-    "Pass housings A, B and C through the control-panel mount, in from the back and out at the front, <b>before</b> you plug them into the ESP. The board goes into the mount last (<a href=\"#step-67-mount-the-display\">Step 6.7</a>).",
+    "Pass housings A, B and C through the Controlpanel mount, in from the back and out at the front, <b>before</b> you plug them into the ESP. The board goes into the mount last (<a href=\"#step-67-fit-the-display-and-the-controlpanel-mount\">Step 6.7</a>).",
     "Housing A onto top positions 1–6, housing B onto bottom 1–2.",
     "Housing C <b>last</b>, onto bottom 8–10. Check that it sits on 3V3 · GND · GND: one position off shorts the 3V3 regulator or puts ground on VBAT.",
     "Bottom 3 (GPIO9) and bottom 11 (VBAT) stay empty."
@@ -8007,7 +8244,7 @@
    "text": [],
    "md": [
     "**Build map at the end of Phase 6 (complete):**",
-    "```mermaid\nflowchart TB\n  XT[\"XT60 panel\"] -->|\"P1 ≈ 120 mm\"| SW[\"ON/OFF\"]\n  SW -->|\"P2 ≈ 450 mm\"| ES[\"E-stop NC\"]\n  ES -->|\"P3 ≈ 400 mm\"| HV[\"TMC HVIN\"]\n  XT -->|\"G1 ≈ 250 mm\"| HV\n  HV -->|\"P5, G3 ≈ 120 mm\"| BA[\"Buck A<br/>24.0 V ✓\"]\n  BA -->|\"P8, G6 ≈ 90 mm\"| BB[\"Buck B<br/>5.0 V ✓\"]\n  BB -->|\"S11 ≈ 170 mm\"| TL[\"TMC 12-pin\"]\n  TL -->|\"S1–S10, S12 ≈ 370–420 mm\"| ESP[\"ESP32-C6\"]\n  BB -->|\"P9, G7 ≈ 300 mm\"| ESP\n  FAN[\"Fan\"] -->|\"plug\"| FH[\"TMC FAN header\"]\n  MOT[\"Motor\"] -->|\"M1–M4 ≈ 350 mm\"| TM[\"TMC MOTOR\"]\n\n  classDef done fill:#d3f9d8,stroke:#2f9e44,color:#0b3d17\n  classDef new fill:#ffe8cc,stroke:#e8590c,stroke-width:3px,color:#5c2400\n  classDef todo fill:#f8f9fa,stroke:#adb5bd,stroke-dasharray:4 3,color:#868e96\n  class XT,SW,ES,HV,BA,BB done\n  class TL,ESP,FAN,FH,MOT,TM new\n  linkStyle 0,1,2,3,4,5 stroke:#2f9e44,stroke-width:2px\n  linkStyle 6,7,8,9,10 stroke:#e8590c,stroke-width:3px\n```"
+    "```mermaid\nflowchart TB\n  XT[\"XT60 panel\"] -->|\"P1 ≈ 120 mm\"| SW[\"ON/OFF\"]\n  SW -->|\"P2 ≈ 450 mm\"| ES[\"E-stop NC\"]\n  ES -->|\"P3 ≈ 400 mm\"| HV[\"TMC HVIN\"]\n  XT -->|\"G1 ≈ 250 mm\"| HV\n  HV -->|\"P5, G3 ≈ 120 mm\"| BA[\"Buck A<br/>24.0 V ✓\"]\n  BA -->|\"P8, G6 ≈ 90 mm\"| BB[\"Buck B<br/>5.0 V ✓\"]\n  BB -->|\"S11 ≈ 150 mm\"| TL[\"TMC 12-pin\"]\n  TL -->|\"S1–S10, S12 ≈ 370–420 mm\"| ESP[\"ESP32-C6\"]\n  BB -->|\"P9, G7 ≈ 300 mm\"| ESP\n  FAN[\"Fan\"] -->|\"plug\"| FH[\"TMC FAN header\"]\n  MOT[\"Motor\"] -->|\"M1–M4 ≈ 350 mm\"| TM[\"TMC MOTOR\"]\n\n  classDef done fill:#d3f9d8,stroke:#2f9e44,color:#0b3d17\n  classDef new fill:#ffe8cc,stroke:#e8590c,stroke-width:3px,color:#5c2400\n  classDef todo fill:#f8f9fa,stroke:#adb5bd,stroke-dasharray:4 3,color:#868e96\n  class XT,SW,ES,HV,BA,BB done\n  class TL,ESP,FAN,FH,MOT,TM new\n  linkStyle 0,1,2,3,4,5 stroke:#2f9e44,stroke-width:2px\n  linkStyle 6,7,8,9,10 stroke:#e8590c,stroke-width:3px\n```"
    ],
    "refs": [
     [
@@ -8038,7 +8275,7 @@
    "scenes": [
     {
      "label": "Wires under Buck B",
-     "expect": "not yet test-fitted",
+     "expect": "boards tried on the test plate only",
      "bench": [
       "driver-housing",
       "buck-a",
@@ -8435,84 +8672,84 @@
     {
      "part": "under-s11",
      "at": [
-      28,
-      83,
-      24
+      -26.3,
+      69,
+      8
      ],
      "text": "S11",
      "off": [
-      -60,
-      -10
+      80,
+      50
      ],
      "scene": 0
     },
     {
      "part": "under-p8",
      "at": [
-      20.3,
-      66.3,
-      36
+      -20.9,
+      67,
+      24
      ],
      "text": "P8",
      "off": [
-      -100,
-      70
+      110,
+      20
      ],
      "scene": 0
     },
     {
      "part": "under-g6",
      "at": [
-      -9,
-      66,
-      21.2
+      -21.4,
+      65.3,
+      35
      ],
      "text": "G6",
      "off": [
-      60,
-      70
+      100,
+      -20
      ],
      "scene": 0
     },
     {
      "part": "under-p9",
      "at": [
-      -18.5,
-      68,
-      48.5
+      20.7,
+      66,
+      33
      ],
      "text": "P9",
      "off": [
-      60,
-      -50
+      -90,
+      -10
      ],
      "scene": 0
     },
     {
      "part": "under-g7",
      "at": [
-      -20.7,
-      66,
-      38
+      4,
+      68.4,
+      50.6
      ],
      "text": "G7",
      "off": [
-      90,
-      -20
+      30,
+      -70
      ],
      "scene": 0
     },
     {
      "part": "under-chip-b",
      "at": [
-      1,
+      -0.8,
       63.7,
-      38
+      31
      ],
      "text": "Chip above: no wires here",
      "off": [
-      -10,
-      -90
+      -190,
+      -120
      ],
      "scene": 0
     },
@@ -8605,9 +8842,9 @@
    "list": [
     "Cut P9 (orange) and G7 (black), both 24 AWG, to about 300 mm. Solder P9 to Buck B's <b>OUT+</b> and G7 to <b>OUT−</b>: up <b>from under the board</b>, soldered on top, by the rules in <a href=\"#step-52-set-buck-a-to-240-v\">Step 5.2</a>. Bend G7 away from the post.",
     "Strain relief on all of Buck B's joints, S11 included: a drop of hot glue or a cable tie next to each. Tug every wire now.",
-    "Lay the wires flat and side by side, none over a post or under a chip: P8 and G6 along the gap between the boards, S11 out at the IN end, over P2 and P3, and P9 and G7 up at the OUT end, over the harness.",
-    "Buck B into the housing directly above Buck A, the same way round: 2 × M3×6 into 2 M3 inserts. Don't pinch a wire on a post, and keep the board away from the motor leads.",
-    "Tie P9 and G7 to the string you left in the groove (<a href=\"#step-39-lay-the-wires-behind-the-converters\">Step 3.9</a>) and pull them along the harness: notch, groove, then lead them through the control-panel mount.",
+    "Lay the wires flat, none over a post or under a chip. P8 is a short hop between the two boards. G6 runs along both boards' edge, beside the harness. S11 comes in over the harness. P9 and G7 go up at Buck B's OUT end and along its top edge to the notch.",
+    "Buck B into the housing above Buck A, <b>turned round</b>: its IN+ next to Buck A's OUT+, its printed text upside down. 2 × M3×6 into 2 M3 inserts. Don't pinch a wire on a post, and keep the board away from the motor leads. Hold the lid on for a moment: by the CAD it clears Buck B by only about 1 mm.",
+    "Tie P9 and G7 to the string you left in the groove (<a href=\"#step-39-lay-the-wires-behind-the-converters\">Step 3.9</a>) and pull them along the harness: notch, groove, then lead them through the Controlpanel mount.",
     "Crimp a female Dupont contact on each, fit the single housings and plug them in as in the table. VBAT stays empty."
    ],
    "gate": {
@@ -10122,8 +10359,9 @@
    "stage": "3d",
    "list": [
     "Check that housings A, B and C and the P9 and G7 contacts are still fully on their pins. You can't reach them once the mount is on.",
-    "ESP board into the control-panel mount (4 × M2×5, from behind).",
-    "The mount onto Frame-Top (1 × M4×20 into the display-mount insert). Don't pinch the wires."
+    "Put the ESP board into the Controlpanel mount from the front. Fasten it from behind with 4 × <b>M2×5</b> screws, into the brass threads on the board. No heat inserts here. If a screw binds, open its hole in the mount to 2.5 mm.",
+    "Feed the wires back into the groove and set the mount against Frame-Top's front. Don't pinch a wire.",
+    "Fasten it from the front, through the hole below the display, with 1 × <b>M4×12</b> into the heat insert in Frame-Top."
    ],
    "notes": [
     {
@@ -10134,13 +10372,13 @@
     },
     {
      "k": "important",
-     "t": "The mount's hole is printed Ø3.4 mm: drill it to 4.5 mm, or the M4 screw won't pass. Try the M4×20 before you tighten it. By the CAD it is too long and M4×12 fits (<a href=\"docs/open-questions.md#screw-lengths-to-check\">open-questions.md: Screw lengths</a>)."
+     "t": "Not the M4×20 from the designer's list: by the CAD it bottoms out before it clamps (<a href=\"docs/open-questions.md#screw-lengths-to-check\">open-questions.md: Screw lengths</a>). The mount's hole must be drilled to 4.5 mm and the insert must be in (<a href=\"#step-31-fit-the-heat-inserts\">Step 3.1</a>)."
     }
    ],
    "scenes": [
     {
-     "label": "Display into its mount",
-     "expect": "",
+     "label": "Display into the Controlpanel mount",
+     "expect": "4 × M2×5",
      "bench": [
       "display-mount",
       "esp",
@@ -10157,7 +10395,7 @@
     },
     {
      "label": "Mount onto Frame-Top",
-     "expect": "",
+     "expect": "1 × M4×12",
      "view": {
       "az": -58,
       "el": 14
@@ -10201,9 +10439,36 @@
     },
     {
      "ids": "bolt-panel-*",
-     "dir": 40,
-     "delay": 0.6,
+     "vec": [
+      0,
+      -100,
+      0
+     ],
+     "delay": 0.9,
      "scene": 1
+    }
+   ],
+   "callouts": [
+    {
+     "part": "bolt-panel-1",
+     "at": [
+      0.5,
+      -58.7,
+      12.75
+     ],
+     "text": "M4 × 12, into the heat insert",
+     "off": [
+      -60,
+      90
+     ],
+     "scene": 1,
+     "atIf": {
+      "screw=300": [
+       0.5,
+       -58.7,
+       62.75
+      ]
+     }
     }
    ]
   },
@@ -10254,7 +10519,7 @@
      [
       "Display",
       "boots, shows <b>NOT CALIBRATED</b>",
-      "P9/G7 or Buck B (6.5, 5.6). Take the display mount off to reach P9/G7 (6.7)"
+      "P9/G7 or Buck B (6.5, 5.6). Take the Controlpanel mount off to reach P9/G7 (6.7)"
      ],
      [
       "Driver <b>VIO</b> LED",

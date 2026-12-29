@@ -35,7 +35,7 @@ J2 only works if IN− and OUT− are common on each converter: check it in [Ste
 
 - One wire per Dupont contact, one fork per screw, at most two wires per pad.
 - **Crimp ferrules, never solder them**, and don't tin the wire first: solder creeps under a screw clamp. Tug-test every crimp.
-- XT60 cups: solder them as in [Step 3.6](build-order.md#step-36-fit-the-control-panel).
+- XT60 cups: solder them as in [Step 3.6](build-order.md#step-36-fit-the-xt60-switch-and-e-stop).
 - Tighten the clamp on the ferrule's barrel, not on the insulation. Leave no bare strands showing.
 - Don't put a Dupont on a wire carrying more than about 2 A.
 - Converter pads: bring the wires up from under the board and solder them on top ([power-conversion.md](../components/power-conversion.md#wiring-from-under-the-boards)).

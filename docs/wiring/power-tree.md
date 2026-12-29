@@ -51,7 +51,7 @@ flowchart LR
   AOP -->|"P8 ≈ 90 mm<br/>solder"| BIP
   FHN ---|"fan lead · plug"| FANN
   AON ---|"G6 ≈ 90 mm<br/>solder"| BIN
-  BIP -->|"S11 ≈ 170 mm<br/>solder → harness"| T11
+  BIP -->|"S11 ≈ 150 mm<br/>solder → harness"| T11
   BIN -.-|"on-board common"| BON
   BOP -->|"P9 ≈ 300 mm<br/>solder → Dupont"| ESPV
   BON ---|"G7 ≈ 300 mm<br/>solder → Dupont"| ESPG

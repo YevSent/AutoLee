@@ -13,7 +13,8 @@ Hardware revision and firmware version history for AutoLee.
 
 | Date | Changes |
 |---|---|
-| **2026-12-28** | Ready-made ZH 1.5 mm logic harness, 370/420 mm (**+24 V is now green, red is DIAG1**); wiring under the converters; screws and heat inserts specified; Buck bosses respaced; new PSU lead clamp and case feeder parts (not test-fitted); manual steps 3.8, 3.9; FreeCAD scripts moved to `tools/` |
+| **2026-12-29** | Controlpanel mount (display): screws and heat insert specified, M4×12 instead of M4×20, drill its hole to 4.5 mm; its insert now shown in manual step 3.1. Steps 3.6 and 6.7 renamed |
+| **2026-12-28** | Ready-made ZH 1.5 mm logic harness, 370/420 mm (**+24 V is now green, red is DIAG1**); wiring under the converters; screws and heat inserts specified; Buck bosses respaced; Buck B turned round, IN pads at Buck A's OUT end; new PSU lead clamp and case feeder parts (not test-fitted); manual steps 3.8, 3.9; FreeCAD scripts moved to `tools/` |
 
 ### Firmware
 

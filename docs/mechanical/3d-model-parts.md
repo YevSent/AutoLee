@@ -12,11 +12,11 @@ Measured from `model/AutoLeeConcept-v1.32-36v.3mf`. The file holds 11 print plat
 | DriverHousing 36v | 60 × **160** × 53 | End wall: fan opening, 12 mm hole for the ON/OFF switch, keyed slot for the XT60. Open slot at the other end |
 | DriverHousingLid 36v | 62.4 × 162.6 × 55 | |
 | E-STOP Housing | 60 × 145 × 100 | Slides over the motor onto the motor mount. 16 mm hole for the E-stop |
-| Controlpanel mount | 30 × 61.3 × 45.3 | Display mount |
+| Controlpanel mount | 30 × 61.3 × 45.3 | Holds the display. 4 × Ø2.0 mm holes for the board's M2×5 screws, 1 × Ø3.4 mm hole for the M4×12 into Frame-Top (drill it to 4.5 mm). No heat inserts in the mount: its one insert is in Frame-Top ([Step 6.7](../wiring/build-order.md#step-67-fit-the-display-and-the-controlpanel-mount)) |
 | 36v PSU Enclosure | 117.5 × **230** × 61.5 | Separate box for the PSU and the C14 inlet |
 | 36v PSU Enclosure Lid | 117.5 × 26 × 55.5 | |
 
-**Redesigned driver housing:** the 3MF's housing has no mounting bosses for Buck B, and Buck A's are 29.1 × 15.5 mm apart. [`AutoLee-DriverHousing-BuckB.FCStd`](../../model/freecad/AutoLee-DriverHousing-BuckB.FCStd) spaces them 30 × 16 mm, like the boards' holes, and adds Buck B's 21.75 mm above. To print: [`AutoLee-DriverHousing-BuckB.3mf`](../../model/freecad/AutoLee-DriverHousing-BuckB.3mf).
+**Redesigned driver housing:** the 3MF's housing has no mounting bosses for Buck B, and Buck A's are 29.1 × 15.5 mm apart. [`AutoLee-DriverHousing-BuckB.FCStd`](../../model/freecad/AutoLee-DriverHousing-BuckB.FCStd) spaces them 30 × 16 mm, like the boards' holes, and adds Buck B's 21.75 mm above. Buck B sits on them [turned round](../components/power-conversion.md#buck-b-is-turned-round). To print: [`AutoLee-DriverHousing-BuckB.3mf`](../../model/freecad/AutoLee-DriverHousing-BuckB.3mf), a Bambu Studio project for a Bambu Lab X2D and PLA Matte, 6 walls, 30% infill. Posts, holes up to about Ø12 mm and the first layer's walls print at 30 mm/s.
 
 **PSU lead clamp (added):** holds the 36 V lead inside the PSU casing's lid, 24.6 × 9.6 × 6.5 mm. It uses the two insert holes beside the lead's slot. To print, flat and without supports: [`AutoLee-PSU-Lead-Clamp.3mf`](../../model/freecad/AutoLee-PSU-Lead-Clamp.3mf). Built by [`build_psu_lead_clamp.py`](../../tools/build_psu_lead_clamp.py).
 

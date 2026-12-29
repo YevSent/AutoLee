@@ -8,17 +8,17 @@ Both are adjustable LM2596-family modules. **Set each one with a multimeter, wit
 | Input | 36 V from the driver's HVIN terminals (P5, G3) | 24 V from Buck A (P8, G6) |
 | Set to | **24.0 V** (23.5–24.0, never above) | **5.0 V** (4.9–5.1) |
 | Feeds | Buck B, the driver's 24V pin (S11) and, through the driver, the fan | ESP32 VBUS (P9, G7) |
-| Mounting | 2 × M3×6 into 2 × M3 inserts, [Step 5.4](../wiring/build-order.md#step-54-build-the-24-v-net) | same, directly above Buck A, [Step 6.5](../wiring/build-order.md#step-65-connect-the-esps-power-last) |
+| Mounting | 2 × M3×6 into 2 × M3 inserts, [Step 5.4](../wiring/build-order.md#step-54-build-the-24-v-net) | same, above Buck A and [turned round](#buck-b-is-turned-round), [Step 6.5](../wiring/build-order.md#step-65-connect-the-esps-power-last) |
 
 Wire ends are in [cable-schedule.md](../wiring/cable-schedule.md#schedule). IN− and OUT− must be common on each board: check with a continuity test.
 
 ## Wiring from under the boards
 
-> **Not yet test-fitted.** By the CAD, the posts reach under the edge of the IN+ holes: a wire's insulation overlaps the post there by about 1 mm. Try each board on its posts first.
+> **Tried on the test plate only.** Both boards fit the posts there, Buck A with its four wires soldered on. The whole housing, with the lid and the wires beside the boards, is not tried yet. By the CAD, the posts reach under the edge of the IN+ holes, so bend those wires away from the post.
 
 Every wire to Buck A and Buck B comes up from under the board, through its pad's hole, and is soldered on the top side. The rules are in [Step 5.2](../wiring/build-order.md#step-52-set-buck-a-to-240-v).
 
-The harness to the display and the E-stop wires P2 and P3 run behind the boards too, flat on the housing's back wall: the harness beside the OUT pads, P2 and P3 beside the IN pads. They go in before either board ([Step 3.9](../wiring/build-order.md#step-39-lay-the-wires-behind-the-converters)). There is no lane through the middle: ribs, posts and the chips are in the way.
+The harness to the display and the E-stop wires P2 and P3 run behind the boards too, flat on the housing's back wall: the harness beside Buck A's OUT pads, P2 and P3 beside its IN pads. They go in before either board ([Step 3.9](../wiring/build-order.md#step-39-lay-the-wires-behind-the-converters)). There is no lane through the middle: ribs, posts and the chips are in the way.
 
 A board can't be soldered from below once it is screwed down, so all its wires go on first:
 
@@ -28,6 +28,16 @@ A board can't be soldered from below once it is screwed down, so all its wires g
 | Buck B | P8, G6 (Step 5.4), S11 (Step 6.2), P9, G7 (Step 6.5) | Step 6.5. Until then it lies on an insulating surface, also while it is powered in Steps 5.5 and 5.6 |
 
 S11 joins Buck B IN+ only after Buck A is confirmed at 24.0 V.
+
+### Buck B is turned round
+
+Its two screw holes also fit the posts with the board turned by 180°. Its IN pads then lie at Buck A's OUT end:
+
+- **P8** is a hop of about 6 mm between the two boards. **G6** runs about 40 mm along the boards' edge, beside the harness. No wire crosses under the middle of a board.
+- **S11** comes up with the harness, on the same side.
+- **P9** and **G7** start at the other end and run along Buck B's top edge to the notch.
+- Buck B's printed text is upside down. Go by the names at the pads, not by position.
+- By the CAD the lid clears the turned board by about 0.9 mm.
 
 ## Buck A: 36 V → 24 V
 
